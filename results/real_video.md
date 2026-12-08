@@ -104,3 +104,15 @@ systemd-run --user --unit=autoresearch-ca-frozen-4090d-v1 --collect \
 python scripts/registration/ca_report.py results/ca_replication_5090.csv --baseline base --column legacy_px
 python scripts/registration/ca_figure.py results/ca_combined_heldout.csv results/ca_heldout.png
 ```
+
+### How consistent are the two sets of six correspondences?
+
+The release states that Coordinate-v2 uses traditional descriptors for pre-matching. To quantify the dependence on annotations, we fit a transform to five labeled point pairs and predict the sixth, repeat for every point and take the median of the per-image-pair mean errors. These fits use labels and serve as diagnostics of label geometry. They use the directed coordinates as stored in both archives. [Dataset release history](https://github.com/JirongZhang/DeepHomography)
+
+| Leave-one-point-out model on 2,586 frozen pairs | Original manual, px | Coordinate-v2, px |
+|---|---:|---:|
+| Translation | 1.896 | 0.799 |
+| Affine | 2.621 | 0.819 |
+| Projective | 5.502 | 0.564 |
+
+The direction of the result repeated the development sample, where the projective errors were 5.357 and 0.551 px. Fitting and scoring all six points in the same projective model yields 0.725 and 0.081 px on the confirmation pairs. Point placement, degeneracy, annotation precision and scene geometry all affect this comparison. It cannot identify which image-only model is closer to physical background motion. The separately scored manual, v2 and independent-image experiments address different parts of that question. Reproduce with `python scripts/registration/ca_label_audit.py --split test --output results/ca_label_audit_heldout.csv` and the development command with `--split dev --per-video 30`.
