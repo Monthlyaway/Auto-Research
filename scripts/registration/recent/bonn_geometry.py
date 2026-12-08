@@ -1,5 +1,7 @@
 """Rectify Bonn RGB-D and transform its published marker poses into camera geometry."""
 
+from pathlib import Path
+
 import cv2
 import numpy as np
 
@@ -86,6 +88,8 @@ def pairs(folder, gap=3):
             j,
             times[i],
             times[j],
+            float(Path(depths[i]).stem),
+            float(Path(depths[j]).stem),
             [folder / colors[k] for k in (i, j)],
             xyz,
             uv - PIXELS,

@@ -28,7 +28,7 @@ def flow_estimator():
 
 def rows(folder, seq, predict, smoke):
     count = 0
-    for i, j, ta, tb, paths, _, truth, valid, vis in pairs(folder):
+    for i, j, ta, tb, td0, td1, paths, _, truth, valid, vis in pairs(folder):
         imgs = [rgb(path) for path in paths]
         for label, f, ms, fail in predict(imgs):
             err = np.linalg.norm(f - truth, axis=1)
@@ -40,6 +40,8 @@ def rows(folder, seq, predict, smoke):
                 target=j,
                 source_time=ta,
                 target_time=tb,
+                source_depth_time=td0,
+                target_depth_time=td1,
                 points=valid.sum(),
                 visible_points=vis.sum(),
                 method=label,
