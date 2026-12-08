@@ -3,7 +3,7 @@
 import argparse
 from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 from pathlib import Path
 import subprocess
@@ -20,16 +20,28 @@ def fetch(split, dest):
         maxResults=1000,
         fields="nextPageToken,items(name,size,md5Hash,generation)",
     )
-    url = BASE + "/storage/v1/b/kubric-public/o?" + urlencode(params)
-    listing = json.loads(
-        subprocess.check_output(["curl", "-fLsS", "--retry", "5", url])
-    )
-    items = listing["items"]
+    items = []
+    while True:
+        url = BASE + "/storage/v1/b/kubric-public/o?" + urlencode(params)
+        listing = json.loads(
+            subprocess.check_output(["curl", "-fLsS", "--retry", "5", url])
+        )
+        items.extend(listing["items"])
+        if "nextPageToken" not in listing:
+            break
+        params["pageToken"] = listing["nextPageToken"]
     if (
-        len(items) != {"validation": 64, "test": 256}[split]
-        or "nextPageToken" in listing
+        len({item["name"] for item in items})
+        != {"train": 1024, "validation": 64, "test": 256}[split]
     ):
         raise ValueError("Incomplete shard listing")
+    if split == "train":
+        items = sorted(
+            items,
+            key=lambda item: sha256(
+                ("movi-camera-v1/" + item["name"]).encode()
+            ).digest(),
+        )[:32]
 
     def download(item):
         key = item["name"]
@@ -74,7 +86,7 @@ def fetch(split, dest):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("split", choices=["validation", "test"])
+    parser.add_argument("split", choices=["train", "validation", "test"])
     parser.add_argument("--dest", type=Path, default=Path("data/movi_e/256x256/1.0.0"))
     args = parser.parse_args()
     fetch(args.split, args.dest)
