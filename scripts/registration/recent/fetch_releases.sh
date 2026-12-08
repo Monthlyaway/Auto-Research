@@ -37,3 +37,8 @@ fetch https://github.com/davnords/storage/releases/download/loma/loma_B.pt "$hub
 fetch https://dl.fbaipublicfiles.com/dinov2/dinov2_vitl14/dinov2_vitl14_pretrain.pth "$hub/checkpoints/dinov2_vitl14_pretrain.pth" d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428
 fetch https://github.com/Parskatt/RoMaV2/releases/download/v2.0.1/romav2.0.1.pt "$hub/checkpoints/romav2.0.1.pt" 1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7
 fetch 'https://drive.usercontent.google.com/download?id=1U_GmwFZBzV-mmFOj8BlWOwoxVD3lxaUq&export=download&confirm=t' data/modern/realsh/checkpoint.pth 61cba46c775e4f7b32f2f1b07e1a1085ea56cc25fc2f3c1e2d7c3f68a40398e9
+
+source_tree princeton-vl/SEA-RAFT 9137517ba24e628442aec097d3afe71d03503b75 SEA-RAFT 0b7dcbe96dabe42b6e82dc0c688a8620b7f1775766c3de3e38fe8f0e61b29d6c
+source_tree princeton-vl/WAFT b152ff1cad1af8c185ee7b141997c48ff3334c87 WAFT 2df06902db7bbf3383a6af4cba40a6b3cfd029d004f713c6575fb87276fba5bc
+fetch 'https://huggingface.co/MemorySlices/Tartan-C-T-TSKH-spring540x960-M/resolve/eb97ef34ba5d856c3fa2cdcd073150c057ac8b69/model.safetensors?download=true' checkpoints/sea-raft/spring-M.safetensors cb8cfbf14c5e0f6734b64add383708b7ff68cc6089a0007c67165d4761346102
+fetch 'https://drive.usercontent.google.com/download?id=1CxzBQx0iSg6AyIgt6MF0ROlF_cAeZLPC&export=download&confirm=t' checkpoints/waft/tar-c-t.pth 9f4b24f48b3937eca690a12b73bc3190effde6d4d4c87db01998fe63d846397f
