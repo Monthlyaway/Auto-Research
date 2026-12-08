@@ -41,7 +41,13 @@ def estimated_fundamental(points, dense):
     params.isParallel = False
     # Fixed 8px fit spacing. Prediction and scoring still use all grid locations.
     ix = np.arange(len(points)).reshape(64, 64)[::2, ::2].ravel()
-    f, _ = cv2.findFundamentalMat(points[ix], (points + dense)[ix], params)
+    try:
+        f, _ = cv2.findFundamentalMat(points[ix], (points + dense)[ix], params)
+    except cv2.error as exc:
+        # USAC can raise this assertion when no nondegenerate model was found.
+        if exc.func != "setModelParameters" or "!model.empty()" not in exc.err:
+            raise
+        return None
     return f
 
 
