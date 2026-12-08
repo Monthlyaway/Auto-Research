@@ -16,6 +16,7 @@ from common import scenes, read_image, warp
 
 MODELS = {
     "loma_b": ("LoMa", "ecc947d44ddc9d50387e887bbedc743d65ffac00"),
+    "affine_loma_b": ("LoMa", "ecc947d44ddc9d50387e887bbedc743d65ffac00"),
     "romav2_precise": ("romav2", "95c9968145c8906b7b59383258e9f73b02853d89"),
 }
 
@@ -42,10 +43,11 @@ def run(args):
     torch.hub.set_dir(str(Path("checkpoints/modern/hub").resolve()))
     torch.set_num_threads(3)
     cv2.setNumThreads(1)
-    if args.matcher == "loma_b":
-        from loma import LoMa, LoMaB
+    if repo == "LoMa":
+        from loma import AffineLoMaB, LoMa, LoMaB
 
-        model = LoMa(LoMaB()).eval()
+        config = AffineLoMaB() if args.matcher == "affine_loma_b" else LoMaB()
+        model = LoMa(config).eval()
     else:
         from romav2 import RoMaV2
 
@@ -63,7 +65,7 @@ def run(args):
         loader="release path API",
         evidence="native RGB" if args.native else "short-side-480 grayscale PNG",
         scoring_coordinates="common short-side-480 OpenCV centers",
-        correspondences=2048 if args.matcher == "loma_b" else 4096,
+        correspondences=2048 if repo == "LoMa" else 4096,
     )
     meta = root / "run.json"
     if meta.exists() and json.loads(meta.read_text()) != spec:
@@ -86,7 +88,21 @@ def run(args):
                 torch.cuda.synchronize()
                 start = perf_counter()
                 extras = {}
-                if args.matcher == "loma_b":
+                if args.matcher == "affine_loma_b":
+                    apts, bpts, affine = model.match(
+                        first[0], second[0], return_affine=True
+                    )
+                    # A is the derivative from original image A to original image B.
+                    affine = (
+                        second[2][:2, :2] @ affine @ np.linalg.inv(first[2][:2, :2])
+                    )
+                    if (
+                        affine.shape != (len(apts), 2, 2)
+                        or not np.isfinite(affine).all()
+                    ):
+                        raise ValueError(("Affine geometry", path))
+                    extras["affine"] = affine
+                elif args.matcher == "loma_b":
                     apts, bpts = model.match(first[0], second[0])
                 else:
                     output = model.match(first[0], second[0])
