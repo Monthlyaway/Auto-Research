@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+from time import perf_counter
 
 import cv2
 import numpy as np
@@ -31,7 +32,9 @@ def run(args):
         for tup in evaluation_pairs(path, gaps=(3,)):
             gap, i, j, t0, t1, paths, _, truth, valid, vis = tup
             imgs = [cv2.imread(str(p)) for p in paths]
+            start = perf_counter()
             d, p, u = estimates(flow, imgs, PIXELS, args.device)
+            candidate_ms = (perf_counter() - start) * 1000
             x = feature_maps(*imgs, d, p, u, PIXELS, X.shape)
             x = torch.from_numpy(x)[None].to(args.device)
             dv, pv = [
@@ -40,11 +43,17 @@ def run(args):
                 .to(args.device)
                 for f in (d, p)
             ]
+            if args.device == "cuda":
+                torch.cuda.synchronize()
+            feature_ms = (perf_counter() - start) * 1000
             fields = {"dense": d, "plane": p, "half_blend": (d + p) / 2}
+            timings = {k: candidate_ms for k in fields}
             for label, model in models.items():
+                start = perf_counter()
                 fields[label] = (
                     model(x, dv, pv)[0].permute(1, 2, 0).cpu().numpy().reshape(-1, 2)
                 )
+                timings[label] = feature_ms + (perf_counter() - start) * 1000
             for label, f in fields.items():
                 err = np.linalg.norm(f - truth, axis=1)
                 if not np.isfinite(err[valid]).all():
@@ -57,6 +66,9 @@ def run(args):
                     source_time=t0,
                     target_time=t1,
                     method=label,
+                    candidate_ms=candidate_ms,
+                    feature_ms=feature_ms,
+                    ms=timings[label],
                     points=valid.sum(),
                     visible_points=vis.sum(),
                     epe=err[valid].mean(),

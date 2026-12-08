@@ -4,6 +4,7 @@ import argparse
 import csv
 from hashlib import sha256
 import json
+from time import perf_counter
 from pathlib import Path
 
 import numpy as np
@@ -118,6 +119,7 @@ def train(args):
         opt.load_state_dict(ck["optimizer"])
         history, best = ck["history"], ck["best"]
     for epoch in range(len(history), epochs):
+        start = perf_counter()
         order = np.random.default_rng([args.seed, epoch]).permutation(
             len(train_data[0])
         )
@@ -140,7 +142,14 @@ def train(args):
             val = float(torch.cat(errs).mean())
         if not np.isfinite([total, val]).all():
             raise ValueError((total, val))
-        history.append(dict(epoch=epoch + 1, train_epe=total / len(order), val_epe=val))
+        history.append(
+            dict(
+                epoch=epoch + 1,
+                train_epe=total / len(order),
+                val_epe=val,
+                train_validation_seconds=perf_counter() - start,
+            )
+        )
         if val < best:
             best = val
             save(
