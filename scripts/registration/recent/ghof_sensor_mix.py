@@ -43,7 +43,7 @@ def mixture_oracle(a, b, target, mask):
 
 
 def weights(plane, gyro, observed):
-    # One weight per image from robust residuals at three quarters of spatial grid cells.
+    # Estimate one robust weight from the reserved grid cells.
     delta = gyro-plane
     res = observed-plane
     w=.5
@@ -101,7 +101,7 @@ def scores(item, sea):
         ("observed_weight",plane+fit_w*(gyro-plane),both+fit_ms,fit_w),
         ("gyro_band_residual",plane+band_residual,both+band_ms,np.nan),
     ]:
-        out=dict(method=label,weight=weight,ms=ms,**metrics(field,item))
+        out=dict(method=label,weight=weight,pme_weight=weight,ms=ms,**metrics(field,item))
         yield out
     mask=item["mask"].astype(bool)
     target=item["gt_flow"]
@@ -110,7 +110,7 @@ def scores(item, sea):
     half[:h//2]=True
     pp,sp,w_pose=mixture_oracle(plane,gyro,item["homo_field"],half)
     for label,ee,pm,weight,pm_w in [("point_oracle",px,pp,np.nan,np.nan),("pair_oracle",sc,sp,coef,w_pose)]:
-        yield dict(method=label,weight=weight,ms=np.nan,epe=ee*mask.mean(),pme=pm,
+        yield dict(method=label,weight=weight,pme_weight=pm_w,ms=np.nan,epe=ee*mask.mean(),pme=pm,
                    valid_epe=ee,mask_fraction=mask.mean())
 
 
