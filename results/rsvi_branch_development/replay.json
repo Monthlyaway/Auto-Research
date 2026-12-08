@@ -1,0 +1,7 @@
+{
+  "max_angle_abs_delta": 0.0,
+  "different_model_count": 0,
+  "different_inlier_count": 0,
+  "pairs": 800,
+  "max_point_replay": 0.0
+}

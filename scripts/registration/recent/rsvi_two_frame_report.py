@@ -23,6 +23,10 @@ def collect(a):
                 configs[tag]=cfg
                 expected=cfg["extractor"]["pairs"]
                 assert len(expected)==100
+                if a.additional:
+                    supplement=json.loads((a.additional/tag/"config.json").read_text())
+                    assert supplement["extractor"]==cfg["extractor"]
+                    configs[tag+"/additional"]=supplement
                 modes=[
                     ("7ac_example",a.solvers,"MSAC","ac_rs_7direct"),
                     ("gs_example",a.solvers,"MSAC","gs_5pt"),
@@ -41,9 +45,12 @@ def collect(a):
                     current=json.loads((folder/f"{i:03d}.json").read_text())
                     if a.depth:
                         current+=json.loads((a.depth/tag/f"{i:03d}.json").read_text())
+                    if a.additional:
+                        extra=json.loads((a.additional/tag/f"{i:03d}.json").read_text())
+                        current.extend({**v,**extra["diagnostic"]} for v in extra["fits"])
                     for v in current:
                         assert tuple(v[key] for key in IDS)==ids
-                        v["pipeline_ms"]=v["match_ms"]+v["ms"]+v["initial_solver_ms"]+(v.get("depth_ms") or 0.)
+                        v["pipeline_ms"]=v["match_ms"]+v["ms"]+v["initial_solver_ms"]+(v.get("depth_ms") or 0.)+v.get("prepare_ms",0.)
                     for name,src,score,method in modes:
                         v=json.loads((src/tag/score/f"{i:03d}-{method}.json").read_text())
                         assert tuple(v[key] for key in IDS)==ids
@@ -93,10 +100,13 @@ def report(a):
             pairs=d.query("truth_available and camera==@cam and method==@method")
             aggregated.append(dict(camera=cam,method=method,threshold=k,recordings=len(seq),pairs=len(pairs),
                                    macro=seq.mean(),pooled=auc(pairs.angle,k)))
-            if method not in ("physical","false_rolling","depth_physical","depth_false_rolling"):
+            if method not in ("physical","false_rolling","depth_physical","depth_false_rolling",
+                              "polished_physical","polished_pose","gs_physical","gs_pose"):
                 continue
             for baseline in ("7ac_example","7ac_affine_lm","7ac_physical_times","pose_only","permuted","rectified",
-                             "dfrsc_gs_5pt","dfrsc_ac_rs_7direct","depth_pnp","depth_pose_only"):
+                             "dfrsc_gs_5pt","dfrsc_ac_rs_7direct","depth_pnp","depth_pose_only",
+                             "physical","reversed_physical","reversed_pose","gs_example"):
+                if baseline==method:continue
                 reference=s.query("camera==@cam and method==@baseline").groupby("sequence")[name].mean()
                 if reference.empty: continue
                 assert reference.index.equals(seq.index)
@@ -113,8 +123,14 @@ def report(a):
     d.groupby(["camera","method","match_gpu"]).agg(pairs=("pair","size"),initial_ms=("initial_solver_ms","median"),
                  fit_ms=("ms","median"),match_ms=("match_ms","median"),depth_ms=("depth_ms","median"),
                  pipeline_ms=("pipeline_ms","median"),min_n_acs=("n_acs","min")).to_csv(out/"timing.csv")
+    if "accepted" in d:
+        g=d.loc[d.method=="polished_pose"].copy()
+        g["accept_fraction"]=g.accepted/g.n_acs.clip(lower=1)
+        g.groupby(["sequence","camera","stride"])[["accept_fraction","mean_shift","original_gt_sampson_px",
+            "polished_gt_sampson_px","reversed_gt_sampson_px","prepare_ms"]].median().to_csv(out/"patch_diagnostics.csv")
     wide=s.query("camera=='cam1'").pivot(index=["sequence","stride"],columns="method",values="auc5")
-    plot=[m for m in ("7ac_affine_lm","7ac_physical_times","pose_only","rectified","physical","depth_physical","dfrsc_ac_rs_7direct") if m in wide]
+    plot=[m for m in ("7ac_affine_lm","7ac_physical_times","pose_only","rectified","physical","polished_pose",
+                       "polished_physical","gs_physical","depth_physical","dfrsc_ac_rs_7direct") if m in wide]
     fig,ax=plt.subplots(figsize=(max(6.4,.65*len(wide)),3.6),layout="constrained")
     wide[plot].plot.bar(ax=ax,rot=0)
     ax.set(ylabel="Pose AUC@5°",xlabel="Recording / stride",ylim=(0,1))
@@ -131,6 +147,7 @@ if __name__=="__main__":
     p.add_argument("--lm",type=Path,default=Path("outputs/rsvi-roma-affine-lm"))
     p.add_argument("--physical-lm",type=Path)
     p.add_argument("--depth",type=Path)
+    p.add_argument("--additional",type=Path)
     p.add_argument("--dfrsc",type=Path)
     p.add_argument("--output",type=Path,required=True)
     report(p.parse_args())

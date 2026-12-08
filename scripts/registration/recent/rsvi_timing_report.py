@@ -45,6 +45,17 @@ def run(a):
     changes = pd.DataFrame(contrasts)
     scores.to_csv(a.output/"scores.csv",index=False)
     changes.to_csv(a.output/"contrasts.csv",index=False)
+    aggregates=[]
+    for label,subset in (("all",changes),("recordings_3_to_10",changes[changes.sequence>=3])):
+        for (zone,cam,contrast),g in subset.groupby(["zone","camera","contrast"]):
+            vals=g.change.to_numpy()
+            q=[np.nan,np.nan]
+            if len(vals)>1:
+                ix=np.random.default_rng(248).integers(len(vals),size=(5000,len(vals)))
+                q=np.quantile(vals[ix].mean(1),[.025,.975])
+            aggregates.append(dict(split=label,zone=zone,camera=cam,contrast=contrast,recordings=len(vals),
+                                   pairs=g.pairs.sum(),mean=vals.mean(),lo=q[0],hi=q[1],negative=int((vals<0).sum())))
+    pd.DataFrame(aggregates).to_csv(a.output/"recording_contrasts.csv",index=False)
     d.to_csv(a.output/"pairs.csv.gz",index=False,compression={"method":"gzip","mtime":0})
     (a.output/"configs.json").write_text(json.dumps(configs,indent=2)+"\n")
     fig, axes=plt.subplots(1,2,figsize=(8,3.5),sharey=True,layout="constrained")
