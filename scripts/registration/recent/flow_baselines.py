@@ -30,7 +30,7 @@ def predictor(name):
         root = Path("artifacts/recent/SEA-RAFT/source")
         sys.path.insert(0, str((root / "core").resolve()))
         from raft import RAFT
-        from safetensors.torch import load_file
+        from safetensors.torch import load_model
         from torchvision.models import resnet34
 
         config = SimpleNamespace(
@@ -42,9 +42,7 @@ def predictor(name):
             side_effect=lambda **kw: resnet34(weights=None),
         ):
             model = RAFT(config)
-        model.load_state_dict(
-            load_file("checkpoints/sea-raft/spring-M.safetensors"), strict=True
-        )
+        load_model(model, "checkpoints/sea-raft/spring-M.safetensors", strict=True)
         model.cuda().eval()
 
         def flow(a, b):
