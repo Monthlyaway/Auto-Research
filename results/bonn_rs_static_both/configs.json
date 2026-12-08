@@ -1,0 +1,214 @@
+{
+  "loma/static_close_far/stride10": {
+    "match": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "329d5f14eb73f7588a753b5eda19e3425fc9954494e8ec8e47072c935935736e",
+      "stage": "match",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "gpu": "NVIDIA GeForce RTX 4090 D",
+      "loma_sha": "ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2",
+      "loma_revision": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+      "detections": 2048,
+      "budget": 500
+    },
+    "solve": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "329d5f14eb73f7588a753b5eda19e3425fc9954494e8ec8e47072c935935736e",
+      "stage": "solve",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "binding": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+      "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+      "workers": 4,
+      "scipy": "1.16.3"
+    }
+  },
+  "loma/static_close_far/stride20": {
+    "match": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "417b9b0606d100cce12ca41dfa0d2d51afa8f6930f840dd398c1ae54b36ec1bd",
+      "stage": "match",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "gpu": "NVIDIA GeForce RTX 4090 D",
+      "loma_sha": "ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2",
+      "loma_revision": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+      "detections": 2048,
+      "budget": 500
+    },
+    "solve": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "417b9b0606d100cce12ca41dfa0d2d51afa8f6930f840dd398c1ae54b36ec1bd",
+      "stage": "solve",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "binding": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+      "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+      "workers": 4,
+      "scipy": "1.16.3"
+    }
+  },
+  "loma/static/stride10": {
+    "match": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "f9b0c7821561c55c6c5a620dee66ab3d9ea66360e2a9d2db22d50591df394b91",
+      "stage": "match",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "gpu": "NVIDIA GeForce RTX 4090 D",
+      "loma_sha": "ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2",
+      "loma_revision": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+      "detections": 2048,
+      "budget": 500
+    },
+    "solve": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "f9b0c7821561c55c6c5a620dee66ab3d9ea66360e2a9d2db22d50591df394b91",
+      "stage": "solve",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "binding": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+      "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+      "workers": 4,
+      "scipy": "1.16.3"
+    }
+  },
+  "loma/static/stride20": {
+    "match": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "94b66634d4cac0bebbff9f99c772645cc2074d99611362b7d7d00b21a2cbe092",
+      "stage": "match",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "gpu": "NVIDIA GeForce RTX 4090 D",
+      "loma_sha": "ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2",
+      "loma_revision": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+      "detections": 2048,
+      "budget": 500
+    },
+    "solve": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "94b66634d4cac0bebbff9f99c772645cc2074d99611362b7d7d00b21a2cbe092",
+      "stage": "solve",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "binding": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+      "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+      "workers": 4,
+      "scipy": "1.16.3"
+    }
+  },
+  "romav2/static_close_far/stride10": {
+    "match": {
+      "source": "51b3477666483296f788d4e11c79e406766d6112c352bc97ee2809c87d9c7b34",
+      "split_sha": "329d5f14eb73f7588a753b5eda19e3425fc9954494e8ec8e47072c935935736e",
+      "matcher": "RoMa v2 precise",
+      "weight_sha": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+      "revision": "95c9968145c8906b7b59383258e9f73b02853d89",
+      "jacobian_sha": "c0622af282b170e30f6aab4f0f08edba7abac6990d6b91c885e73cee832fc6ca",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "torch": "2.7.0+cu128",
+      "opencv": "4.12.0",
+      "budget": 500
+    },
+    "solve": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "329d5f14eb73f7588a753b5eda19e3425fc9954494e8ec8e47072c935935736e",
+      "stage": "solve",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "binding": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+      "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+      "workers": 4,
+      "scipy": "1.16.3"
+    }
+  },
+  "romav2/static_close_far/stride20": {
+    "match": {
+      "source": "51b3477666483296f788d4e11c79e406766d6112c352bc97ee2809c87d9c7b34",
+      "split_sha": "417b9b0606d100cce12ca41dfa0d2d51afa8f6930f840dd398c1ae54b36ec1bd",
+      "matcher": "RoMa v2 precise",
+      "weight_sha": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+      "revision": "95c9968145c8906b7b59383258e9f73b02853d89",
+      "jacobian_sha": "c0622af282b170e30f6aab4f0f08edba7abac6990d6b91c885e73cee832fc6ca",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "torch": "2.7.0+cu128",
+      "opencv": "4.12.0",
+      "budget": 500
+    },
+    "solve": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "417b9b0606d100cce12ca41dfa0d2d51afa8f6930f840dd398c1ae54b36ec1bd",
+      "stage": "solve",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "binding": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+      "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+      "workers": 4,
+      "scipy": "1.16.3"
+    }
+  },
+  "romav2/static/stride10": {
+    "match": {
+      "source": "51b3477666483296f788d4e11c79e406766d6112c352bc97ee2809c87d9c7b34",
+      "split_sha": "f9b0c7821561c55c6c5a620dee66ab3d9ea66360e2a9d2db22d50591df394b91",
+      "matcher": "RoMa v2 precise",
+      "weight_sha": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+      "revision": "95c9968145c8906b7b59383258e9f73b02853d89",
+      "jacobian_sha": "c0622af282b170e30f6aab4f0f08edba7abac6990d6b91c885e73cee832fc6ca",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "torch": "2.7.0+cu128",
+      "opencv": "4.12.0",
+      "budget": 500
+    },
+    "solve": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "f9b0c7821561c55c6c5a620dee66ab3d9ea66360e2a9d2db22d50591df394b91",
+      "stage": "solve",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "binding": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+      "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+      "workers": 4,
+      "scipy": "1.16.3"
+    }
+  },
+  "romav2/static/stride20": {
+    "match": {
+      "source": "51b3477666483296f788d4e11c79e406766d6112c352bc97ee2809c87d9c7b34",
+      "split_sha": "94b66634d4cac0bebbff9f99c772645cc2074d99611362b7d7d00b21a2cbe092",
+      "matcher": "RoMa v2 precise",
+      "weight_sha": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+      "revision": "95c9968145c8906b7b59383258e9f73b02853d89",
+      "jacobian_sha": "c0622af282b170e30f6aab4f0f08edba7abac6990d6b91c885e73cee832fc6ca",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "torch": "2.7.0+cu128",
+      "opencv": "4.12.0",
+      "budget": 500
+    },
+    "solve": {
+      "source": "5f55a63fbb7dbd57cda356a8e71c822ef6ec051acf0d53f0cc4b1c0f1e07ea82",
+      "split_sha": "94b66634d4cac0bebbff9f99c772645cc2074d99611362b7d7d00b21a2cbe092",
+      "stage": "solve",
+      "opencv": "4.12.0",
+      "host": "4090gpu-edge-04",
+      "torch": "2.7.1+cu126",
+      "binding": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+      "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+      "workers": 4,
+      "scipy": "1.16.3"
+    }
+  }
+}
