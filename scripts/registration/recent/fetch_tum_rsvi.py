@@ -41,6 +41,11 @@ def fetch(root, seq):
             item = Path(m.name)
             if item.is_absolute() or ".." in item.parts or item.parts[0] != name:
                 raise ValueError(m.name)
+            # The DSO camera image directories are aliases to the EuRoC streams.
+            if m.issym() and tuple(item.parts[1:]) in {("dso", "cam0", "images"), ("dso", "cam1", "images")}:
+                if m.linkname != f"../../mav0/{item.parts[2]}/data":
+                    raise ValueError(m.linkname)
+                continue
             if m.isdir():
                 continue
             if not m.isfile() or m.name in entries:
@@ -60,7 +65,7 @@ def fetch(root, seq):
                 group = str(item.parent.relative_to(name))
                 images[group] = images.get(group, 0) + 1
             tmp.replace(path)
-    if len(images) < 2 or min(images.values()) < 100:
+    if any(images.get(f"mav0/{cam}/data", 0) < 100 for cam in ("cam0", "cam1")):
         raise ValueError(images)
     tmp = ready.with_suffix(".tmp")
     tmp.write_text(json.dumps(dict(url=url, size=SIZES[seq], sha256=digest,
