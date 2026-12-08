@@ -7,7 +7,6 @@ import json
 import subprocess
 import shutil
 import re
-from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 
@@ -22,50 +21,69 @@ ARCHIVES = {
 
 def resume(url, part, size):
     part.touch(exist_ok=True)
-    # A curl retry against a whole-file output resets bytes written since that
-    # invocation began. Commit each validated range independently instead.
-    with TemporaryDirectory(dir=part.parent) as tmp:
-        chunk, headers = [Path(tmp) / name for name in ("chunk", "headers")]
-        while (start := part.stat().st_size) < size:
-            end = min(start + 8 * 1024**2, size) - 1
-            subprocess.run(
-                [
-                    "curl",
-                    "-fLsS",
-                    "--proxy",
-                    "http://127.0.0.1:7897",
-                    "--connect-timeout",
-                    "25",
-                    "--max-time",
-                    "240",
-                    "--retry",
-                    "12",
-                    "--retry-all-errors",
-                    "--range",
-                    f"{start}-{end}",
-                    "-D",
-                    str(headers),
-                    f"{url}?range={start}-{end}",
-                    "-o",
-                    str(chunk),
-                ],
-                check=True,
-            )
-            ranges = re.findall(
-                r"^content-range:\s*bytes\s+(\d+)-(\d+)/(\d+)\s*$",
-                headers.read_text().lower(),
-                flags=re.MULTILINE,
-            )
-            if (
-                not ranges
-                or tuple(map(int, ranges[-1])) != (start, end, size)
-                or chunk.stat().st_size != end - start + 1
-            ):
-                raise ValueError(
-                    ("Incomplete or misaligned HTTP range", url, start, end)
-                )
+    # Preserve the existing sequential prefix and assemble verified ranges in order.
+    start = part.stat().st_size
+    if start >= size:
+        return
+    chunk_size = 8 * 1024**2
+    ranges = part.with_suffix(".ranges")
+    ranges.mkdir(exist_ok=True)
+
+    def fetch(offset):
+        end = min(offset + chunk_size, size) - 1
+        chunk = ranges / f"{offset:012d}-{end:012d}.bin"
+        if chunk.is_file() and chunk.stat().st_size == end - offset + 1:
+            return chunk
+        tmp = chunk.with_suffix(".part")
+        headers = chunk.with_suffix(".headers")
+        subprocess.run(
+            [
+                "curl",
+                "-fLsS",
+                "--proxy",
+                "http://127.0.0.1:7897",
+                "--connect-timeout",
+                "25",
+                "--max-time",
+                "240",
+                "--retry",
+                "12",
+                "--retry-all-errors",
+                "--range",
+                f"{offset}-{end}",
+                "-D",
+                str(headers),
+                f"{url}?range={offset}-{end}",
+                "-o",
+                str(tmp),
+            ],
+            check=True,
+        )
+        status = re.findall(
+            r"^content-range:\s*bytes\s+(\d+)-(\d+)/(\d+)\s*$",
+            headers.read_text().lower(),
+            flags=re.MULTILINE,
+        )
+        if (
+            not status
+            or tuple(map(int, status[-1])) != (offset, end, size)
+            or tmp.stat().st_size != end - offset + 1
+        ):
+            raise ValueError(("Misaligned range", url, offset, end))
+        tmp.replace(chunk)
+        headers.unlink()
+        return chunk
+
+    with ThreadPoolExecutor(6) as pool:
+        for offset, chunk in zip(
+            range(start, size, chunk_size),
+            pool.map(fetch, range(start, size, chunk_size)),
+        ):
+            if part.stat().st_size != offset:
+                raise ValueError(("Prefix changed", part, offset))
             with part.open("ab") as dst, chunk.open("rb") as src:
                 shutil.copyfileobj(src, dst)
+            chunk.unlink()
 
 
 def unpack(name):
