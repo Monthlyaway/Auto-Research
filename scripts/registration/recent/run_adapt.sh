@@ -9,6 +9,8 @@ if [[ ${1:-full} == smoke ]]; then
     "$p" "$r/adapt_camflow.py" "${args[@]}"
     exit
 fi
+exec 9>outputs/edge-experiments.lock
+flock 9
 "$p" "$r/adapt_camflow.py" --output "$root" --micro 2 --workers 4
 "$p" "$r/confirmation.py" --dataset ghof --model camflow --checkpoint "$root/best.pt" --output "$root/ghof-254.csv"
 "$p" "$r/confirmation.py" --dataset ca --model camflow --checkpoint "$root/best.pt" --output "$root/ca-shards"

@@ -1,0 +1,24 @@
+{
+  "epochs": 5,
+  "batch": 16,
+  "micro": 2,
+  "seed": 23,
+  "learning_rate": 1e-05,
+  "decay": 0.8,
+  "betas": [
+    0.9,
+    0.99
+  ],
+  "loss": [
+    1,
+    10,
+    0
+  ],
+  "torch": "2.7.1+cu126",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "split_sha": "2197afd05cd403b995003e6f77efa28ca1d0adc87258d4a7833b5d800030f9ac",
+  "code_sha": "aac2755b8a0e7aed9d2030db692c5d4a5c45a86ec72f92b4af2ef78f4c99ca6a",
+  "archive_bytes": 10341245756,
+  "parameters": 2659857,
+  "smoke": false
+}
