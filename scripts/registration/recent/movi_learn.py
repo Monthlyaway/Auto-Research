@@ -26,6 +26,8 @@ class Blend(nn.Module):
         self.mode = mode
         if mode == "scalar":
             self.logit = nn.Parameter(torch.zeros(()))
+        elif mode == "triangle_scalar":
+            self.logit = nn.Parameter(torch.zeros(1, 3, 1, 1))
         else:
             self.channels = ABLATIONS.get(mode)
             width = len(self.channels) if self.channels is not None else 12
@@ -40,7 +42,13 @@ class Blend(nn.Module):
                     hidden, hidden, kernel, padding=0 if point else 2, dilation=2
                 ),
                 nn.SiLU(),
-                nn.Conv2d(hidden, 1, kernel, padding=0 if point else 4, dilation=4),
+                nn.Conv2d(
+                    hidden,
+                    3 if mode == "triangle" else 1,
+                    kernel,
+                    padding=0 if point else 4,
+                    dilation=4,
+                ),
             )
             nn.init.zeros_(self.weight[-1].weight)
             nn.init.zeros_(self.weight[-1].bias)
@@ -48,6 +56,12 @@ class Blend(nn.Module):
     def forward(self, x, dense, plane):
         if self.mode in ABLATIONS:
             x = x[:, self.channels]
+        if self.mode in ("triangle", "triangle_scalar"):
+            logits = (
+                self.logit if self.mode == "triangle_scalar" else self.weight(x.float())
+            )
+            weights = logits.softmax(dim=1)
+            return weights[:, :1] * dense + weights[:, 1:2] * plane
         w = (self.logit if self.mode == "scalar" else self.weight(x.float())).sigmoid()
         return dense + w * (plane - dense)
 
@@ -270,7 +284,9 @@ def evaluate(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument(
-        "--mode", choices=["spatial", "scalar", *ABLATIONS], default="spatial"
+        "--mode",
+        choices=["spatial", "scalar", "triangle", "triangle_scalar", *ABLATIONS],
+        default="spatial",
     )
     p.add_argument("--seed", type=int, default=23)
     p.add_argument("--cache", type=Path, required=True)
