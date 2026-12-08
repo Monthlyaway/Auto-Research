@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -90,6 +91,25 @@ def report(args):
         index=False,
         compression={"method": "gzip", "mtime": 0},
     )
+    scores = d.xs(3, level="gap").groupby(level="sequence").mean()
+    fig, ax = plt.subplots(figsize=(8, 4.2), layout="constrained")
+    positions = np.arange(len(scores))
+    for offset, col, label in [
+        (-0.14, "da3_large_1_1", "Direct DA3"),
+        (0.14, "sea_native_plane", "SEA-RAFT homography"),
+    ]:
+        delta = scores.da3_sea_pnp - scores[col]
+        ax.scatter(delta, positions + offset, label=label)
+    ax.axvline(0, color="0.4", linewidth=1)
+    ax.set(
+        xlabel="DA3 depth + SEA pose fit minus comparator EPE (px)",
+        yticks=positions,
+        yticklabels=scores.index,
+    )
+    ax.grid(axis="x", alpha=0.2)
+    ax.legend(frameon=False)
+    fig.savefig(args.output / "sequence_effects.png", dpi=180)
+    plt.close(fig)
     print(q.query('gap==3 and metric=="epe"').round(4).to_string(index=False))
 
 
