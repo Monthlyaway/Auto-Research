@@ -15,6 +15,10 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common import warp
+from evaluate import robust
+
 
 def predictor(name):
     torch.hub.set_dir(str(Path("checkpoints/hub").resolve()))
@@ -103,8 +107,6 @@ def predictor(name):
 
 def project(field):
     # Fit using only observed image flow on a fixed grid. The valid GT mask is reserved for scoring.
-    from common import warp
-    from evaluate import robust
 
     h, w = field.shape[:2]
     y, x = np.mgrid[4:h:8, 4:w:8]
@@ -131,7 +133,6 @@ def metrics(f, item):
 
 
 def run(args):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     net = predictor(args.model)
     data = np.load("data/modern/camflow/GHOF-Cam.npy", allow_pickle=True)
     assert len(data) == 254
