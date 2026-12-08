@@ -31,13 +31,14 @@ def predictor(pixels):
     from dust3r.model import AsymmetricCroCo3DStereo
     from dust3r.utils.image import crop_img, ImgNorm
     from dust3r.cloud_opt import PairViewer
-    from safetensors.torch import load_file
+    from safetensors.torch import load_model
     import json
 
     path = Path("checkpoints/monst3r")
     cfg = json.loads((path / "config.json").read_text())
     model = AsymmetricCroCo3DStereo(**cfg)
-    model.load_state_dict(load_file(path / "model.safetensors"), strict=True)
+    # Both DPT heads register the same projections by name and in a ModuleList.
+    load_model(model, str(path / "model.safetensors"), strict=True)
     model.cuda().eval()
 
     def predict(images, _sensor_xyz):
