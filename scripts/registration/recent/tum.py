@@ -115,13 +115,13 @@ def fit_plane(xy, flow, keep):
     return cv2.perspectiveTransform(xy[None], H)[0] - xy
 
 
-def fit_pose(xyz, flow, intrinsic=K, keep=None):
+def fit_pose(xyz, flow, intrinsic=K, keep=None, pixels=PIXELS):
     if keep is None:
         keep = (xyz[:, 2] >= 0.4) & (xyz[:, 2] <= 6)
     keep = keep & np.isfinite(xyz).all(1) & np.isfinite(flow).all(1)
     if keep.sum() < 6:
         return np.zeros_like(flow), True
-    u = PIXELS + flow
+    u = pixels + flow
     cv2.setRNGSeed(23)
     ok, r, t, inliers = cv2.solvePnPRansac(
         xyz[keep],
@@ -139,7 +139,7 @@ def fit_pose(xyz, flow, intrinsic=K, keep=None):
     r, t = cv2.solvePnPRefineLM(xyz[keep][ix], u[keep][ix], intrinsic, None, r, t)
     transformed = xyz @ cv2.Rodrigues(r)[0].T + t.ravel()
     homogeneous = transformed @ intrinsic.T
-    return homogeneous[:, :2] / homogeneous[:, 2:].clip(min=1e-8) - PIXELS, False
+    return homogeneous[:, :2] / homogeneous[:, 2:].clip(min=1e-8) - pixels, False
 
 
 def model_function(name):

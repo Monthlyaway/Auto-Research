@@ -10,14 +10,14 @@ import numpy as np
 import torch
 
 
-def paired_geometry(pred, pixels, x, y):
+def paired_geometry(pred, pixels, x, y, image_size=(640, 480)):
     depth = pred["depth"][0, 0].float().cpu().numpy().squeeze()
     h, w = depth.shape
-    z = cv2.resize(depth, (640, 480), interpolation=cv2.INTER_LINEAR)[y, x].ravel()
+    z = cv2.resize(depth, image_size, interpolation=cv2.INTER_LINEAR)[y, x].ravel()
     intrinsic = pred["intrinsics"][0].double().cpu().numpy()
     # Invert the upstream InputProcessor's row-wise intrinsics scaling.
-    intrinsic[:, 0] *= 640 / w
-    intrinsic[:, 1] *= 480 / h
+    intrinsic[:, 0] *= image_size[0] / w
+    intrinsic[:, 1] *= image_size[1] / h
     rays = (
         np.column_stack((pixels, np.ones(len(pixels)))) @ np.linalg.inv(intrinsic[0]).T
     )
@@ -31,7 +31,7 @@ def paired_geometry(pred, pixels, x, y):
     return xyz, intrinsic[1], uv[:, :2] / uv[:, 2:].clip(min=1e-8) - pixels
 
 
-def predictor(pixels, x, y, fit_pose):
+def predictor(pixels, x, y, fit_pose, use_ray_pose=False):
     from flow_baselines import predictor as flow_model
 
     sys.path.insert(
@@ -66,14 +66,19 @@ def predictor(pixels, x, y, fit_pose):
         rgb = [cv2.cvtColor(im, cv2.COLOR_BGR2RGB) for im in images]
         inputs, _, _ = process(rgb, num_workers=1, process_res=504)
         with torch.autocast("cuda", dtype=torch.bfloat16):
-            pred = net(inputs[None].cuda(), use_ray_pose=False)
-        xyz, intrinsic, direct = paired_geometry(pred, pixels, x, y)
+            if use_ray_pose:
+                torch.manual_seed(23)
+            pred = net(inputs[None].cuda(), use_ray_pose=use_ray_pose)
+        xyz, intrinsic, direct = paired_geometry(
+            pred, pixels, x, y, rgb[0].shape[1::-1]
+        )
         da3_ms = (perf_counter() - start) * 1000
-        yield "da3_large_1_1", direct, da3_ms, False
+        prefix = "da3_ray" if use_ray_pose else "da3"
+        yield prefix + "_large_1_1", direct, da3_ms, False
         start = perf_counter()
         imgs = [torch.from_numpy(im).permute(2, 0, 1)[None].cuda() for im in rgb]
         flow = sea(*imgs)[0].permute(1, 2, 0).cpu().numpy()[y, x].reshape(-1, 2)
-        refit, fail = fit_pose(xyz, flow, intrinsic, xyz[:, 2] > 1e-6)
-        yield "da3_sea_pnp", refit, da3_ms + (perf_counter() - start) * 1000, fail
+        refit, fail = fit_pose(xyz, flow, intrinsic, xyz[:, 2] > 1e-6, pixels=pixels)
+        yield prefix + "_sea_pnp", refit, da3_ms + (perf_counter() - start) * 1000, fail
 
     return predict
