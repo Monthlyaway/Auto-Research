@@ -26,15 +26,17 @@ def auc(x,k):
 def collect(a):
     allrows=[]
     configs={}
+    prefix="rsvi" if a.matcher=="roma" else "rsvi-loma"
     for seq in a.sequences:
         for cam in ["cam0","cam1"]:
             for step in [10,20]:
                 tag=f"seq{seq}/{cam}/stride{step}"
-                folder=a.root/"rsvi-solver"/tag/a.scoring
+                folder=a.root/(prefix+"-solver")/tag/a.scoring
                 cfg=json.loads((folder/"config.json").read_text())
                 configs[tag]=cfg
                 expected=cfg["extractor"]["pairs"]
                 assert len(expected)==100
+                counts={}
                 for method in ["gs_5pt","ac_rs_7direct","dai_20pt","dai_44pt"]:
                     for i,ids in enumerate(expected):
                         v=json.loads((folder/f"{i:03d}-{method}.json").read_text())
@@ -42,6 +44,7 @@ def collect(a):
                                                "method","n_inliers","valid","solver_ms","n_acs","match_ms","gpu"]}
                         assert ids==[f"seq{seq}_{v[k]}" for k in ["source_ns","target_ns"]]
                         assert (v["sequence"],v["camera"],v["stride"],v["pair"],v["method"])==(seq,cam,step,i,method)
+                        assert counts.setdefault(i,row["n_acs"])==row["n_acs"]
                         for key in ["release","physical"]:
                             tr=v[key+"_time"]
                             row[key+"_truth_available"]=tr is not None
@@ -52,7 +55,7 @@ def collect(a):
                         row["zero_velocity"]=bool(np.all(np.asarray(model)[4:]==0)) if model is not None and len(model)>4 else None
                         allrows.append(row)
                 if a.scoring=="MSAC":
-                    gd=a.root/"rsvi-gyro"/tag
+                    gd=a.root/(prefix+"-gyro")/tag
                     configs[tag+"/gyro"]=json.loads((gd/"config.json").read_text())
                     for i,ids in enumerate(expected):
                         g=pd.read_csv(gd/f"{i:03d}.csv")
@@ -60,7 +63,7 @@ def collect(a):
                         for k,endpoint in zip(["source_ns","target_ns"],ids):
                             assert (g[k]==int(endpoint.split("_")[1])).all()
                         g["solver_ms"]=g.prep_ms+g.solve_ms
-                        g["n_acs"]=500
+                        g["n_acs"]=counts[i]
                         g["gpu"]=cfg["extractor"]["gpu"]
                         allrows.extend(g.to_dict("records"))
     return pd.DataFrame(allrows), configs
@@ -107,7 +110,7 @@ def report(a):
     pd.DataFrame(contrasts).to_csv(out/"contrasts.csv",index=False)
     d.to_csv(out/"pairs.csv.gz",index=False,compression={"method":"gzip","mtime":0})
     (out/"configs.json").write_text(json.dumps(cfg,indent=2)+"\n")
-    if 1 in a.sequences and a.scoring=="MSAC":
+    if a.matcher=="roma" and (a.root/"rsvi-reference-cli/pairs.csv").is_file() and 1 in a.sequences and a.scoring=="MSAC":
         ref=pd.read_csv(a.root/"rsvi-reference-cli/pairs.csv")
         b=d.query('sequence==1 and camera=="cam0" and stride==10').merge(ref,left_on=["pair","method"],right_on=["pair_id","method"],validate="one_to_one")
         if len(b)!=400: raise ValueError("Incomplete reference CLI replay")
@@ -133,6 +136,7 @@ def report(a):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--sequences",type=int,nargs="+",required=True)
+    p.add_argument("--matcher",choices=["roma","loma"],default="roma")
     p.add_argument("--root",type=Path,default=Path("outputs"))
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--scoring",choices=["MAGSAC","MSAC"],default="MSAC")
