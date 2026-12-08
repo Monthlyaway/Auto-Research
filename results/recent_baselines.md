@@ -57,3 +57,20 @@ RoMa v2 precise also selects 3 px for both protocols. Development baseline AUC a
 | DMHomo | 0.389 → 0.360 → 0.335 | 0.287 → 0.354 → 0.262 | 0.278 |
 
 Equal-weight fusion reduced disagreement by construction but raised published PME with both models. One large-foreground CamFlow development pair had 0.75 px forward error and 26.44 px inverse error. Equal weighting raised its error to 13.08 px. Tracking alone reached 0.30 px. We select the tracks-only correction for both models before any correction is scored on the 23 reserved videos or GHOF-Cam. Primary CA comparison is the release-style minimum-direction PME across the same 2,586 held-out pairs, with directed PME, all 4,200 protocol scores, extra cost, and controls reported separately. For GHOF we use CamFlow and the identical correction at the image resolution, including the existing 17 px window. Hypothesis is reduced masked-flow EPE, with upper-half homography-reference PME as a separate outcome. All 254 examples are external confirmation. We freeze the same correction for exact-motion DAVIS validation with no change to the earlier generation or scoring protocol.
+
+### HPatches held-out results
+
+All four runs cover the same 420 pairs from 84 scenes. AUC uses mean four-corner error in short-side-480 coordinates. Brackets are paired scene-bootstrap 95% intervals on the AUC change, in percentage points. The measured front-end cost is the RTX 4090 D median per pair. The last column gives median CPU time for PoseLib alone and for the complete fit including order selection and joint refinement, on the 5090 host.
+
+| Released front end | Base → order_joint AUC@1 | All, change [95% CI] | Viewpoint, change [95% CI] | Front end, ms | Fit, ms |
+|---|---:|---:|---:|---:|---:|
+| LoMa-B, gray 480 | 46.05 → 50.99 | +4.94 [3.23, 6.82] | +0.00 [−1.68, 1.58] | 161.21 | 9.07 → 31.26 |
+| LoMa-B, native RGB | 46.07 → 51.27 | +5.20 [3.48, 7.07] | +0.31 [−1.47, 2.01] | 160.79 | 8.86 → 28.39 |
+| RoMa v2 precise, gray 480 | 47.78 → 51.21 | +3.42 [2.10, 4.70] | +0.72 [−0.88, 2.28] | 428.40 | 23.50 → 47.07 |
+| RoMa v2 precise, native RGB | 48.65 → 51.91 | +3.26 [1.96, 4.46] | +1.14 [−0.59, 2.74] | 423.34 | 23.45 → 46.62 |
+
+Order selection alone accounts for +4.77 and +2.58 points overall on the two native RGB models. The illumination sequences frequently have identity ground truth. Evidence for improvement on genuine viewpoint change is inconclusive. Standalone local NCC lowered overall AUC on native RoMa v2 by 3.91 points [−6.69, −1.25]. All five method outputs are retained per pair. To regenerate recall curves and the split-specific 1/3/5 px tables, run `scripts/registration/report.py` with the four held-out CSVs and `--plot results/recent_hpatches.png`.
+
+### RoMa v2 directional uncertainty
+
+RoMa v2 already uses two endpoint covariances for Sampson-error relative-pose refinement and for uncertainty-aware MSAC on HyperSim. We evaluate that information in a homography model. Starting from the frozen native RGB PoseLib fit, we propagate source covariance through the local projective Jacobian, add target covariance and use the inverse to weight reprojection residuals. The square model-grid to image-coordinate conversion agrees with the release's precision rescaling. On 120 development pairs, uniform refitting changed AUC@1 by −1.46 points, scalar precision by +0.84, full precision by +1.42, and equal spatial-cell weights with full precision by +0.03. Full precision plus order selection gave +3.89 overall and +1.72 on viewpoint sequences. Freeze the full precision refit as the primary test of uncertainty, with scalar, uniform, cell balancing and order-plus-full controls on the native RGB 420-pair split. Other interventions have already been evaluated on this split. Its viewpoint result for this family is a follow-up and needs independent replication. [RoMa v2, §4.8 and supplement](https://arxiv.org/abs/2511.15706)
