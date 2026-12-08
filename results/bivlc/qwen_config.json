@@ -1,0 +1,29 @@
+{
+  "model": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "prompt": "Does this caption accurately describe the image? Answer Yes or No.\n",
+  "max_visual_tokens": 1024,
+  "ids": [
+    [
+      7414,
+      9454,
+      9693,
+      9834,
+      14004,
+      14080
+    ],
+    [
+      902,
+      2152,
+      2308,
+      2753,
+      5664,
+      8996
+    ]
+  ],
+  "torch": "2.7.0+cu128",
+  "hardware": "NVIDIA GeForce RTX 5090",
+  "smoke": false,
+  "mode": "qwen",
+  "revision": "618ad54047c6bc3807226ce15de6b5ca027c4255",
+  "code_sha": "90b06b3db74b4be322f070bc278c990303cb984343cb81bd8ba2b04c1a577eed"
+}
