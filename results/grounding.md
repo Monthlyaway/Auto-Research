@@ -53,3 +53,24 @@ The local complete-set ACC@0.5 is within 0.45 points of the authors' 31.0. Discr
 The model emitted 10 explicit nulls, all on Limited examples with an existing target. The official JSON path read 991 responses, with 14 requiring numeric fallback. No fallback produced a zero box. The 5090 median latency was 1.243 s, p95 was 7.140 s, peak tensor allocation was 21,655.5 MiB and cumulative timed inference was 0.723 GPU-hours. One Spatial response reached 20,480 generated tokens without EOS and took 437.49 s. All 1,005 records, including that response, enter the accuracy calculation. Predictions, run configuration and complete summaries are checked in alongside this report. [Published Table 3](https://arxiv.org/abs/2512.17495)
 
 Threshold selection uses one scalar per method, choosing the cutoff with the highest development ACC@0.5 and breaking ties by fewest rejections. Predictions already parsed as null are preserved. The primary visual method is selected among global existence, marked-region existence, marked-region contradiction, their equal-weight polarity average, global existence minus blank-image evidence, and numeric coordinate confidence. Blank-image and both text classifiers are controls. For an absent score, higher values trigger a null. Report change in ACC, absent boxes recovered and correct positive boxes lost, both overall and in the Discriminative/Rejection subset. Resample image groups for paired intervals.
+
+### Frozen thresholds on 761 held-out expressions
+
+The primary verifier asks two opposite-polarity questions about the generated box. At the operating point selected on 244 development examples, the two questions recover 27 of the 142 absent targets and suppress 30 previously correct positive boxes. Development ACC@0.5 rose 3.69 points. Held-out ACC@0.5 fell 0.39 points, with a group-bootstrap 95% interval of [−2.45, +1.57]. The two additional queries take a median 388 ms (p95 658 ms) on the RTX 5090 among the 753 valid marked regions. Timings include preprocessing and both forward passes.
+
+| Frozen rule | ACC@0.5 (%) | Change, points [95% interval] | Absent recovered / correct positive lost | Discriminative + Rejection ACC (%) |
+|---|---:|---:|---:|---:|
+| Original Qwen3-VL-8B | 33.38 | — | 0 / 0 | 33.33 |
+| Global existence question | 27.20 | −6.18 [−9.82, −2.70] | 65 / 112 | 37.62 |
+| Uniform gray image | 24.18 | −9.20 [−14.47, −4.04] | 141 / 211 | 47.52 |
+| Box questions, selected on development | 32.98 | −0.39 [−2.45, +1.57] | 27 / 30 | 37.29 |
+| External FineCops text classifier | 33.11 | −0.26 [−4.31, +3.89] | 113 / 115 | 51.49 |
+| Text classifier trained on development | 37.84 | +4.47 [0.00, +8.89] | 137 / 103 | 48.51 |
+
+The selected box questions score 4.86 points below the development-trained text control on paired held-out examples [−8.87, −0.88]. The text control changes the rejection decisions of a grounder that has already processed the image. Its gain shows sensitivity to expression style. The especially large gains for text on the 303 Discriminative/Rejection examples make that restricted metric sensitive to false rejection rates and the relative frequencies of the two categories. We retain the full ACC@0.5 as primary and keep a separate identical-expression, changed-image test of visual sensitivity.
+
+The two-input FineCops diagnostic fixes the public 8,507 positive/edited pairs that have identical description text (2,958 original images). For each pair, evaluate the unchanged global question on both images, count paired rankings with half weight for a tie, and apply the frozen GroundingME global threshold to both. Report positive accuracy, negative accuracy and fraction correct on both images. Percentile intervals resample the original image with all of its edits. Preserve each official image at its available dimensions and record both sizes. The ranking score of any deterministic text-only rule is exactly 0.5 under this design. Editing artifacts can also affect scores.
+
+Rebuild the held-out decisions with `operating_points.py --split test --text outputs/groundingme/language-all-v1/all.csv --output results/groundingme_verify_test`. Full raw verifier responses and timing are in `groundingme_verification.jsonl`; the per-rule acceptance decisions are in `groundingme_verify_test_decisions.csv`. The test service was `autoresearch-ground-verification-test-v1`, log `outputs/ground-verification-test.log`.
+
+![Development and held-out change for the frozen rejection rules](groundingme_rejection_transfer.png)

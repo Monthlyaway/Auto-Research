@@ -1,0 +1,9 @@
+{
+  "model": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "torch": "2.7.0+cu128",
+  "transformers": "4.57.3",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "verifier_max_visual_tokens": 1024,
+  "reference_sha": "bebee30c3fd4ba20dc531c2eb36e5cb0965d52f8928e32dbf4730fa7dae52582",
+  "source_sha": "452a0b8e52926e462c5a7795691546055cca9595ce6f3f2ddd1ea35a39fc42e7"
+}
