@@ -17,3 +17,21 @@ p=artifacts/ground-env/bin/python
 ```
 
 The reference run uses the released prompt, JPEG round trip, greedy decoding, model-default image processing and a 20,480 generated-token limit. Transformers runs locally in BF16 with SDPA. The released code calls an OpenAI-compatible serving endpoint. We retain responses, coordinate interpretation, EOS, visual and output token counts, wall time and peak GPU allocation per example. Restart uses completed JSON files in `outputs/groundingme/qwen3-vl-8b-reference-v1`. The official metric accepts the better of absolute coordinates and normalized coordinates per example, using ground truth to select. We also record normalized-only IoU and explicit nulls because the upstream fallback returns a zero box for parse failures. Accuracy thresholds are 0.5, 0.75 and 0.9.
+
+## Text-only control on the development split
+
+A word-unigram/bigram TF–IDF logistic regression can rank rejection examples using only the expression. The external model uses all 163,792 official FineCops-Ref training expressions (31,795 image IDs). The in-domain diagnostic produces out-of-fold scores on the 244 GroundingME development examples using stratified five-fold cross-validation grouped by image. It never learns from the example being scored or its image group. Hyperparameters are fixed. The 59 rejection examples have median description length 55 words, versus 46 for Discriminative, 54 for Spatial and 15 for Limited.
+
+| Evaluation, positive class = absent | External text classifier AUROC | Development out-of-fold text classifier AUROC |
+|---|---:|---:|
+| GroundingME development, all 244 | 0.677 | 0.941 |
+| GroundingME development, 59 Rejection and 43 Discriminative | 0.562 | 0.778 |
+| FineCops-Ref validation, positives and negative text (18,455) | 0.804 | — |
+| FineCops-Ref test, positives and negative text (19,419) | 0.664 | — |
+| FineCops-Ref test, positives and edited negative images (18,112) | 0.579 | — |
+
+The last comparison pools positives and negatives with different expression frequencies. A paired control must compare the same expression across original and edited images. The development-only AUROCs quantify a language shortcut and provide no estimate of end-to-end grounding gain.
+
+The GroundingME authors explicitly limit their human rejection study to Discriminative and Rejection to mitigate style cues. Their negative-mixture SFT raises Qwen3-VL-8B rejection from 0% to 27.9% while reducing positive grounding accuracy. FineCops-Ref supplies both edited descriptions and edited images and provides a baseline based on probabilities of generated coordinate tokens. RC-GRPO trains explicit refusal behavior with a penalty for false rejection. Our planned comparison keeps the grounder's original box and examines what independent visual evidence is available for changing the accept/reject decision. [GroundingME](https://arxiv.org/abs/2512.17495) · [FineCops-Ref and evaluation code](https://github.com/liujunzhuo/FineCops-Ref) · [RC-GRPO](https://arxiv.org/abs/2608.04698)
+
+Reproduce the controls with `scripts/grounding/fetch_finecops.sh` and `python scripts/grounding/language_control.py` (scikit-learn 1.7.2). The latter only requires the three annotation JSON files. Per-example scores and folds are in `groundingme_text_dev.csv`. The 5090 reference service is `autoresearch-groundingme-qwen3vl8b-v1` and writes to `outputs/grounding_reference.log`. Three development smoke cases (IDs 5, 491, 510) generated 86, 31 and 31 tokens respectively and all reached EOS. The 7680×7680 input had 16,384 visual tokens and 21,655.5 MiB peak tensor allocation.

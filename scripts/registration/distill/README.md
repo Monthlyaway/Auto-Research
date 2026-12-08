@@ -20,3 +20,13 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=3
 ```
 
 The run writes its video assignments, configuration, code revision, curves and per-pair validation/test outputs. The epoch checkpoints preserve all model weights. latest.pt retains optimizer state and the deterministic next minibatch offset. Resume with the same checkout, configuration and output path.
+
+On Edge-04 the standalone checkout is `~/ycy/auto-research/ca-distill-v1`, code revision `7cf4fe054689fe6dafafc6984ae5f158c1fbe0a7`. The smoke run intentionally stopped immediately after its first optimizer step, restored the optimizer and finished both smoke epochs from that checkpoint. It used only development labels to check evaluation. The complete job runs under the persistent service below. The run log is `outputs/train.log`, with curves and epoch checkpoints under `outputs/distill-v1/`.
+
+```bash
+systemd-run --user --unit=autoresearch-ca-distill-v1 --collect \
+  --working-directory="$PWD" --setenv=OPENBLAS_NUM_THREADS=1 --setenv=OMP_NUM_THREADS=3 \
+  --setenv=PYTHONUNBUFFERED=1 -p "StandardOutput=append:$PWD/outputs/train.log" \
+  -p StandardError=inherit -p Restart=on-failure -p RestartSec=60 \
+  "$PWD/.venv/bin/python" scripts/registration/ca_distill.py --output outputs/distill-v1
+```
