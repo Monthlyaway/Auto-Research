@@ -208,3 +208,34 @@ The repeated 254 clean SEA-RAFT static-mask scores had median absolute CPU/4090 
 We retained the frozen native LoMa-B point matches and passed the exact local derivative of the annotated homography at each source keypoint to a diagnostic homography refit. The 120 development pairs include 60 viewpoint pairs. PoseLib point-only AUC@1 was 50.02 overall and 45.26 on viewpoint changes. A point-only robust linear refit achieved 48.82 and 42.46. With exact local derivatives and 64 px leverage the same refit achieved 60.43 and 60.71. At 4 px and 16 px leverage, viewpoint AUC@1 was 42.55 and 43.95. This is sensitivity to a label-provided local Jacobian. Learned derivatives may have too much error at the leverage needed to realize the gain.
 
 Baráth and Hajder already derive homography constraints from local affines. ALoMa learns local affines and its release evaluates a Jacobian error after filtering matches by GT reprojection error. Our incremental question is whether the released affines can recover final four-corner accuracy using only a point-RANSAC consensus during inference. The synthetic exact-map check recovered all four corners to less than 1e−9 px. Run `affine_fit.py --cache outputs/matches/loma_b_native/cuda --output results/loma_affine_oracle_dev.csv`. The native RGB AffineLoMa-B matcher additionally stores per-match derivatives transformed to the common 480 px coordinate frame. The checkpoint SHA-256 is `ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2`. The 4090 D development service is `autoresearch-affine-loma-dev-v1`. [ALoMa](https://arxiv.org/abs/2611.18170) · [Released matcher](https://github.com/davnords/LoMa)
+
+The released AffineLoMa-B ran on all 120 native-RGB development pairs. Its point-only consensus scored 50.08 AUC@1 overall and 44.90 on the 60 viewpoint pairs. Changing only the affine evidence at 64 px leverage gives the following comparison.
+
+| Evidence at the same AffineLoMa-B keypoints | All AUC@1 | Viewpoint AUC@1 | All AUC@3 |
+|---|---:|---:|---:|
+| Point consensus | 50.08 | 44.90 | 76.66 |
+| Point refit | 48.91 | 42.22 | 76.20 |
+| Released affine predictions, 4 px | 48.99 | 42.34 | 76.02 |
+| Released affine predictions, 16 px | 49.35 | 42.87 | 75.34 |
+| Released affine predictions, 64 px | 38.28 | 29.76 | 71.36 |
+| Exact annotated derivative, 64 px | 60.47 | 60.74 | 83.39 |
+
+The released affines lost 11.80 points overall at the leverage that helped the oracle most. None of the tested leverages improved the point baseline. We closed this refit at development. The matcher took a median 165.7 ms on the RTX 4090 D. The base fit took 9.14 ms and the 64 px predicted-affine fit took 11.56 ms on the 5090 host CPU. Both fits consume the same cached correspondences. [Per-pair corners and fit timing](loma_predicted_affine_dev.csv)
+
+### Camera geometry and flow selection on four real TUM recordings
+
+All nine outputs were scored at identical coordinates, timestamps and pair counts. At the primary three-frame gap, the 892 pairs span four development recordings. The table averages EPE within each sequence, then gives each sequence equal weight. Timings are the range of per-sequence median times. The intervals and all three frame gaps are in the score table.
+
+| Method | Inputs for prediction | Camera EPE (px) | Median time by sequence |
+|---|---|---:|---|
+| CamFlow | RGB | 3.522 | 43.2–49.9 ms, 4090 D |
+| CamFlow with local tracks | RGB | 3.497 | 62.4–66.8 ms, 4090 D |
+| Native SEA-RAFT | RGB | 3.109 | 21.7–21.8 ms, 4090 D |
+| SEA-RAFT homography | RGB | 2.376 | 60.2–70.3 ms, 4090 D |
+| DA3-Large-1.1 camera projection | RGB | 2.999 | 55.7–56.7 ms, 5090 |
+| DA3 depth with pose fitted to SEA-RAFT | RGB | 2.419 | 80.0–82.7 ms, 5090 |
+| Sensor depth with pose fitted to SEA-RAFT | RGB and source depth | 2.169 | 24.2–26.8 ms, 4090 D |
+
+Fitting DA3's pose to SEA-RAFT improved all four DA3 sequence scores, by 0.253–0.813 px. Its EPE exceeded the SEA-RAFT homography by 0.044 px on the four-sequence macro average. On walking_rpy the homography reached 2.561 versus 3.360 for DA3/SEA. On structure_texture_near, DA3/SEA reached 2.101 versus 2.674 for the homography. The confirmation comparison on eight separately frozen sequences uses the same settings. [Three-gap score table](tum_dev_summary.csv) · [Per-pair predictions and device timing](tum_dev_pairs.csv.gz) · [Three-frame comparison](tum_dev_comparison.png)
+
+In a separate CPU replay on all 892 three-frame pairs, dense and homography EPE were 3.109 and 2.375. Choosing between them with access to each pair's measured errors achieved 2.146, and choosing per pixel achieved 2.020. The tested SEA-RAFT log-scale thresholds reached 2.661–3.109, all above the homography. Even the fixed half blend scored 2.565. The learned synthetic-to-real experiment tests independently whether image evidence can realize any of that 0.355 px per-pixel opportunity over the homography. [Thresholds and oracles](tum_selection_dev.csv) · [Errors by sequence](tum_selection_dev.png)
