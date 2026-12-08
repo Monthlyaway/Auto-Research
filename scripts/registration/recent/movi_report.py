@@ -8,20 +8,38 @@ import numpy as np
 import pandas as pd
 
 
-def oracle(folder):
-    files = sorted(folder.glob("*-of-00064.csv"))
-    if len(files) != 64:
-        raise ValueError("Incomplete validation shards")
-    d = pd.concat(
-        [pd.read_csv(f, dtype={"scene": str}) for f in files], ignore_index=True
-    )
+def oracle(folder, extra=()):
+    parts = []
+    for path in (folder, *extra):
+        files = sorted(path.glob("*-of-00064.csv"))
+        if len(files) != 64:
+            raise ValueError(("Incomplete validation shards", path))
+        parts.extend(pd.read_csv(f, dtype={"scene": str}) for f in files)
+    d = pd.concat(parts, ignore_index=True)
     if d.duplicated(["scene", "frame", "method"]).any():
         raise ValueError("Repeated prediction")
-    if d.scene.nunique() != 250 or len(d) != 250 * 12 * 7:
+    methods = set(d.method)
+    required = {
+        "zero",
+        "sea_native",
+        "sea_native_plane",
+        "rendered_flow",
+        "moving_mask_oracle",
+        "instance_oracle",
+        "point_oracle",
+    }
+    if (
+        not required <= methods
+        or d.scene.nunique() != 250
+        or len(d) != 250 * 12 * len(methods)
+    ):
         raise ValueError("Incomplete MOVi-E evaluation")
     rows = []
     for (scene, method), g in d.groupby(["scene", "method"]):
-        if sorted(g.frame) != list(range(0, 24, 2)):
+        if (
+            sorted(g.frame) != list(range(0, 24, 2))
+            or not (g.frame + 1 == g.target).all()
+        ):
             raise ValueError(scene)
         for subset in ("all", "moving", "static", "background"):
             x = g[subset + "_epe"]
@@ -74,13 +92,16 @@ def report(data, out, figure):
         .to_string(index=False)
     )
     if figure:
-        fig, axes = plt.subplots(1, 2, figsize=(8.5, 3.8), layout="constrained")
+        fig, axes = plt.subplots(1, 2, figsize=(10, 5.1), layout="constrained")
         for subset, ax in zip(["all", "moving"], axes):
             metric = table[
                 table.comparator.eq(base) & table.subset.eq(subset)
             ].sort_values("mean")
             ax.barh(metric.method, metric["mean"], color="#157b87")
             ax.set(xlabel="Camera displacement EPE (px)", title=subset)
+            if metric["mean"].max() > 100:
+                ax.set_xscale("symlog", linthresh=0.1)
+                ax.set_xlabel("Camera displacement EPE (px, log above 0.1)")
         fig.savefig(figure, dpi=180)
         plt.close(fig)
 
@@ -88,12 +109,13 @@ def report(data, out, figure):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--oracle-folder", type=Path)
+    p.add_argument("--extra-validation-folders", type=Path, nargs="*", default=[])
     p.add_argument("--scene-table", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--plot", type=Path)
     a = p.parse_args()
     if a.oracle_folder:
-        data = oracle(a.oracle_folder)
+        data = oracle(a.oracle_folder, a.extra_validation_folders)
         data.to_csv(a.scene_table, index=False)
     else:
         data = pd.read_csv(a.scene_table, dtype={"scene": str})
