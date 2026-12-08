@@ -35,3 +35,28 @@ python "$r/ca_update.py" --split dev --per-video 30 --output results/ca_update_d
 python "$r/ca_probe.py" --split dev --per-video 30 --output results/ca_probe_dev.csv
 python "$r/ca_report.py" results/ca_probe_dev.csv
 ```
+
+## Frozen 23-video confirmation
+
+We now freeze a residual pass and a coplanarity-weighted geometric correction. First warp the second image by the initial eight-coefficient field. Run the same frozen HomoGAN on the aligned pair, then compose and project the residual back into the original eight-dimensional motion basis. Track up to 2,000 Shi–Tomasi corners between the original two images with 17 × 17 Lucas–Kanade windows, initialized from the first estimate. Retain tracks with a return error under 0.35 px and mean patch difference below 22. Update the coefficients by robust IRLS with a 0.75 px scale and a uniform-field prior weight of 0.05. Weight tracks by the square of their within-pair coplanarity-mask rank plus 0.1. All constants and the selection of this combination use the development videos.
+
+| HomoGAN development control | Macro error, px ↓ | Difference from saved-basis anchor |
+|---|---:|---:|
+| Stock output QR basis | 0.340 | +0.000 |
+| Saved QR basis | 0.339 | — |
+| Local tracks | 0.300 | −0.040 |
+| Local tracks with predicted coplanarity weights | 0.296 | −0.043 |
+| One residual pass | 0.311 | −0.029 |
+| Residual pass and local tracks | 0.296 | −0.043 |
+| Residual pass and coplanarity-weighted tracks | 0.290 | −0.049 |
+
+The confirmation set uses every available annotated pair from the other 23 videos. The primary comparison is the final row against stock HomoGAN with paired differences by video, stratified by the five benchmark categories. Report the controls as specified above and retain the directed six-point metric, category macro mean and additional end-to-end cost. No method uses test annotations to choose a motion estimate. HomoGAN's public checkpoint selection is external to our scene split. The benchmark's revised annotations used descriptor-based pre-matching, which matters when interpreting gains from local image alignment.
+
+```bash
+r=scripts/registration
+python "$r/ca_tracks.py" --split dev --per-video 30 --output results/ca_tracks_dev.csv
+python "$r/ca_combined.py" --split dev --per-video 30 --output results/ca_combined_dev.csv
+python "$r/ca_homogan.py" --split test --output results/ca_homogan_heldout.csv
+python "$r/ca_combined.py" --split test --output results/ca_combined_heldout.csv
+python "$r/ca_report.py" results/ca_combined_heldout.csv --baseline native
+```
