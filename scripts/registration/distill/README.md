@@ -30,3 +30,7 @@ systemd-run --user --unit=autoresearch-ca-distill-v1 --collect \
   -p StandardError=inherit -p Restart=on-failure -p RestartSec=60 \
   "$PWD/.venv/bin/python" scripts/registration/ca_distill.py --output outputs/distill-v1
 ```
+
+### Checkpoint before the modern-baseline investigation
+
+The complete six-epoch configuration started on Edge-04. The first epoch completed at 3,136 updates, with development error changing from 0.33936 to 0.32787 px and training-domain validation teacher EPE from 0.17441 to 0.14635 px. The job was interrupted to evaluate modern releases. The latest recoverable checkpoint records step 4,224; the log also contains telemetry through 4,272 before termination. The optimizer, epoch and within-epoch offset reside in `outputs/distill-v1/latest.pt` (SHA-256 `5e62b010c876e1018e132088d0814ce6cf8933c0102314fe69583ca5518580a0`). The first epoch `best.pt` is `eaa220876d2a57eac7335526f4b12c1b3e02c603179acebd129f3a07d9fde1b2`. The files under `results/distill_epoch1/` preserve measured training curves, split configuration and development scores. The six-epoch protocol remains incomplete.

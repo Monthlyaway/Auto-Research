@@ -48,3 +48,12 @@ Use `romav2_precise` for RoMa v2. Results for the original-image variant use the
 ## Motion correction probe
 
 We freeze an equal-weight average of the released forward field and the inverted backward field, using three fixed-point iterations with bilinear interpolation. A forward-only comparator and the inverse alone isolate the source of gain. A second control uses 17 × 17 initialized bidirectional LK, the existing cycle/patch gates and rank-weighted robust projective residual fit on top of each initial field. All methods retain the released dense camera-motion field. The tracking update has eight image-coordinate tangent modes. Development evaluates directed and published minimum-direction errors separately.
+
+RoMa v2 precise also selects 3 px for both protocols. Development baseline AUC at 1/3/5 px was 54.86/78.83/85.46 for gray and 54.34/78.66/85.48 for native RGB. All four thresholds were fixed before computing their corresponding 420-pair test scores. Three pixels is at the edge of the original six-value grid, which limits the optimality claim for all four releases.
+
+| 300 development pairs | Directed released → symmetric → tracks | Minimum-direction released → symmetric → tracks | Per-pair label oracle, directed |
+|---|---:|---:|---:|
+| CamFlow | 0.402 → 0.420 → 0.326 | 0.319 → 0.414 → 0.281 | 0.297 |
+| DMHomo | 0.389 → 0.360 → 0.335 | 0.287 → 0.354 → 0.262 | 0.278 |
+
+Equal-weight fusion reduced disagreement by construction but raised published PME with both models. One large-foreground CamFlow development pair had 0.75 px forward error and 26.44 px inverse error. Equal weighting raised its error to 13.08 px. Tracking alone reached 0.30 px. We select the tracks-only correction for both models before any correction is scored on the 23 reserved videos or GHOF-Cam. Primary CA comparison is the release-style minimum-direction PME across the same 2,586 held-out pairs, with directed PME, all 4,200 protocol scores, extra cost, and controls reported separately. For GHOF we use CamFlow and the identical correction at the image resolution, including the existing 17 px window. Hypothesis is reduced masked-flow EPE, with upper-half homography-reference PME as a separate outcome. All 254 examples are external confirmation. We freeze the same correction for exact-motion DAVIS validation with no change to the earlier generation or scoring protocol.
