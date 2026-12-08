@@ -75,3 +75,26 @@ Woodford's least-squares NCC already normalizes intensities per patch, different
 Cao et al. already re-sample a learned correlation volume using the current homography, regress iterative corner updates, and use motion aggregation for scenes with moving objects. Patch2Pix already refines coarse matches to pixel-level coordinates using trained proposal refinement. Our rectification experiment re-runs a frozen sparse extractor under known pixel shifts and explicitly undoes the shifts. The measured development gain compared with a single re-match is 2.98 AUC points at 1 px, with higher computation. Neither the general use of aligned features nor pixel-level rematching supports a novelty claim. [Iterative Deep Homography Estimation](https://openaccess.thecvf.com/content/CVPR2022/html/Cao_Iterative_Deep_Homography_Estimation_CVPR_2022_paper.html) · [Patch2Pix](https://arxiv.org/abs/2012.01909)
 
 Use evaluate.py with the fixed threshold above and methods `base ncc joint order order_joint`. Reproduce the lattice experiment with `python scripts/registration/rectify.py --matcher lightglue --threshold 3 --split dev --output results/lightglue_rectify_dev.csv`.
+
+## HPatches frozen results
+
+The preselected method and all four controls completed 420 pairs for each matcher. The original CPU and CUDA development CSVs remain separate. AUC improvements use unrounded per-pair scores.
+
+| Matcher | Method | Overall AUC at 1 / 3 / 5 px | Viewpoint AUC at 1 px | Median post-matching ms |
+|---|---|---|---:|---:|
+| LightGlue | PoseLib | 37.50 / 68.91 / 79.43 | 32.46 | 4.4 |
+| LightGlue | Local NCC | 43.05 / 71.02 / 80.54 | 39.09 | 36.4 |
+| LightGlue | Joint objective | 42.92 / 71.64 / 80.97 | 38.30 | 37.0 |
+| LightGlue | Nested families | 42.89 / 70.78 / 80.56 | 32.04 | 5.2 |
+| LightGlue | Frozen nested families + joint objective | 46.77 / 72.97 / 81.78 | 37.52 | 31.9 |
+| XFeat | PoseLib | 38.54 / 64.98 / 74.65 | 20.54 | 12.3 |
+| XFeat | Local NCC | 41.84 / 68.82 / 78.19 | 36.10 | 48.6 |
+| XFeat | Joint objective | 42.92 / 68.72 / 77.81 | 33.39 | 49.3 |
+| XFeat | Nested families | 41.90 / 66.27 / 75.50 | 20.41 | 14.1 |
+| XFeat | Frozen nested families + joint objective | 47.51 / 70.48 / 78.93 | 32.70 | 44.3 |
+
+The frozen method improved 1 px AUC over PoseLib by 9.28 points for LightGlue [6.74, 11.82] and 8.97 for XFeat [6.49, 11.48], using 95% paired intervals over 84 scenes. Against local NCC the gains were 3.73 [1.03, 6.52] and 5.67 [2.55, 8.71]. The advantage over local NCC was concentrated in the illumination scenes. On the 44 viewpoint scenes, the differences against NCC were −1.58 [−3.97, 0.57] and −3.40 [−5.92, −1.16]. This limits the case for the added complexity when viewpoint change drives the task. GPU front-end medians were 11.74 ms for LightGlue and 5.31 ms for XFeat. CPU post-matching costs are shown separately.
+
+![Frozen recall curves by matcher and condition](heldout_recall.png)
+
+To reproduce, generate both CUDA match caches with `--split test`. Run evaluate.py with the method list in the frozen plan and `--split test`, retaining thresholds 3 and 2. Pass the resulting fixed-threshold CSVs to report.py.
