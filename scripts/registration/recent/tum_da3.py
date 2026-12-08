@@ -30,11 +30,7 @@ def paired_points(pred, pixels, x, y, image_size):
     return xyz, intrinsic, target
 
 
-def predictor(
-    pixels, x, y, fit_pose, use_ray_pose=False, local_update=False, return_inputs=False
-):
-    from flow_baselines import predictor as flow_model
-
+def load_geometry():
     sys.path.insert(
         0, str(Path("artifacts/recent/Depth-Anything-3/source/src").resolve())
     )
@@ -57,8 +53,16 @@ def predictor(
     )
     del state
     net.cuda().eval()
+    return net, InputProcessor()
+
+
+def predictor(
+    pixels, x, y, fit_pose, use_ray_pose=False, local_update=False, return_inputs=False
+):
+    from flow_baselines import predictor as flow_model
+
+    net, process = load_geometry()
     sea = flow_model("sea_native")
-    process = InputProcessor()
     torch.backends.cudnn.benchmark = False
 
     def predict(images, _sensor_xyz):
