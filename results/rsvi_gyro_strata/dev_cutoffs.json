@@ -1,0 +1,18 @@
+{
+  "RoMa/gyro_difference_rad": [
+    0.0070503195222268115,
+    0.015431599827288416
+  ],
+  "RoMa/constant_rate_discrepancy_rad": [
+    0.004844066696904422,
+    0.008843629234974719
+  ],
+  "RoMa v2/gyro_difference_rad": [
+    0.007054353349582265,
+    0.015437715570698196
+  ],
+  "RoMa v2/constant_rate_discrepancy_rad": [
+    0.004797286648771399,
+    0.008804918225749712
+  ]
+}
