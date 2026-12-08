@@ -12,6 +12,7 @@ from torch import nn
 from torch.nn.utils.rnn import pad_sequence
 
 from consistency import tangent
+from gyro_split import partition
 
 
 def geometry(h, w):
@@ -67,7 +68,8 @@ class TrackWeights(nn.Module):
             self.log_strength = nn.Parameter(torch.zeros(()))
 
     def forward(self, r, reg):
-        base = (0.1 + r["rank"].square()) / (0.1 + 1 / 3)
+        rank = 1 - r["rank"] if self.mode == "reverse_rank" else r["rank"]
+        base = (0.1 + rank.square()) / (0.1 + 1 / 3)
         if self.mode == "point":
             gain = self.net(r["feature"]).squeeze(-1)
             base = base * torch.exp(4 * torch.tanh(gain / 4))
@@ -107,36 +109,8 @@ def records(args):
     keys = sorted(items)
     if args.smoke:
         return items, keys[:-2], keys[-2:], shape, {}
-    # Exclude exact decoded test frames, checking both RGB/BGR conventions.
-    test = np.load(args.benchmark, allow_pickle=True)
-    test_hashes = {
-        sha256(im.tobytes()).hexdigest()
-        for r in test
-        for k in ("img1", "img2")
-        for im in (r[k], r[k][..., ::-1])
-    }
-    blocks = sorted(
-        {i // 100 for i in keys},
-        key=lambda i: sha256(f"ghof-tracks-v1/{i}".encode()).digest(),
-    )[:10]
-    test_overlap = [i for i in keys if hashes[i] & test_hashes]
-    allowed = sorted(set(keys) - set(test_overlap))
-    val = [i for i in allowed if i // 100 in blocks]
-    val_images = set().union(*(hashes[i] for i in val))
-    train_candidates = [i for i in allowed if i // 100 not in blocks]
-    val_overlap = [i for i in train_candidates if hashes[i] & val_images]
-    train = sorted(set(train_candidates) - set(val_overlap))
-    return (
-        items,
-        train,
-        val,
-        shape,
-        dict(
-            val_blocks=blocks,
-            test_image_overlap=test_overlap,
-            val_image_overlap=val_overlap,
-        ),
-    )
+    train, val, audit = partition(hashes, args.benchmark)
+    return items, train, val, shape, audit
 
 
 def losses(model, items, ids, query, reg, device):

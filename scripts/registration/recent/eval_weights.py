@@ -20,7 +20,10 @@ def evaluate(args):
     ds = GhofBMK(args.params, "test")
     if len(ds) != 254:
         raise ValueError(len(ds))
-    variants = {name: TrackWeights(name).cuda().eval() for name in ["uniform", "rank"]}
+    variants = {
+        name: TrackWeights(name).cuda().eval()
+        for name in ["uniform", "rank", "reverse_rank"]
+    }
     for run in args.runs:
         path = Path(run)
         state = torch.load(path / "best.pt", map_location="cpu", weights_only=True)
