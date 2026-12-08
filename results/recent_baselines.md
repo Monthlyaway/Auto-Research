@@ -364,3 +364,14 @@ The published MOVi-E generator uses constant-velocity translation and a fixed lo
 ### Frozen transfer of the MOVi-E spatial model to captured camera motion
 
 The validation-selected MOVi-E checkpoint achieved **2.7975 px** mean three-frame camera EPE on 2,313 pairs in eight held-out TUM recordings. Its frozen SEA homography scored 3.0810, the training-only disagreement bins 2.9680 and the learned scalar 2.9453. The spatial model's paired improvement over the plane was 0.2836 [0.1098, 0.4925] px with wins on six recordings. The stronger DA3-depth/SEA-pose estimator reached **2.4989 px** and beat the spatial model by 0.2986 [0.1158, 0.4958]. Against dense SEA the spatial model improved the macro mean by 0.5953 px but won three recordings and the interval included zero. On the two static-camera control recordings the spatial model scored 0.9833, the plane 0.9524 and DA3/SEA 1.0927. Median spatial-pipeline time was 71.6 ms on the 5090 for the held-out recordings. The plane replay agreed with the original 4090 D plane within 0.0002 px in the macro mean. The two-frame synthetic training effect transfers relative to scalar and plane controls, with an advantage for depth-based geometry on these real moving-camera recordings. [Paired effects for all seeds](movi_tum/summary.csv) · [Frame-level results and 5090 timing](movi_tum/pairs_5090.csv.gz)
+
+### RGB-only fits to CamFlow's released displacement basis
+
+| Fixed fit to the same SEA observations | MOVi-E validation, 250 scenes | TUM development, 4 recordings |
+|---|---:|---:|
+| SEA homography | 0.4886 | 2.3753 |
+| First eight released maps | 0.3927 | 2.2306 |
+| All 24 released maps | 0.3111 | 2.2375 |
+| 24 maps fitted using true camera displacement | 0.2027 | 0.2877 |
+
+The 24-map model improved over the eight-map model on MOVi-E by 0.0816 px [0.0474, 0.1209] in scene-average EPE. The additional maps changed TUM EPE by +0.0069 [−0.0650, +0.0788]. The eight-map fit improved over the homography on all four TUM recordings, while the synthetic-trained spatial predictor beat the 24-map model on 230 of 250 MOVi-E scenes. The TUM oracle-to-observation gap remains 1.9498 px with the full basis. The fits used eight CPU Cauchy reweightings per input pair and shared cached SEA observations on MOVi-E. The eight fixed maps are therefore included as a training-free control for real-video validation. [Sequence-paired comparisons](rgb_basis_dev/summary.csv) · [All 3,892 pairs](rgb_basis_dev/pairs.csv.gz) · [Error by scene](rgb_basis_dev/basis_fit.png)

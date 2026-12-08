@@ -85,7 +85,7 @@ def tum(args):
         "camflow_24_fit": Subspace(basis),
         "camflow_8_fit": Subspace(basis[:, :, :8]),
     }
-    for seq in SPLITS["dev"][:1] if args.smoke else SPLITS["dev"]:
+    for seq in SPLITS[args.split][:1] if args.smoke else SPLITS[args.split]:
 
         def rows():
             for _, i, j, _, _, im, _, t, v, _ in evaluation_pairs(
@@ -106,6 +106,7 @@ def tum(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("dataset", choices=["movi", "tum"])
+    p.add_argument("--split", choices=list(SPLITS), default="dev", help="TUM partition")
     p.add_argument("--cache", type=Path, default=Path("outputs/movi-learn-cache-v1"))
     p.add_argument(
         "--basis", type=Path, default=Path("data/modern/camflow/basis_24.pt")
@@ -115,6 +116,8 @@ if __name__ == "__main__":
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
+    if a.dataset == "movi" and a.split != "dev":
+        p.error("MOVi mode evaluates validation")
     cv2.setNumThreads(1)
     torch.set_num_threads(3)
     a.output.mkdir(exist_ok=True, parents=True)
