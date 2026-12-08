@@ -1,0 +1,19 @@
+{
+  "size": "large",
+  "device": "cuda",
+  "smoke": false,
+  "torch": "2.7.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "weights": "04d3295ff4f9cbee72b8998a85930fe870b45ba4431e7af47415fbded02388ca",
+  "code_sha": "e51ed5958d51ab16ff737bf0a04754a220e297170562f41fcd484748bd990de8",
+  "grid": "8px offset 4",
+  "depth_sample": "nearest",
+  "extractor": "SP2048 + LG native image",
+  "solve_sha": "a00d8780e3e71bdc4aa071567660b6ba87896baad797fa2e298f844a82ecce1b",
+  "pairs": 2313,
+  "kinds": [
+    "pnp",
+    "calibrated"
+  ],
+  "split": "test"
+}
