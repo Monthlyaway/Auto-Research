@@ -3,6 +3,8 @@ set -euo pipefail
 mode=$1
 shift
 p=.venv/bin/python
+if [[ $(hostname) == 5090gpu-edge-11 ]]; then p=artifacts/modern-env/bin/python; fi
+"$p" -c 'import h5py'
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export PYTHONPATH="$PWD/artifacts/rs-build/install:$PWD/artifacts/rs-roma-pkg:$PWD/scripts/registration"
 export LD_LIBRARY_PATH="$PWD/artifacts/rs-build/sysroot/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
