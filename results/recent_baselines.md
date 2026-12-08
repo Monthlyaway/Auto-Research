@@ -641,3 +641,15 @@ Replacing RoMa with native AffineLoMa-B on recording 1 gave raw MAGSAC/affine-LM
 ### TUM-trained ensembles on an independent sensor
 
 All nine TUM-trained checkpoints completed Bonn evaluation over 4,254 pairs. The fine-tuned ensemble reached 3.03022 px recording-macro camera EPE. This improved over its raw disparity anchor of 3.22786 by −0.19764 [−0.39361, −0.05016], but increased error versus its synthetic initialization (2.80054) by +0.22968 [+0.04437, +0.47001]. Both anchors replayed exactly on every Bonn pair. Fine-tuning had improved over that same initialization on TUM by 0.24600 px. Its benefit changes sign on the independent capture system. From-scratch and global TUM ensembles reached 3.11072 and 3.12348. Per-seed values, recorded checkpoints and the static-scene camera audit accompany the full result. [All checkpoints on Bonn](bonn_adapt/) · [Training and held-out TUM results](tum_adapt/)
+
+### Two-image angular readout refinement on physical rolling-shutter images
+
+The 7-AC release jointly fits central pose, angular and translational readout motion. Schubert et al. estimate keyframe velocities in multiframe direct odometry. Here the candidate takes the same two RoMa images as the released solver and starts from its MSAC pose. It estimates two angular readout vectors using the original sensor rows, an exact rotation at each observation and a bounded robust epipolar fit. It assumes negligible translation within each exposure. The gyro-rate row is a separate sensor-assisted control. [Baráth](https://arxiv.org/abs/2606.26863) · [Schubert et al.](https://arxiv.org/abs/1808.00558)
+
+| Physical cam1 AUC@5°, equal weight by recording and stride | Released 7-AC, MAGSAC/affine LM | Same solver, physical row offsets | Two-image angular fit | DFRSC + 7-AC, up to six images |
+|---|---:|---:|---:|---:|
+| Development 1–2, published pairs | .471 | .475 | .728 | .740 |
+| Development 1–2, disjoint time-distributed pairs | .097 | — | .315 | — |
+| Independent recording 3, published pairs | .255 | .262 | .595 | .571 |
+
+On recording 3, the two-image fit raised AUC@5° from .154 to .587 at stride 10 and from .357 to .603 at stride 20. Shuffling sensor rows reduced its scores to .160/.373. DFRSC+7-AC reached .469/.674, beating the fit at the longer stride. At AUC@20° the two-image fit and DFRSC+7-AC averaged .867 and .870. Median per-pair time on Edge-04 was 798 ms for the two-image pipeline, including its original 7-AC initialization and 53 ms refinement, versus 712 ms for weighted 7-AC and 1,025 ms for DFRSC+7-AC. Each cell has 100 pairs. Across development pairs the frozen Large indoor depth prior gave .287 with PnP and .288 with row-aware 3D fitting. It does not support the improvement seen with free-depth epipolar geometry. The disjoint time sample was substantially harder than the release-selected segment on both development recordings. Additional recordings and independent matcher confirmations remain in progress. [Development and depth controls](rsvi_two_frame_dev/) · [Disjoint time sample](rsvi_two_frame_duration_dev/) · [First independent recording](rsvi_two_frame_seq3/)
