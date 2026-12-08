@@ -59,10 +59,15 @@ def tangent(coords, shape):
     )
 
 
-def correction(ref, target, field, mask, full_basis):
+def track_measurements(ref, target, field):
     src = cv2.goodFeaturesToTrack(ref, 2000, 0.002, 6)
     if src is None:
-        return field
+        return (
+            np.empty((0, 2), np.float32),
+            np.empty((0, 2), np.float32),
+            np.empty(0, np.float32),
+            np.empty(0, np.float32),
+        )
     x, y = src[:, 0].astype(int).T
     d = field[y, x]
     dest = np.ascontiguousarray(src + d[:, None, :], dtype=np.float32)
@@ -74,22 +79,23 @@ def correction(ref, target, field, mask, full_basis):
     )
     end, good, err = cv2.calcOpticalFlowPyrLK(ref, target, src, dest, **opts)
     back, good2, _ = cv2.calcOpticalFlowPyrLK(target, ref, end, src.copy(), **opts)
-    keep = (
-        (good[:, 0] != 0)
-        & (good2[:, 0] != 0)
-        & (err[:, 0] < 22)
-        & (np.linalg.norm(src[:, 0] - back[:, 0], axis=1) < 0.35)
-    )
-    if keep.sum() < 12:
+    cycle = np.linalg.norm(src[:, 0] - back[:, 0], axis=1)
+    keep = (good[:, 0] != 0) & (good2[:, 0] != 0) & (err[:, 0] < 22) & (cycle < 0.35)
+    return src[keep, 0], (end[:, 0] - src[:, 0] - d)[keep], cycle[keep], err[keep, 0]
+
+
+def correction(ref, target, field, mask, full_basis):
+    src, delta, _, _ = track_measurements(ref, target, field)
+    if len(src) < 12:
         return field
-    B = full_basis[y[keep], x[keep]].astype(np.float64)
-    delta = (end[:, 0] - src[:, 0] - d)[keep]
+    x, y = src.astype(int).T
+    B = full_basis[y, x].astype(np.float64)
     G = full_basis[12::24, 12::24].reshape(-1, 2, 8).astype(np.float64)
     prior = 0.05 * np.einsum("nki,nkj->ij", G, G) / len(G)
     # Average tied confidences, including the constant-mask case.
     from scipy.stats import rankdata
 
-    ranks = (rankdata(mask[y[keep], x[keep]]) - 1) / (len(B) - 1)
+    ranks = (rankdata(mask[y, x]) - 1) / (len(B) - 1)
     weights = (0.1 + ranks**2) / (0.1 + 1 / 3)
     w = np.zeros(8)
     for _ in range(8):
