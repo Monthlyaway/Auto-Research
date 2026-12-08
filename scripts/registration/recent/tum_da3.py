@@ -27,10 +27,12 @@ def paired_points(pred, pixels, x, y, image_size):
     poses[:, :3] = extr[:, :3]
     relative = poses[1] @ np.linalg.inv(poses[0])
     target = xyz @ relative[:3, :3].T + relative[:3, 3]
-    return xyz, intrinsic[1], target
+    return xyz, intrinsic, target
 
 
-def predictor(pixels, x, y, fit_pose, use_ray_pose=False, local_update=False):
+def predictor(
+    pixels, x, y, fit_pose, use_ray_pose=False, local_update=False, return_inputs=False
+):
     from flow_baselines import predictor as flow_model
 
     sys.path.insert(
@@ -68,16 +70,29 @@ def predictor(pixels, x, y, fit_pose, use_ray_pose=False, local_update=False):
             if use_ray_pose:
                 torch.manual_seed(23)
             pred = net(inputs[None].cuda(), use_ray_pose=use_ray_pose)
-        xyz, intrinsic, target = paired_points(pred, pixels, x, y, rgb[0].shape[1::-1])
+        xyz, pair_intrinsics, target = paired_points(
+            pred, pixels, x, y, rgb[0].shape[1::-1]
+        )
+        intrinsic = pair_intrinsics[1]
         uv = target @ intrinsic.T
         direct = uv[:, :2] / uv[:, 2:].clip(min=1e-8) - pixels
         da3_ms = (perf_counter() - start) * 1000
         prefix = "da3_ray" if use_ray_pose else "da3"
-        if not local_update:
+        if not local_update and not return_inputs:
             yield prefix + "_large_1_1", direct, da3_ms, False
         start = perf_counter()
         imgs = [torch.from_numpy(im).permute(2, 0, 1)[None].cuda() for im in rgb]
         flow = sea(*imgs)[0].permute(1, 2, 0).cpu().numpy()[y, x].reshape(-1, 2)
+        if return_inputs:
+            yield (
+                xyz,
+                pair_intrinsics[0],
+                intrinsic,
+                flow,
+                direct,
+                da3_ms + (perf_counter() - start) * 1000,
+            )
+            return
         if local_update:
             from pose_increment import refine
 
