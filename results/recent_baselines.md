@@ -300,3 +300,15 @@ At gap 3 the RGB-only depth/pose fit reduced EPE by 0.6884 px [0.3700, 0.9820] a
 Released CamFlow scored 4.3224 px on the same 2,313 confirmation pairs, and its fixed track correction scored 4.2908. The DA3-depth/SEA pose fit improved upon each in all eight recordings, by 1.8235 [1.0894, 2.5278] and 1.7920 [1.0664, 2.5014] px respectively. CamFlow and its corrected variant took 42.8–43.1 and 56.5–63.0 ms across the sequence medians on the 4090 D. Every previously reported paired estimate was reproduced after adding these rows. [Per-recording effects](tum_confirm_test/sequence_effects.png)
 
 The two static-camera controls tell a different story. The TUM authors describe a sensor held in place by hand. Zero displacement scored 3.4766 px on the 345 three-frame pairs. A plane fitted to the *target* camera field scored 0.0566 px, versus 0.9051 on the eight confirmation recordings. SEA's image-estimated homography achieved 0.9524 px on the controls, followed by corrected CamFlow at 0.9574 and CamFlow at 0.9635. RGB-only depth and pose fitting scored 1.0927 and direct DA3 scored 2.2039. The fit lost to the SEA plane on both controls. The near-planarity of their measured displacements and the result at a one-frame gap limit the scope of the confirmation gain. [Control scores](tum_confirm_control/by_sequence.csv) · [Paired differences](tum_confirm_control/paired_comparisons.csv) · [TUM recording descriptions](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download)
+
+### Classical correspondence control
+
+The classical baseline retains forward/backward-consistent pyramidal LK tracks, then fits either a homography using RGB or a calibrated pose using measured source depth. All 14 recordings finished at all three gaps. At the primary gap the following sequence-macro errors are in original pixels.
+
+| Split | Frame pairs | LK plane | SEA plane | LK + sensor depth | SEA + sensor depth | DA3 depth + SEA |
+|---|---:|---:|---:|---:|---:|---:|
+| Development, four recordings | 892 | 2.651 | 2.376 | 2.761 | 2.169 | 2.419 |
+| Confirmation, eight recordings | 2,313 | 4.389 | 3.081 | 2.620 | 2.202 | 2.499 |
+| Hand-held static controls, two recordings | 345 | 0.954 | 0.952 | 1.159 | 0.949 | 1.093 |
+
+On the eight confirmation recordings the classical plane exceeded the SEA plane by 1.308 px [0.280, 2.555]. The static-control difference was 0.002 px. LK retained a median of 339 correspondences per confirmation pair. The plane and sensor-depth pose fits returned zero on two and nine pairs respectively. Their median processing times were 12.28 and 10.02 ms on the 5090 host's Core Ultra 7 265K CPU with OpenCV set to one thread, including track extraction. They were timed concurrently with separate system services. [All three-gap confirmation scores](tum_sparse/test.csv) · [Development scores](tum_sparse/dev.csv) · [Static controls](tum_sparse/control.csv) · [All per-pair track counts, errors and times](tum_sparse/pairs.csv.gz)
