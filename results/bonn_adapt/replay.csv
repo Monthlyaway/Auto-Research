@@ -1,0 +1,3 @@
+method,reference,pairs,max_abs,mean_abs
+anchor_replay,disparity,4254,0.0,0.0
+synthetic_replay,disparity-89,4254,0.0,0.0
