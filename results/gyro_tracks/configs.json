@@ -1,0 +1,72 @@
+{
+  "point-23": {
+    "mode": "point",
+    "seed": 23,
+    "epochs": 40,
+    "batch": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "shape": [
+      600,
+      800
+    ],
+    "smoke": false,
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "track_code": "098c22d58d9d254c8ec0fb53d4161cf8ae6ec57001358e5985caa925d0cddfeb",
+    "cache_code": "82cb2d9780e3a1d293a5cda519f084bb2aebc9aa88c6e6e0f3015334fbeab058"
+  },
+  "point-47": {
+    "mode": "point",
+    "seed": 47,
+    "epochs": 40,
+    "batch": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "shape": [
+      600,
+      800
+    ],
+    "smoke": false,
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "track_code": "098c22d58d9d254c8ec0fb53d4161cf8ae6ec57001358e5985caa925d0cddfeb",
+    "cache_code": "82cb2d9780e3a1d293a5cda519f084bb2aebc9aa88c6e6e0f3015334fbeab058"
+  },
+  "point-89": {
+    "mode": "point",
+    "seed": 89,
+    "epochs": 40,
+    "batch": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "shape": [
+      600,
+      800
+    ],
+    "smoke": false,
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "track_code": "098c22d58d9d254c8ec0fb53d4161cf8ae6ec57001358e5985caa925d0cddfeb",
+    "cache_code": "82cb2d9780e3a1d293a5cda519f084bb2aebc9aa88c6e6e0f3015334fbeab058"
+  },
+  "strength-23": {
+    "mode": "strength",
+    "seed": 23,
+    "epochs": 40,
+    "batch": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "shape": [
+      600,
+      800
+    ],
+    "smoke": false,
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "track_code": "098c22d58d9d254c8ec0fb53d4161cf8ae6ec57001358e5985caa925d0cddfeb",
+    "cache_code": "82cb2d9780e3a1d293a5cda519f084bb2aebc9aa88c6e6e0f3015334fbeab058"
+  },
+  "split": "results/camflow_gyro_adapt/split.json",
+  "split_sha256": "2197afd05cd403b995003e6f77efa28ca1d0adc87258d4a7833b5d800030f9ac"
+}

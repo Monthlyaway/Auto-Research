@@ -171,3 +171,22 @@ The official GHOF-Final file contains 276 image pairs. Exact hashes of its full 
 GyroFlow+ already warps image features with gyro rotation, learns a foreground-sensitive fusion map across decoder scales, then predicts flow and a homography head. Its public pretrained checkpoint receives gyro data at inference. The comparison includes that checkpoint, the gyro-only control, RGB-only SEA-RAFT and SEA's RGB-only homography. Report official full-image endpoint error and PCK at 1 and 5 px per category. On paired frames additionally reuse the clean static mask to localize the change. Compute category-macro paired differences with shared-frame group resampling. Keep CPU/GPU runtimes separate. [GyroFlow+ paper](https://doi.org/10.1007/s11263-023-01978-5) · [Released inference code](https://github.com/lhaippp/GyroFlowPlus/blob/f2c9fab07272a7717a6576e0bde0a0cc3e672ea2/test.py)
 
 From the repository root, run `bash scripts/registration/recent/fetch_ghof_final.sh`, then use `ghof_final_report.py --audit` to generate the binding manifest. Run `ghof_final.py --device cpu --output outputs/ghof-final-sea-cpu.csv`, adding `--model sensor_gyro` with a separate output for the sensor control. For the paired gyro/image baseline use `CUDA_VISIBLE_DEVICES="" gyroflow_reference.py --device cpu --output outputs/ghof-gyroflow-cpu.csv` with the same experiment Python and script directory. It strictly loads the step-418600 checkpoint, uses the original channel order, full bidirectional forward, replicated image padding and original unpadded gyro input. The upstream model chooses a device for its bases from global CUDA availability. On the 5090 host the full CPU jobs are `autoresearch-ghof-final-sea-cpu-v1` and `autoresearch-gyroflow-reference-cpu-v1`.
+
+### Completed gyro weight training and independent transfer
+
+All four runs completed 40 epochs on the RTX 5090. Three learned per-track predictors used seeds 23, 47 and 89. The one-parameter control learned global correction strength. Each checkpoint was selected only on the 1,000-pair gyro validation split. Replaying the selected weights on CPU recovered every best validation mean to within 1e−6 px.
+
+| Method | Gyro validation EPE | GHOF-Cam masked EPE, 254 | Scene-screened masked EPE, 175 | Median 5090 ms |
+|---|---:|---:|---:|---:|
+| Released CamFlow | 0.67540 | 1.09570 | 1.63585 | 42.67 |
+| Frozen rank | 0.64196 | 0.94003 | 1.44008 | 59.16 |
+| Uniform tracks | 0.64192 | 0.92663 | 1.41718 | 59.42 |
+| Learned global strength | 0.64552 | 0.95707 | 1.46939 | 59.17 |
+| Learned per track, seed 23 | 0.54572 | 1.01059 | 1.48239 | 59.38 |
+| Learned per track, seed 47 | 0.55914 | 1.02463 | 1.55072 | 59.25 |
+| Learned per track, seed 89 | 0.55397 | 1.02266 | 1.52882 | 59.26 |
+| Native SEA-RAFT, 1 px plane | — | 0.46192 | 0.53544 | 82.96 on 4090 D |
+
+Learning per-track weights reduced the rotation-proxy validation error for all three seeds. All three increased mean downstream masked EPE against the frozen rank baseline. Seed 23 had the best gyro validation score. Its downstream difference against frozen ranks was +0.07056 px [−0.01179, +0.29748] on all pairs and +0.04231 [−0.03561, +0.26876] on the 175-pair scene-screened subset. Its secondary upper-half PME on all pairs changed by −0.00355 [−0.10228, +0.30141]. Relative to the strong SEA-RAFT plane, its masked EPE was higher by +0.54868 [+0.28990, +0.96620] on all pairs. More accurate imitation of this gyro teacher did not establish a downstream improvement. The point-oracle result on validation does not justify further compute on this training target.
+
+[Per-pair benchmark predictions](gyro_tracks/ghof_5090.csv) · [All comparisons and paired intervals](gyro_tracks/ghof_summary.csv) · [Training curves](gyro_tracks/curves.png) · [Checkpoint hashes](gyro_tracks/checkpoints.sha256) · [Per-example validation replay](ghof_gyro_validation_learned.csv)
