@@ -158,7 +158,7 @@ def run(a):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--root",type=Path,default=Path("data/tum-rsvi"))
-    p.add_argument("--sequence",type=int,choices=(1,2),required=True)
+    p.add_argument("--sequence",type=int,choices=range(1,11),required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--smoke",action="store_true")
     cv2.setNumThreads(1)
