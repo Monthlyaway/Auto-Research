@@ -379,3 +379,17 @@ The 24-map model improved over the eight-map model on MOVi-E by 0.0816 px [0.047
 ### Sensitivity to the motion coordinate origin
 
 On the same interior points in each of the 3,000 MOVi-E validation pairs, translating both candidates and the target by eight pixels in four directions increased the original spatial model's mean EPE from 0.2417 to 0.3378 px. The paired increase was 0.0961 [0.0831, 0.1093] and 244/250 scenes worsened. Its output deviated from the expected translated prediction by 0.1927 px overall, 0.8442 px on tossed pixels and 0.0827 px on background. Both input candidates reproduced their translated counterparts to numerical precision. This experiment modifies the cached vector fields and their absolute-motion channels. An end-to-end RGB translation changes the optical flow network's observations as well. [Per-direction paired scene measurements](movi_reframe_cached/scene_directions.csv.gz) · [Intervals](movi_reframe_cached/summary.csv) · [Moving and background effects](movi_reframe_cached/translation.png)
+
+### Official 999-scene MOVi-E confirmation and frame-disjoint sensitivity
+
+| Frozen predictor | Official test camera EPE (px) | Background | Tossed objects |
+|---|---:|---:|---:|
+| Dense SEA-RAFT | 0.5965 | 0.1311 | 6.9886 |
+| SEA homography | 0.3716 | 0.2846 | 0.7347 |
+| Training-optimal global blend | 0.3660 | 0.2688 | 0.9599 |
+| DA3 camera decoder with SEA pose fit | 0.2802 | 0.2092 | 0.7300 |
+| Spatial blend, validation-selected seed 89 | **0.2229** | **0.1286** | 0.7619 |
+
+All 11,988 official test pairs entered both the learned-model and geometry evaluations. The learned readout reduced EPE relative to DA3/SEA by **0.0573 px [0.0348, 0.0777]** and won on 819/999 scenes. Seeds 23 and 47 scored 0.2322 and 0.2397. Excluding the single scene identified by the frame-hash audit gave 0.2074 for the selected model and 0.2656 for DA3/SEA, a difference of −0.0582 [−0.0775, −0.0364]. Background points account for much of the gain, and DA3/SEA retained lower tossed-object error. The comparison uses 5090-computed SEA features with a CPU replay of the frozen blend. DA3/SEA took 89.0 ms median on the 4090 D. [Matched methods and subsets](movi_depth_test/scenes.csv.gz) · [Official and frame-disjoint intervals](movi_depth_test/sensitivity.csv) · [4090 D timings](movi_depth_test/timing.csv) · [Camera EPE plot](movi_depth_test/depth.png)
+
+Direct camera-decoder DA3 had a scene-median EPE of 1.247 px but an official mean of 14,105 px. Three pairs in scene 858 contributed errors above 55 million px to the score, with both frames having RGB values only 0 or 1. Our projection clips its denominator at 1e−8. These finite extreme errors are retained in the mean and in the frame-level file. On the other 998 scenes direct DA3 scored 1.274 px. The ray-decoder direct and refitted scores on all scenes were 1.216 and 0.373 px. The direct-model mean alone would severely distort the contrast with the learned readout. [All pair errors](movi_depth_test/pairs.csv.gz) · [Decoded-frame overlap](movi_split_audit.json)
