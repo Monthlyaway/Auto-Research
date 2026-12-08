@@ -48,7 +48,7 @@ def nearest(stamps, t):
     return np.where(abs(t - stamps[a]) <= abs(stamps[b] - t), a, b)
 
 
-def records(root):
+def records(root, pose_offset=0.0):
     rgb = np.loadtxt(root / "rgb.txt", dtype=str)
     depth = np.loadtxt(root / "depth.txt", dtype=str)
     pose = np.loadtxt(root / "groundtruth.txt")
@@ -62,13 +62,18 @@ def records(root):
     if np.any(np.diff(dts) <= 0):
         raise ValueError(root)
     d = nearest(dts, t)
-    p = np.searchsorted(stamps, t, side="right").clip(1, len(pose) - 1)
-    valid = (t >= stamps[0]) & (t <= stamps[-1]) & ((stamps[p] - stamps[p - 1]) <= 0.04)
+    pose_t = t + pose_offset
+    p = np.searchsorted(stamps, pose_t, side="right").clip(1, len(pose) - 1)
+    valid = (
+        (pose_t >= stamps[0])
+        & (pose_t <= stamps[-1])
+        & ((stamps[p] - stamps[p - 1]) <= 0.04)
+    )
     valid_depth = abs(dts[d] - t) <= 0.02
     rot = Slerp(stamps, Rotation.from_quat(pose[:, 4:8]))(
-        np.clip(t, stamps[0], stamps[-1])
+        np.clip(pose_t, stamps[0], stamps[-1])
     ).as_matrix()
-    tr = np.stack([np.interp(t, stamps, pose[:, j]) for j in (1, 2, 3)], axis=-1)
+    tr = np.stack([np.interp(pose_t, stamps, pose[:, j]) for j in (1, 2, 3)], axis=-1)
     poses = np.tile(np.eye(4), (len(t), 1, 1))
     poses[:, :3, :3] = rot
     poses[:, :3, 3] = tr
@@ -110,15 +115,18 @@ def fit_plane(xy, flow, keep):
     return cv2.perspectiveTransform(xy[None], H)[0] - xy
 
 
-def fit_pose(xyz, flow):
-    # Use measured source depth and predicted image flow. No target depth or mocap.
-    keep = (xyz[:, 2] >= 0.4) & (xyz[:, 2] <= 6) & np.isfinite(flow).all(1)
+def fit_pose(xyz, flow, intrinsic=K, keep=None):
+    if keep is None:
+        keep = (xyz[:, 2] >= 0.4) & (xyz[:, 2] <= 6)
+    keep = keep & np.isfinite(xyz).all(1) & np.isfinite(flow).all(1)
+    if keep.sum() < 6:
+        return np.zeros_like(flow), True
     u = PIXELS + flow
     cv2.setRNGSeed(23)
     ok, r, t, inliers = cv2.solvePnPRansac(
         xyz[keep],
         u[keep],
-        K,
+        intrinsic,
         None,
         iterationsCount=500,
         reprojectionError=1.5,
@@ -128,14 +136,19 @@ def fit_pose(xyz, flow):
     if not ok or inliers is None or len(inliers) < 6:
         return np.zeros_like(flow), True
     ix = inliers.ravel()
-    r, t = cv2.solvePnPRefineLM(xyz[keep][ix], u[keep][ix], K, None, r, t)
+    r, t = cv2.solvePnPRefineLM(xyz[keep][ix], u[keep][ix], intrinsic, None, r, t)
     transformed = xyz @ cv2.Rodrigues(r)[0].T + t.ravel()
-    return projection(transformed) - PIXELS, False
+    homogeneous = transformed @ intrinsic.T
+    return homogeneous[:, :2] / homogeneous[:, 2:].clip(min=1e-8) - PIXELS, False
 
 
 def model_function(name):
     if name == "labels":
         return None
+    if name == "da3_sea":
+        from tum_da3 import predictor
+
+        return predictor(PIXELS, X, Y, fit_pose)
     if name == "camflow":
         import torch
         from camera import load, batch
@@ -206,6 +219,8 @@ def rows(folder, name, predict, limit):
                 pred = predict(imgs, xyz)
             for method, p, ms, fail in pred:
                 err = np.linalg.norm(p - truth, axis=-1)
+                if not np.isfinite(err[valid]).all():
+                    raise ValueError((name, i, j, method))
                 yield dict(
                     sequence=name,
                     gap=gap,
@@ -259,7 +274,7 @@ if __name__ == "__main__":
     p.add_argument("--data", default="data/tum-fr3")
     p.add_argument(
         "--model",
-        choices=["labels", "sea_native", "camflow", "waft", "raft"],
+        choices=["labels", "sea_native", "camflow", "waft", "raft", "da3_sea"],
         required=True,
     )
     p.add_argument("--split", choices=list(SPLITS), required=True)
