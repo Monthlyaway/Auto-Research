@@ -1,0 +1,15 @@
+{
+  "split": "dev",
+  "smoke": false,
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "depth": "depth-anything-v2-indoor-large",
+  "torch": "2.7.0+cu128",
+  "basis_sha": "1a0304bfc403fa4a882957f28b65ab4eadd24104f4879c4b8b43cd2fc5475e97",
+  "source_sha": "57176ef9b9121c508d28484d867f1c242f595f99a6933b139baa74e9c8f2b604",
+  "code_sha": "c9241e9518264046828c2f3187e8a174aaaaaafaf679dd3300da6b5ee876f2bd",
+  "translation_scale": 0.0001,
+  "grid": [
+    320,
+    576
+  ]
+}
