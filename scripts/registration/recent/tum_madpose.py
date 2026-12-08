@@ -102,7 +102,7 @@ def rows(a, name, opts, cfg):
                     data[f"{matcher}_{key}"].astype(float)
                     for key in ("xy0", "xy1", "z0", "z1")
                 ]
-                for kind in ("pnp", "calibrated", "shared"):
+                for kind in a.kinds:
                     tic = perf_counter()
                     state = estimate(
                         kind, p, q, z0, z1, data["mins"].astype(float), opts, cfg
@@ -186,6 +186,10 @@ if __name__ == "__main__":
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--sequence")
+    p.add_argument(
+        "--kinds", nargs="+", choices=("pnp", "calibrated", "shared"),
+        default=("pnp", "calibrated", "shared"),
+    )
     a = p.parse_args()
     a.output.mkdir(parents=True, exist_ok=True)
     cv2.setNumThreads(1)
