@@ -1,0 +1,81 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+
+ssh_options=(-o BatchMode=yes -o AddKeysToAgent=yes -o ConnectTimeout=12 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes)
+source_auth=deploy-key
+source_forwarding=-a
+if [[ ${AUTO_RESEARCH_FORWARD_GITLAB_AGENT:-0} == 1 ]]; then
+    source_auth=forwarded-agent
+    source_forwarding=-A
+fi
+source_ssh=(/usr/bin/ssh "$source_forwarding" "${ssh_options[@]}" 5090-edge-11)
+relay_ssh=(/usr/bin/ssh -A "${ssh_options[@]}" cloudcone-replay-ssh)
+ref=refs/heads/main
+target=git@github.com:Monthlyaway/Auto-Research.git
+
+relay_git_ssh='ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=12 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile=~/.config/auto-research-sync/github_known_hosts'
+remote_head=$("${relay_ssh[@]}" "GIT_SSH_COMMAND='$relay_git_ssh' git ls-remote '$target' '$ref'" | awk '{print $1}')
+if [[ -n "$remote_head" && ! "$remote_head" =~ ^[0-9a-f]{40}$ ]]; then
+    printf 'Unexpected GitHub main revision: %s\n' "$remote_head" >&2
+    exit 1
+fi
+
+bundle_dir=$(/usr/bin/mktemp -d "${TMPDIR:-/tmp}/auto-research-sync.XXXXXXXX")
+trap 'rm -f "$bundle_dir/branch.bundle"; rmdir "$bundle_dir"' EXIT
+
+"${source_ssh[@]}" "bash -s -- '${remote_head:-empty}' '$source_auth'" > "$bundle_dir/branch.bundle" <<'EDGE'
+set -euo pipefail
+umask 077
+
+ref=refs/heads/main
+url=git@code.agibot.com:yangchunyu/auto-research.git
+export GIT_SSH_COMMAND='ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=12 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=yes'
+if [[ "$2" == deploy-key ]]; then
+    GIT_SSH_COMMAND+=" -o IdentitiesOnly=yes -i \"$HOME/.ssh/gitlab_auto_research_5090_edge_11\""
+fi
+
+source_head=$(git ls-remote --exit-code "$url" "$ref" | awk '{print $1}')
+if [[ "$source_head" == "$1" ]]; then
+    exit 0
+fi
+
+cache="$HOME/.cache/auto-research-sync"
+mkdir -p "$cache"
+exec 9>"$cache/source.lock"
+flock 9
+repo="$cache/source.git"
+if [[ ! -d "$repo/objects" ]]; then
+    git init --quiet --bare --initial-branch=main "$repo"
+fi
+git -C "$repo" fetch --quiet --no-tags "$url" "$ref:$ref"
+git -C "$repo" bundle create - "$ref"
+EDGE
+
+if [[ ! -s "$bundle_dir/branch.bundle" ]]; then
+    exit 0
+fi
+
+relay_receive=$(cat <<'RELAY'
+set -euo pipefail
+umask 077
+
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+cd "$stage"
+cat > branch.bundle
+git init --quiet --bare push.git
+git -C push.git bundle verify ../branch.bundle
+git -C push.git fetch --quiet --no-tags ../branch.bundle "$1:refs/relay/push"
+expected=$(git -C push.git rev-parse --verify 'refs/relay/push^{commit}')
+git -C push.git push "$2" "refs/relay/push:$1"
+actual=$(git ls-remote --exit-code "$2" "$1" | awk '{print $1}')
+if [[ "$expected" != "$actual" ]]; then
+    printf 'GitHub verification failed. Expected %s, got %s.\n' "$expected" "$actual" >&2
+    exit 1
+fi
+printf '%s GitHub main verified at %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$actual"
+RELAY
+)
+
+"${relay_ssh[@]}" "GIT_SSH_COMMAND='$relay_git_ssh' bash -c $(printf '%q' "$relay_receive") bash '$ref' '$target'" < "$bundle_dir/branch.bundle"
