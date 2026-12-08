@@ -18,7 +18,7 @@ from bonn_geometry import (
     rgb,
 )
 from confirmation import write_rows
-from tum import records
+from bonn_geometry import records
 from tum_row_time import DURATIONS, Trajectory
 from tum_timing import tracks
 
@@ -63,6 +63,8 @@ def rows(folder, seq, smoke):
         if track is None:
             continue
         p, q = track
+        if len(p) < 12:
+            continue
         a, b = sensor_rows(p), sensor_rows(q)
         in_image = (a >= 0) & (a <= 479) & (b >= 0) & (b <= 479)
         t0 = ts[i] + DURATIONS[:, None] / 1000 * ((a.astype(float) + 0.5) / 480 - 0.5)

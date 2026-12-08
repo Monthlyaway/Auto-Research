@@ -5,7 +5,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from tum import PIXELS, X, Y, depth_image, records
+from tum import PIXELS, X, Y, depth_image, records as association
 
 K = np.array([[542.822841, 0, 315.593520], [0, 542.576870, 237.756098], [0, 0, 1.0]])
 DIST = np.array([0.039903, -0.099343, -0.000730, -0.000144, 0.0])
@@ -19,6 +19,17 @@ MARKER_FROM_CAMERA = np.array(
     ]
 )
 MAPS = cv2.initUndistortRectifyMap(K, DIST, np.eye(3), K, (640, 480), cv2.CV_32FC1)
+
+
+def records(folder, pose_offset=0.0):
+    times, colors, depths, poses, valid_pose, valid_depth = association(folder, pose_offset)
+    # Preserve the RGB indices and nearest-timestamp association. Some listed
+    # depth images are missing from the CRC-verified Bonn archive.
+    images = {str(p.relative_to(folder)) for p in (folder / "rgb").glob("*.png")}
+    measured = {str(p.relative_to(folder)) for p in (folder / "depth").glob("*.png")}
+    valid_pose &= np.fromiter((c in images for c in colors), dtype=bool, count=len(colors))
+    valid_depth &= np.fromiter((d in measured for d in depths), dtype=bool, count=len(depths))
+    return times, colors, depths, poses, valid_pose, valid_depth
 
 
 def rectify(im, interpolation):
