@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import sys
 from time import perf_counter
 
 import cv2
@@ -9,6 +10,7 @@ import numpy as np
 import torch
 from transformers import AutoImageProcessor, AutoModelForDepthEstimation
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ca_depth import WEIGHTS
 from confirmation import write_rows
 from flow_baselines import predictor

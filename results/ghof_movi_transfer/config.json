@@ -1,0 +1,12 @@
+{
+  "code": "af07150614f696e417181da6850a5ef0dcb525339d8c0bbf78f6e3ab807ce9b0",
+  "smoke": false,
+  "checkpoints": {
+    "spatial-89": "db37b512a77fcad000ee317aedb18c08d96a7c22b2101c75395a0e3925e9ccda",
+    "triangle-89": "2f77620504c16bf620b34e3496b0e78847fbce18b14ff4f9ea5b469720d29cfd",
+    "disparity-89": "1e9943fae0db0f6b17a33e73945562353ecd22ec86b334de77795b0a4797f59d"
+  },
+  "torch": "2.7.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "weights_interpolation": "bilinear, grid (4,4) stride 8, replicate border"
+}
