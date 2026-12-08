@@ -19,12 +19,17 @@ from paired_images import DATA, load_pairs
 
 def features(stream):
     with Image.open(stream) as im:
-        quant = np.array(im.quantization[0])
-        encoded = dict(
-            q_mean=float(quant.mean()),
-            q_dc=quant[0],
-            sampling=JpegImagePlugin.get_sampling(im),
-        )
+        if im.format == "JPEG":
+            quant = np.array(im.quantization[0])
+            encoded = dict(
+                q_mean=float(quant.mean()),
+                q_dc=quant[0],
+                sampling=JpegImagePlugin.get_sampling(im),
+            )
+        elif im.format == "PNG":
+            encoded = dict(q_mean=-1, q_dc=-1, sampling=-1)
+        else:
+            raise ValueError(im.format)
         color = np.asarray(im.convert("YCbCr"), dtype=np.float32)
     pixel = {}
     for i, channel in enumerate(["y", "cb", "cr"]):
