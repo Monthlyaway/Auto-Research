@@ -8,14 +8,14 @@ import numpy as np
 from ca_data import GROUPS
 
 
-def collect(file):
+def collect(file, column="error_px"):
     pairs=defaultdict(dict)
     with open(file) as f:
         for row in csv.DictReader(f):
             key=(row["group"],row["video"],row["pair"])
             if row["method"] in pairs[key]:
                 raise ValueError("Duplicate prediction")
-            pairs[key][row["method"]]=float(row["error_px"])
+            pairs[key][row["method"]]=float(row[column])
     keys=sorted(pairs)
     methods=sorted(pairs[keys[0]])
     if any(set(p)!=set(methods) for p in pairs.values()):
@@ -24,8 +24,8 @@ def collect(file):
     return keys,methods,errors
 
 
-def summarize(file,baseline,bootstrap=2500):
-    keys,methods,err=collect(file)
+def summarize(file,baseline,bootstrap=2500,column="error_px"):
+    keys,methods,err=collect(file,column)
     err=np.column_stack([err,err.min(axis=1)])
     methods+=["oracle"]
     groups=np.array([k[0] for k in keys])
@@ -53,5 +53,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("file")
     p.add_argument("--baseline",default="base")
+    p.add_argument("--column",default="error_px")
     args=p.parse_args()
-    summarize(args.file,args.baseline)
+    summarize(args.file,args.baseline,column=args.column)

@@ -60,3 +60,47 @@ python "$r/ca_homogan.py" --split test --output results/ca_homogan_heldout.csv
 python "$r/ca_combined.py" --split test --output results/ca_combined_heldout.csv
 python "$r/ca_report.py" results/ca_combined_heldout.csv --baseline native
 ```
+
+### Held-out measurements
+
+The frozen pipeline reduced the category-macro error from 0.39590 to 0.35812 px (9.54%). The paired video-bootstrap 95% interval for the reduction was [0.026, 0.053] px. It improved the mean error of 20 of 23 videos. Weighted tracks alone reached 0.35890 px. The residual pass contributed 0.00077 px beyond that control. In low light it reduced error further (0.615 to 0.589 px), whereas in the large-foreground category it increased error (0.340 to 0.345 px).
+
+| Method | Macro six-point error, px ↓ | Reduction from stock, px | Median component time on RTX 5090, ms |
+|---|---:|---:|---:|
+| Stock HomoGAN, runtime QR basis | 0.39590 | — | 8.52 forward-only for the shared base computation |
+| Saved-basis HomoGAN | 0.39577 | 0.00013 | Same forward pass |
+| Local tracks | 0.36178 | 0.03412 | +8.61 |
+| Coplanarity-weighted tracks | 0.35890 | 0.03700 | +29.96 |
+| Residual pass | 0.37532 | 0.02058 | +11.98 |
+| Residual and weighted tracks | 0.35812 | 0.03778 | +41.70 |
+| Label-assisted choice among seven outputs | 0.328 | 0.068 | Diagnostic only |
+
+The component experiment cached the base predictions and generated the mask with a separate full forward. The single-call implementation reuses features. The timing below includes processing decoded BGR images, both network calls, tracking and robust fitting. Disk decoding and model initialization are excluded. Each of the 23 video processes includes a cold first inference.
+
+![Error by scene category and improvement by component](ca_heldout.png)
+
+### Replication and annotation sensitivity
+
+Both machines reran inference from images with code revision `616a8f7cac90d72baeeca3e5bcd4c2e3d54f8cdf`. Each produced 5,172 unique pair/method rows covering the same 2,586 pairs. The primary host reproduced both saved-basis methods' Coordinate-v2 errors exactly. Across hosts the aggregate scores agreed within 0.0002 px (category-macro means in the table below). Individual pair/method v2 errors differed by up to 0.0706 px, with mean absolute difference 0.000315 px.
+
+| Host and device | Saved-basis baseline → method, v2 px | Same predictions, original manual labels, px | End-to-end median / p95, ms | First pair of each video, median ms |
+|---|---:|---:|---:|---:|
+| 5090gpu-edge-11, RTX 5090, Core Ultra 7 265K | 0.39577 → 0.35812 | 1.76386 → 1.75399 | 42.34 / 48.77 | 195.57 |
+| 4090gpu-edge-04, RTX 4090 D, i9-14900K | 0.39589 → 0.35816 | 1.76386 → 1.75401 | 41.33 / 47.19 | 150.48 |
+
+The original manual points have integer coordinates and ambiguous direction. Applying the legacy minimum of forward and reverse errors to each point yields a 0.00987 px reduction on the 5090 (0.56%, bootstrap interval [0.00367, 0.01755], 18/23 videos improve). This comparison changes both point annotations and the scoring convention. The larger 9.54% reduction applies to Coordinate-v2. The two hosts share data and algorithms and test numerical reproducibility on the same videos.
+
+The Edge-04 checkout is `~/ycy/auto-research/ca-frozen-4090d-v1`. The run used Python 3.12, torch 2.7.1+cu126, torchvision 0.22.1+cu126, OpenCV 4.12, and timm 0.6.13. A three-pair smoke test preceded the full persistent service. The 5090 used Python 3.11 and torch 2.7.0+cu128. Individual rows and device timings are in `ca_replication_4090d.csv` and `ca_replication_5090.csv`. Per-video files and `run.json` remain in each host's output directory. Restart at the recorded revision with the same directory to reuse verified shards.
+
+```bash
+# Edge-04, from the standalone checkout at revision 616a8f7
+mkdir -p logs
+systemd-run --user --unit=autoresearch-ca-frozen-4090d-v1 --collect \
+  --working-directory="$PWD" --setenv=OPENBLAS_NUM_THREADS=1 \
+  -p "StandardOutput=append:$PWD/logs/replicate.log" -p StandardError=inherit \
+  "$PWD/.venv/bin/python" scripts/registration/ca_replicate.py \
+  --split test --directory outputs/replication-616a8f7
+# With the committed evidence on either host
+python scripts/registration/ca_report.py results/ca_replication_5090.csv --baseline base --column legacy_px
+python scripts/registration/ca_figure.py results/ca_combined_heldout.csv results/ca_heldout.png
+```

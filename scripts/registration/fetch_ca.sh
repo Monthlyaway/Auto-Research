@@ -11,7 +11,7 @@ fetch_ca() {
 }
 fetch_ca 'https://drive.usercontent.google.com/download?id=19d2ylBUPcMQBb_MNBBGl9rCAS7SU-oGm&export=download&confirm=t' data/CA-Unsupervised.zip 56a9bf489d4860e22980f7f55283077fe86d5f90b0b23264e7985323c9f50edd
 fetch_ca 'https://raw.githubusercontent.com/JirongZhang/DeepHomography/3e811b7d06f84de34eae056baaf90ca886ae3908/Data/Coordinate-v2/Coordinate-v2.zip' data/ca_coords_v2.zip 191c632080471e2bcfa38625b92831482c400362bff2c873b04666b979e32d53
-unzip -oq data/CA-Unsupervised.zip '*/Data/Test/*.mp4' -d data/ca
+unzip -oq data/CA-Unsupervised.zip '*/Data/Test/*.mp4' '*/Data/Coordinate/*.npy' -d data/ca
 unzip -oq data/ca_coords_v2.zip -d data/ca
 fetch_ca 'https://codeload.github.com/megvii-research/HomoGAN/tar.gz/9edc815e7928e626ab15279fb0f492a6876fc3ed' artifacts/upstream/homogan.tgz d432fbc6a4b5dd74866ed6e943938d3c1cd4f9f6173f92ac465eff2a504ca5c4
 mkdir -p artifacts/upstream/homogan
