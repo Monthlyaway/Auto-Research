@@ -5,6 +5,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 from time import perf_counter
+from scipy.optimize import minimize_scalar
 
 import cv2
 import numpy as np
@@ -16,30 +17,24 @@ from track_data import sensor_flow
 
 
 def mixture_oracle(a, b, target, mask):
-    d = b - a
-    t = target - a
-    length = np.einsum("...c,...c->...", d, d)
-    dot = np.einsum("...c,...c->...", d, t)
-    point = np.divide(dot, length, out=np.zeros_like(dot), where=length>0).clip(0,1)
-    raw = np.linalg.norm(d * point[...,None] - t, axis=-1)
-    # Convex sum of Euclidean residuals. Subgradients at zero include zero.
-    ell, v, ss = length[mask].astype(float), dot[mask].astype(float), (t[mask].astype(float)**2).sum(1)
-    lo, hi = 0., 1.
-    for _ in range(32):
-        w = (hi+lo)/2
-        distance = np.sqrt(np.maximum(0,ss-2*w*v+w*w*ell))
-        deriv = (w*ell-v) / np.maximum(distance, 1e-9)
-        if deriv.sum()>0:
-            hi=w
-        else:
-            lo=w
-    w = (lo+hi)/2
-    scalar=np.linalg.norm(d[mask]*w-t[mask],axis=1).mean()
-    v0 = np.linalg.norm(t[mask],axis=1).mean()
-    v1 = np.linalg.norm(d[mask]-t[mask],axis=1).mean()
-    if scalar>min(v0,v1)+1e-5 or raw[mask].mean()>scalar+1e-5:
-        raise ValueError(("Invalid oracle", w,scalar,v0,v1))
-    return raw[mask].mean(),scalar,w
+    d = b[mask].astype(float) - a[mask].astype(float)
+    t = target[mask].astype(float) - a[mask].astype(float)
+    length = (d*d).sum(axis=1)
+    dot = (d*t).sum(axis=1)
+    point = np.divide(dot, length, out=np.zeros_like(dot), where=length > 0).clip(0,1)
+    pixel = np.linalg.norm(d * point[:,None] - t, axis=1).mean()
+    def objective(w):
+        return np.hypot(w*d[:,0]-t[:,0], w*d[:,1]-t[:,1]).mean()
+    # Evaluate the metric directly to avoid cancellation near a zero residual.
+    result = minimize_scalar(objective, bounds=(0.,1.), method="bounded",
+                             options={"xatol": 1e-7})
+    if not result.success:
+        raise ValueError(result.message)
+    v0, v1 = objective(0.), objective(1.)
+    scalar, w = min([(v0,0.), (v1,1.), (result.fun,result.x)])
+    if pixel>scalar+1e-7:
+        raise ValueError(("Invalid oracle", w, pixel, scalar, v0, v1))
+    return pixel,scalar,w
 
 
 def weights(plane, gyro, observed):
