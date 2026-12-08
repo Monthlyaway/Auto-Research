@@ -36,7 +36,7 @@ def fit(points, flow, disparity, fit_mask, initial):
     return warp(pred[:, :2] / z[:, None], INV) - points, False
 
 
-def estimate_disparity(image, processor, model, device):
+def estimate_disparity(image, processor, model, device, y=Y, x=X):
     rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     inp = processor(images=rgb, return_tensors="pt").pixel_values.to(device)
     out = model(pixel_values=inp).predicted_depth[:, None]
@@ -48,7 +48,7 @@ def estimate_disparity(image, processor, model, device):
         .cpu()
         .numpy()
     )
-    return full[Y, X].ravel().astype(np.float64)
+    return full[y, x].ravel().astype(np.float64)
 
 
 def fields(dense, disparity, sensor, truth, valid):
