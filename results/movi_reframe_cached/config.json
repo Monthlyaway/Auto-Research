@@ -1,0 +1,29 @@
+{
+  "mode": "cached",
+  "split": "validation",
+  "smoke": false,
+  "device": "cpu",
+  "shifts": [
+    [
+      8,
+      0
+    ],
+    [
+      -8,
+      0
+    ],
+    [
+      0,
+      8
+    ],
+    [
+      0,
+      -8
+    ]
+  ],
+  "gpu": null,
+  "code_sha": "c207be20b4dda1706e4fc9fecb5e4addf2f56e1e4b80d76efe1aae79ab0ea900",
+  "models": {
+    "spatial-89": "db37b512a77fcad000ee317aedb18c08d96a7c22b2101c75395a0e3925e9ccda"
+  }
+}
