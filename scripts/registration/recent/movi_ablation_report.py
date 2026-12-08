@@ -23,6 +23,7 @@ def report(root, out):
         ],
         "movi-triangle": ["triangle", "triangle_scalar"],
         "movi-centered": ["centered"],
+        "movi-plane-mean": ["plane_mean_triangle"],
     }
     ckpts, curves, scenes, configs = [], [], [], {}
     reference = None

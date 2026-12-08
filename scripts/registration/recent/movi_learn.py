@@ -46,7 +46,7 @@ class Blend(nn.Module):
                 nn.SiLU(),
                 nn.Conv2d(
                     hidden,
-                    3 if mode == "triangle" else 1,
+                    3 if mode in ("triangle", "plane_mean_triangle") else 1,
                     kernel,
                     padding=0 if point else 4,
                     dilation=4,
@@ -58,14 +58,20 @@ class Blend(nn.Module):
     def forward(self, x, dense, plane):
         if self.mode in ABLATIONS:
             x = x[:, self.channels]
-        if self.mode == "centered":
+        if self.mode in ("centered", "plane_mean_triangle"):
             offset = plane.mean(dim=(2, 3), keepdim=True)
             x = torch.cat((torch.asinh(dense - offset), x[:, 2:].float()), dim=1)
-        if self.mode in ("triangle", "triangle_scalar"):
+        if self.mode in ("triangle", "triangle_scalar", "plane_mean_triangle"):
             logits = (
                 self.logit if self.mode == "triangle_scalar" else self.weight(x.float())
             )
             weights = logits.softmax(dim=1)
+            if self.mode == "plane_mean_triangle":
+                return (
+                    offset
+                    + weights[:, :1] * (dense - offset)
+                    + weights[:, 1:2] * (plane - offset)
+                )
             return weights[:, :1] * dense + weights[:, 1:2] * plane
         w = (self.logit if self.mode == "scalar" else self.weight(x.float())).sigmoid()
         return dense + w * (plane - dense)
@@ -289,6 +295,7 @@ if __name__ == "__main__":
             "scalar",
             "triangle",
             "triangle_scalar",
+            "plane_mean_triangle",
             "centered",
             *ABLATIONS,
         ],

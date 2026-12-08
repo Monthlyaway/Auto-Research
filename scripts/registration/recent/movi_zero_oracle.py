@@ -21,7 +21,7 @@ def cross(a, b):
     return a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
 
 
-def errors(d, p, t):
+def errors(d, p, t, plane_mean=False):
     zero = np.zeros_like(d)
     original = segment(d, p, t)
     dz = segment(zero, d, t)
@@ -34,7 +34,7 @@ def errors(d, p, t):
     inside = good & (a >= 0) & (b >= 0) & (a + b <= 1)
     hull = np.where(inside, 0, np.minimum(original, np.minimum(dz, pz)))
     e0 = np.linalg.norm(t, axis=1)
-    return {
+    result = {
         "dense": np.linalg.norm(d - t, axis=1),
         "plane": np.linalg.norm(p - t, axis=1),
         "zero": e0,
@@ -44,6 +44,15 @@ def errors(d, p, t):
         "dense_plane_or_zero": np.minimum(e0, original),
         "triangle": hull,
     }
+    if plane_mean:
+        # Subtracting a common anchor turns its three-vertex oracle into the
+        # already computed hull with zero as the third vertex.
+        anchor = p.mean(axis=(2, 3), keepdims=True)
+        result["plane_mean"] = np.linalg.norm(anchor - t, axis=1)
+        result["plane_mean_triangle"] = errors(d - anchor, p - anchor, t - anchor)[
+            "triangle"
+        ]
+    return result
 
 
 def run(a):
@@ -63,7 +72,7 @@ def run(a):
                     "moving": valid & data["moving"],
                     "background": valid & data["background"],
                 }
-                for method, e in errors(d, p, t).items():
+                for method, e in errors(d, p, t, a.plane_mean).items():
                     if not np.isfinite(e[valid]).all():
                         raise ValueError(f)
                     for sub, m in masks.items():
@@ -87,4 +96,5 @@ if __name__ == "__main__":
     p.add_argument("--cache", type=Path, default=Path("outputs/movi-learn-cache-v1"))
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--plane-mean", action="store_true")
     run(p.parse_args())
