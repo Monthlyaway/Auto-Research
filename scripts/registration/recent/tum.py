@@ -191,10 +191,9 @@ def model_function(name):
     return predict
 
 
-def rows(folder, name, predict, limit):
+def evaluation_pairs(folder, gaps=(1, 3, 10)):
     times, rgbs, depths, poses, valid_poses, valid_depth = records(folder)
-    n = 0
-    for gap in [1, 3, 10]:
+    for gap in gaps:
         for i in range(0, len(times) - gap, gap + 1):
             j = i + gap
             if not (valid_poses[i] and valid_poses[j] and valid_depth[i]):
@@ -207,40 +206,57 @@ def rows(folder, name, predict, limit):
             xyz, truth, valid, vis = geometry(d0, d1, relative)
             if valid.sum() < 8:
                 continue
-            if predict is None:
-                pred = [
-                    ("zero", np.zeros_like(truth), 0.0, False),
-                    ("label_plane", fit_plane(PIXELS, truth, valid), 0.0, False),
-                ]
-            else:
-                imgs = [cv2.imread(str(folder / rgbs[k])) for k in (i, j)]
-                if any(im is None or im.shape != (480, 640, 3) for im in imgs):
-                    raise ValueError((folder, i, j))
-                pred = predict(imgs, xyz)
-            for method, p, ms, fail in pred:
-                err = np.linalg.norm(p - truth, axis=-1)
-                if not np.isfinite(err[valid]).all():
-                    raise ValueError((name, i, j, method))
-                yield dict(
-                    sequence=name,
-                    gap=gap,
-                    source=i,
-                    target=j,
-                    source_time=times[i],
-                    target_time=times[j],
-                    method=method,
-                    points=int(valid.sum()),
-                    visible_points=int(vis.sum()),
-                    epe=float(err[valid].mean()),
-                    visible_epe=float(err[vis].mean()) if np.any(vis) else "",
-                    motion_px=np.linalg.norm(truth[valid], axis=-1).mean(),
-                    ms=ms,
-                    fallback=fail,
-                )
-            n += 1
-            if limit and n >= limit:
-                return
-        print(name, gap, n, flush=True)
+            yield (
+                gap,
+                i,
+                j,
+                times[i],
+                times[j],
+                [folder / rgbs[k] for k in (i, j)],
+                xyz,
+                truth,
+                valid,
+                vis,
+            )
+
+
+def rows(folder, name, predict, limit):
+    for n, pair in enumerate(evaluation_pairs(folder), start=1):
+        gap, i, j, t0, t1, paths, xyz, truth, valid, vis = pair
+        if predict is None:
+            pred = [
+                ("zero", np.zeros_like(truth), 0.0, False),
+                ("label_plane", fit_plane(PIXELS, truth, valid), 0.0, False),
+            ]
+        else:
+            imgs = [cv2.imread(str(path)) for path in paths]
+            if any(im is None or im.shape != (480, 640, 3) for im in imgs):
+                raise ValueError((folder, i, j))
+            pred = predict(imgs, xyz)
+        for method, p, ms, fail in pred:
+            err = np.linalg.norm(p - truth, axis=-1)
+            if not np.isfinite(err[valid]).all():
+                raise ValueError((name, i, j, method))
+            yield dict(
+                sequence=name,
+                gap=gap,
+                source=i,
+                target=j,
+                source_time=t0,
+                target_time=t1,
+                method=method,
+                points=int(valid.sum()),
+                visible_points=int(vis.sum()),
+                epe=float(err[valid].mean()),
+                visible_epe=float(err[vis].mean()) if np.any(vis) else "",
+                motion_px=np.linalg.norm(truth[valid], axis=-1).mean(),
+                ms=ms,
+                fallback=fail,
+            )
+        if limit and n >= limit:
+            return
+        if n % 200 == 0:
+            print(name, gap, n, flush=True)
 
 
 def run(args):

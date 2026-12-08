@@ -20,13 +20,13 @@ from common import warp
 from evaluate import robust
 
 
-def predictor(name):
+def predictor(name, device="cuda"):
     torch.hub.set_dir(str(Path("checkpoints/hub").resolve()))
     if name == "raft":
         from torchvision.models.optical_flow import raft_large, Raft_Large_Weights
 
         weights = Raft_Large_Weights.C_T_SKHT_V2
-        model = raft_large(weights=weights).cuda().eval()
+        model = raft_large(weights=weights).to(device).eval()
         transform = weights.transforms()
         return lambda a, b: model(*transform(a, b), num_flow_updates=12)[-1]
 
@@ -53,7 +53,7 @@ def predictor(name):
             for alias, source in tensors.metadata().items():
                 state[alias] = state[source]
         model.load_state_dict(state, strict=True)
-        model.cuda().eval()
+        model.to(device).eval()
 
         def flow(a, b):
             size = a.shape[-2:]
@@ -65,7 +65,20 @@ def predictor(name):
                     )
                     for x in (a, b)
                 ]
-            pred = model(a, b, iters=config.iters, test_mode=True)["flow"][-1]
+            out = model(a, b, iters=config.iters, test_mode=True)
+            pred = out["flow"][-1]
+            if name == "sea_uncertainty":
+                # The released demo shows mixture-weighted log Laplace scale.
+                info = out["info"][-1]
+                weights = info[:, :2].softmax(dim=1)
+                scales = torch.stack(
+                    (
+                        info[:, 2].clamp(0, config.var_max),
+                        info[:, 3].clamp(config.var_min, 0),
+                    ),
+                    dim=1,
+                )
+                return pred, (weights * scales).sum(1)
             if name == "sea_half":
                 pred = 2 * F.interpolate(
                     pred, size=size, mode="bilinear", align_corners=False
@@ -101,7 +114,9 @@ def predictor(name):
         "checkpoints/waft/tar-c-t.pth", map_location="cpu", weights_only=True
     )
     model.load_state_dict(state, strict=True)
-    wrapper = InferenceWrapper(model.cuda().eval(), scale=0, train_size=cfg.image_size)
+    wrapper = InferenceWrapper(
+        model.to(device).eval(), scale=0, train_size=cfg.image_size
+    )
     return lambda a, b: wrapper.calc_flow(a.float(), b.float())["flow"][-1]
 
 
