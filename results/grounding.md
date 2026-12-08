@@ -74,3 +74,17 @@ The two-input FineCops diagnostic fixes the public 8,507 positive/edited pairs t
 Rebuild the held-out decisions with `operating_points.py --split test --text outputs/groundingme/language-all-v1/all.csv --output results/groundingme_verify_test`. Full raw verifier responses and timing are in `groundingme_verification.jsonl`; the per-rule acceptance decisions are in `groundingme_verify_test_decisions.csv`. The test service was `autoresearch-ground-verification-test-v1`, log `outputs/ground-verification-test.log`.
 
 ![Development and held-out change for the frozen rejection rules](groundingme_rejection_transfer.png)
+
+### Matched text and edited images on FineCops-Ref
+
+On all 8,507 identical-expression pairs from 2,958 source images, Qwen3-VL-8B gave the annotated original the higher Yes-minus-No score on 87.79% [86.98%, 88.55%], counting ties as one half. At the threshold selected on GroundingME it accepted 60.28% of originals, rejected 84.98% of edits and got both decisions right on 46.91% [45.40%, 48.38%]. The median cost was 118.4 ms per pair on the RTX 5090. The CI resamples original images with all their associated questions and edits. Every edited image had the same dimensions as its corresponding original.
+
+| Edit | Pairs | Original ranks higher (%) | Both decisions correct (%) |
+|---|---:|---:|---:|
+| Horizontal flip | 1,555 | 85.40 | 43.09 |
+| Object order | 307 | 85.02 | 45.60 |
+| Object identity | 4,171 | 88.54 | 46.92 |
+| Attribute | 1,844 | 87.66 | 49.57 |
+| Attribute swap | 630 | 90.40 | 49.21 |
+
+Changing the image while keeping the expression fixed produces a substantial score change. Binary rejection at a threshold calibrated on another benchmark is a harder task. The image-ranking result alone cannot distinguish relevant object evidence from the traces of image editing. In particular the rendering process, JPEG recompression and reflections can be detected from pixels. [Per-pair scores and timings](finecops_global_5090.csv) · [Source-clustered intervals](finecops_global_5090_summary.csv) · [Plot by edit type](finecops_paired_5090.png) · [Model and prompt configuration](finecops_paired_config.json)

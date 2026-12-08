@@ -1,0 +1,9 @@
+{
+  "model": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "max_visual_tokens": 1024,
+  "prompt": "Does at least one object in this image match every stated detail in the following description? Answer Yes or No.\n",
+  "dtype": "bfloat16",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "torch": "2.7.0+cu128",
+  "verifier_sha": "452a0b8e52926e462c5a7795691546055cca9595ce6f3f2ddd1ea35a39fc42e7"
+}
