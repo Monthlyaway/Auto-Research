@@ -1,0 +1,52 @@
+[
+  {
+    "sequence": 1,
+    "archive": {
+      "url": "https://cdn3.vision.in.tum.de/rolling/exported/euroc/dataset-seq1.tar",
+      "size": 1847756800,
+      "sha256": "7d0e2f120cee71984686dc47c2ec920f9457f841ae38e76b0f9ad7e378ccfc52",
+      "members": 1632,
+      "images": {
+        "dso/cam0": 1,
+        "dso/cam1": 1,
+        "mav0/cam0/data": 808,
+        "mav0/cam1/data": 808
+      }
+    },
+    "smoke": false,
+    "opencv": "4.12.0",
+    "calibration_sha": "69015dbd5bfe34c05b7f654262d884b91cb6824bfab2b41e507be190edd0c1bf",
+    "source_sha": "aa111b481b4fbbd987cb1901a4c18e6f9881b27ec164e491f14087c59cfd5591",
+    "synchronized_rgb": 808,
+    "trajectory_samples": 4848,
+    "row_seconds": 2.94737e-05,
+    "gap": 3,
+    "stride": 4,
+    "min_baseline_m": 0.001
+  },
+  {
+    "sequence": 2,
+    "archive": {
+      "url": "https://cdn3.vision.in.tum.de/rolling/exported/euroc/dataset-seq2.tar",
+      "size": 1214996480,
+      "sha256": "eb8b662d34149de242eadd4f6a68e6057333c5f8108e2c3c8ead5a44daffab26",
+      "members": 1086,
+      "images": {
+        "dso/cam0": 1,
+        "dso/cam1": 1,
+        "mav0/cam0/data": 535,
+        "mav0/cam1/data": 535
+      }
+    },
+    "smoke": false,
+    "opencv": "4.12.0",
+    "calibration_sha": "69015dbd5bfe34c05b7f654262d884b91cb6824bfab2b41e507be190edd0c1bf",
+    "source_sha": "aa111b481b4fbbd987cb1901a4c18e6f9881b27ec164e491f14087c59cfd5591",
+    "synchronized_rgb": 535,
+    "trajectory_samples": 3207,
+    "row_seconds": 2.94737e-05,
+    "gap": 3,
+    "stride": 4,
+    "min_baseline_m": 0.001
+  }
+]
