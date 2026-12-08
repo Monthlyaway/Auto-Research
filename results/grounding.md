@@ -39,3 +39,15 @@ Reproduce the controls with `scripts/grounding/fetch_finecops.sh` and `python sc
 ## Verification experiment
 
 Measure rejection headroom with an oracle that changes only ground-truth absent cases to explicit null and otherwise preserves the reference box. Compare four readouts from the same frozen Qwen weights on development images. First score confidence in the emitted numeric coordinate tokens at native resolution. The FineCops-Ref code averages probabilities in the coordinate span. Our implementation restricts the average to tokens containing digits. Next compare a global existence question, the same question with uniform gray input, and a question about the predicted box drawn in red. A final control reverses question polarity and asks whether any detail contradicts the boxed candidate. Record yes/no log odds, probability mass, visual-token counts and wall time. Binary questions use a 1,024-visual-token ceiling. We will select operating points using development ACC@0.5 and keep those points fixed on the held-out groups. A second benchmark has 8,507 image edits whose paired original and edited examples use exactly the same expression. The paired ranking diagnostic can detect reliance on the image after controlling for text.
+
+## Completed 8B reference
+
+| GroundingME split | N | ACC@0.5 | ACC@0.75 | ACC@0.9 | Positive ACC@0.5 | Rejection correct |
+|---|---:|---:|---:|---:|---:|---:|
+| Complete release | 1,005 | 31.44 | 27.36 | 20.70 | 39.30 | 0 / 201 |
+| Development | 244 | 25.41 | 22.13 | 15.98 | 33.51 | 0 / 59 |
+| Held out by image group | 761 | 33.38 | 29.04 | 22.21 | 41.03 | 0 / 142 |
+
+The local complete-set ACC@0.5 is within 0.45 points of the authors' 31.0. Discriminative, Spatial, Limited and Rejection scored 61.27, 26.33, 37.33 and 0.00 versus the published 61.3, 26.3, 36.0 and 0.0. Under normalized coordinates alone the complete ACC@0.5 also equals 31.44. A perfect absence decision preserving all positive predictions could add 20.00 points on the complete set, or 18.66 on the held-out set.
+
+The model emitted 10 explicit nulls, all on Limited examples with an existing target. The official JSON path read 991 responses, with 14 requiring numeric fallback. No fallback produced a zero box. The 5090 median latency was 1.243 s, p95 was 7.140 s, peak tensor allocation was 21,655.5 MiB and cumulative timed inference was 0.723 GPU-hours. One Spatial response reached 20,480 generated tokens without EOS and took 437.49 s. All 1,005 records, including that response, enter the accuracy calculation. Predictions, run configuration and complete summaries are checked in alongside this report. [Published Table 3](https://arxiv.org/abs/2512.17495)

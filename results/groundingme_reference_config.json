@@ -1,0 +1,13 @@
+{
+  "model_revision": "0c351dd01ed87e9c1b53cbc748cba10e6187ff3b",
+  "data_revision": "78e3c7974b2b1db0ea52266969e40f664a38e330",
+  "evaluator_sha256": "3573679f48ed078f3f959fcaa267f7ca40dccb00ce060865e7ddfe2d4d54b24d",
+  "torch": "2.7.0+cu128",
+  "transformers": "4.57.3",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "dtype": "bfloat16",
+  "attention": "sdpa",
+  "jpeg": "PIL-default",
+  "max_new_tokens": 20480,
+  "manifest_sha256": "a3ff69ae2943848ae0e5a20f4df9a7c0d260af71be160e92dc482f0c546afa4a"
+}
