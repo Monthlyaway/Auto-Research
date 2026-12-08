@@ -254,3 +254,17 @@ All 3,000 adjacent-frame pairs were scored. On instance-zero background, the ind
 | Lower camera error per sampled pixel | 0.1657 | 0.0833 | 0.8232 |
 
 The answer-aware instance choice recovers 0.3005 px over the homography [0.2108, 0.4037] under a paired bootstrap over scenes. It recovers 93% of the 0.3229 px available to per-pixel selection within the same two candidates. This diagnostic requires the instance masks and the true camera field. The actual spatial predictor receives two RGB inputs and quantities derived from SEA. Both the learned scalar and the independent depth-model comparison are necessary controls. All 250 scenes contributed tossed-object pixels. Each scene was weighted equally after first averaging eligible frame-pair means. [Per-scene measurements](movi_camera_dev_scenes.csv) · [Confidence intervals](movi_camera_dev_summary.csv) · [All points and tossed-object results](movi_camera_dev.png)
+
+### Five-epoch CamFlow gyro fine-tune on Edge-04
+
+The released 24-basis CamFlow trained for 2,665 optimizer updates with 8,523 training and 1,000 validation pairs. Upper-half validation gyro EPE was 0.67503 initially, 0.65114 at the selected fourth epoch, and 0.65730 at the fifth. The recorded optimizer intervals total 0.816 hours on the 4090 D, excluding validation, setup and recovery. The original service encountered a libpng CRC error in a data-loader worker during epoch 5. The complete training ZIP matched its original SHA-256, and independent decoding reproduced all 1,400 stored frame hashes for 700 pairs starting at the checkpoint. Service `autoresearch-camflow-gyro-resume-v1` restored step 2,432, epoch offset 4,800, model and Adam state. The remaining updates used the original permutation, crops and effective batch of 16 with synchronous data loading. The curve contains one row for every update. The complete latest checkpoint and the best checkpoint have matching SHA-256 on both hosts.
+
+| Inference on the 254 GHOF-Cam pairs | Masked EPE (px) | Change from released CamFlow, 95% interval |
+|---|---:|---:|
+| Released CamFlow | 1.09570 | reference |
+| Released CamFlow with fixed tracks | 0.94003 | −0.15567 [−0.19092, −0.11785] |
+| Fine-tuned CamFlow, epoch 4 | 0.68143 | −0.41427 [−0.67121, −0.20998] |
+| Fine-tuned CamFlow with the same tracks | 0.56327 | −0.53244 [−0.79814, −0.31230] |
+| Native SEA-RAFT homography | 0.46192 | −0.63379 [−0.98630, −0.35840] |
+
+The same plain fine-tune on 175 pairs outside detected scene-overlap components improved over released CamFlow by 0.75238 px [0.53389, 1.67245]. The transfer from sensor supervision depends on which parameters are learned. Fine-tuning the released model improved its own benchmark score, while the previously trained per-track weights lost against fixed ranks. The fine-tuned model with fixed tracks remained 0.10135 px above SEA-RAFT's homography [−0.0033, +0.3183] on the 254 pairs. The experiment used one fine-tuning seed. [All checkpoint comparisons](camflow_gyro_adapt/ghof_summary.csv) · [Training and validation](camflow_gyro_adapt/curves.png) · [Checkpoint hashes](camflow_gyro_adapt/checkpoints.sha256)
