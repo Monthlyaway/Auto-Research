@@ -23,6 +23,8 @@ def run(args):
             "dense",
             "plane",
             "half_blend",
+            "disagreement_cut",
+            "disagreement_bins",
             "spatial-23",
             "spatial-47",
             "spatial-89",
@@ -48,7 +50,14 @@ def run(args):
         rng = np.random.default_rng(2309)
         draw = rng.integers(len(s), size=(5000, len(s)))
         for name in ["scalar-23", "spatial-23", "spatial-47", "spatial-89"]:
-            for base in ["dense", "plane", "scalar-23", "da3_sea_pnp"]:
+            for base in [
+                "dense",
+                "plane",
+                "scalar-23",
+                "disagreement_cut",
+                "disagreement_bins",
+                "da3_sea_pnp",
+            ]:
                 if name == base:
                     continue
                 v = (s[name] - s[base]).to_numpy()

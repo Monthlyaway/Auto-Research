@@ -1,6 +1,7 @@
 """Apply frozen MOVi-E blend checkpoints to real TUM without target-domain fitting."""
 
 import argparse
+import json
 from pathlib import Path
 from time import perf_counter
 
@@ -11,6 +12,7 @@ import torch
 from confirmation import write_rows
 from flow_baselines import predictor
 from selection_dev import estimates
+from movi_disagreement import controls
 from movi_learn import Blend
 from movi_learn_cache import feature_maps
 from tum import evaluation_pairs, SPLITS, PIXELS, X
@@ -24,6 +26,7 @@ def load_model(run, device):
 
 
 def run(args):
+    control_cfg = json.loads(args.disagreement.read_text())
     models = {p.name: load_model(p, args.device) for p in args.runs}
     flow = predictor("sea_uncertainty", args.device)
 
@@ -48,6 +51,13 @@ def run(args):
             feature_ms = (perf_counter() - start) * 1000
             fields = {"dense": d, "plane": p, "half_blend": (d + p) / 2}
             timings = {k: candidate_ms for k in fields}
+            tic = perf_counter()
+            diff = p.astype(np.float64) - d
+            weight_maps = controls(np.linalg.norm(diff, axis=1), control_cfg)
+            for label, weight in weight_maps.items():
+                fields[label] = d + weight[:, None] * diff
+            control_ms = candidate_ms + (perf_counter() - tic) * 1000
+            timings.update({label: control_ms for label in weight_maps})
             for label, model in models.items():
                 start = perf_counter()
                 fields[label] = (
@@ -90,6 +100,9 @@ def run(args):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--runs", nargs="+", type=Path, required=True)
+    p.add_argument(
+        "--disagreement", type=Path, default=Path("results/movi_disagreement/fit.json")
+    )
     p.add_argument("--data", type=Path, default=Path("data/tum-fr3"))
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--split", choices=["dev", "test", "control"], required=True)
