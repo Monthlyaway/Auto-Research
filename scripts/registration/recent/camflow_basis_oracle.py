@@ -20,23 +20,27 @@ def basis_grid(basis_file, shape, y, x):
     basis = torch.load(basis_file, weights_only=True, map_location="cpu")
     if basis.shape != (1, 24, 2 * 320 * 576):
         raise ValueError(basis.shape)
-    fields = basis.reshape(24, 2, 320, 576)
+    fields = basis.double().reshape(24, 2, 320, 576)
     h, w = shape
     # Match CamFlow's if_rate=True component scaling before bilinear interpolation.
-    scaled = fields * torch.tensor([w / 576, h / 320])[None, :, None, None]
+    scaled = (
+        fields
+        * torch.tensor([w / 576, h / 320], dtype=torch.float64)[None, :, None, None]
+    )
     out = F.interpolate(scaled, size=shape, mode="bilinear", align_corners=True)
     return out[:, :, y.ravel(), x.ravel()].permute(2, 1, 0).double().numpy()
 
 
 def solve(basis, truth):
     n = len(truth)
-    mat = basis.reshape(2 * n, -1)
-    # Use the original columns directly. Least-squares initialization also supplies
-    # the constant projector for certifying a dual vector orthogonal to every column.
-    gram = mat.T @ mat
-    if np.linalg.cond(gram) > 1e12:
-        raise ValueError("Ill-conditioned sampled basis")
-    left = np.linalg.solve(gram, mat.T)
+    original = basis.reshape(2 * n, -1)
+    # Orthonormal coordinates preserve the span of near-dependent sampled maps.
+    mat, singular, _ = np.linalg.svd(original, full_matrices=False)
+    rank = int(
+        np.sum(singular > singular[0] * max(original.shape) * np.finfo(float).eps)
+    )
+    mat = np.ascontiguousarray(mat[:, :rank])
+    left = mat.T
     coef = left @ truth.ravel()
     ls = np.linalg.norm(truth - (mat @ coef).reshape(n, 2), axis=1).mean()
     for floor in [0.02] * 3 + [0.002] * 4 + [0.0002] * 5:
@@ -70,7 +74,9 @@ def solve(basis, truth):
     if upper > ls + 1e-5:
         # The LS coefficients are an independently attained feasible solution.
         upper = ls
-    return dict(lower=lower, upper=upper, least_squares=ls, width=upper - lower)
+    return dict(
+        lower=lower, upper=upper, least_squares=ls, width=upper - lower, rank=rank
+    )
 
 
 def movi(folder, basis, name):
