@@ -76,3 +76,35 @@ Order selection alone accounts for +4.77 and +2.58 points overall on the two nat
 RoMa v2 already uses two endpoint covariances for Sampson-error relative-pose refinement and for uncertainty-aware MSAC on HyperSim. We evaluate that information in a homography model. Starting from the frozen native RGB PoseLib fit, we propagate source covariance through the local projective Jacobian, add target covariance and use the inverse to weight reprojection residuals. The square model-grid to image-coordinate conversion agrees with the release's precision rescaling. On 120 development pairs, uniform refitting changed AUC@1 by −1.46 points, scalar precision by +0.84, full precision by +1.42, and equal spatial-cell weights with full precision by +0.03. Full precision plus order selection gave +3.89 overall and +1.72 on viewpoint sequences. Freeze the full precision refit as the primary test of uncertainty, with scalar, uniform, cell balancing and order-plus-full controls on the native RGB 420-pair split. Other interventions have already been evaluated on this split. Its viewpoint result for this family is a follow-up and needs independent replication. [RoMa v2, §4.8 and supplement](https://arxiv.org/abs/2511.15706)
 
 On the follow-up held-out split, full covariance changed overall AUC@1 from 48.65 to 48.98 (+0.33 [−0.78, +1.47]). Viewpoint AUC moved from 38.75 to 38.32 (−0.43 [−2.37, +1.51]). Scalar weights reached 49.71 overall, uniform refitting 47.29 and order plus full precision 51.12. Covariance-aware homography refinement has insufficient evidence of a gain over released correspondences with PoseLib, and we deprioritize this intervention.
+
+## Frozen transfer of the track update
+
+Both Edge-04 CA-Homo jobs completed all 4,200 pairs. Each released branch reproduced the earlier independent run with zero per-pair difference in both error columns. The tracks-only update was frozen at revision `68991da`. Changes below use 5,000 paired bootstrap draws, stratified by category and clustered by video for CA-Homo. GHOF-Cam lacks recording IDs, so its intervals resample items within each category and may understate uncertainty. The CA timing includes both directions, and GHOF timing includes the forward update.
+
+| Data and outcome | Released → tracks, px | Change [95% interval], px | Median pair time, ms |
+|---|---:|---:|---:|
+| CA-Homo, 2,586 held-out, CamFlow bidirectional PME | 0.32522 → 0.30628 | −0.01894 [−0.03154, −0.00749] | 39.83 → 63.32, 4090 D |
+| CA-Homo, 2,586 held-out, DMHomo bidirectional PME | 0.32265 → 0.30680 | −0.01585 [−0.02484, −0.00703] | 34.51 → 58.04, 4090 D |
+| CA-Homo, held-out, CamFlow directed | 0.41823 → 0.36631 | −0.05192 [−0.06776, −0.03805] | Same run |
+| CA-Homo, held-out, DMHomo directed | 0.40056 → 0.35536 | −0.04521 [−0.05799, −0.03397] | Same run |
+| GHOF-Cam, 254 external, CamFlow masked-flow EPE | 1.09570 → 0.94003 | −0.15567 [−0.17026, −0.14132] | 37.96 → 61.62, 5090 |
+| GHOF, same 254, upper-half homography PME | 1.22585 → 1.09211 | −0.13375 [−0.15584, −0.11264] | Same run |
+| GHOF-Cam, per-item valid-pixel denominator | 1.48336 → 1.29417 | −0.18919 [−0.20680, −0.17155] | Same run |
+
+On the complete CA-Homo protocol the release-style PME moves from 0.32600 to 0.29903 for CamFlow and from 0.31490 to 0.29256 for DMHomo. The held-out small-foreground category worsens by 0.0123 and 0.0077 px respectively on the bidirectional metric. On GHOF-Cam, masked EPE improves in all five conditions. The low-light category remains at 2.0775 px and its upper-half PME increases from 2.6944 to 2.7031. The ICCV zero-shot category means reproduce the published tables to two decimals. CamFlow+ reports **0.64 EPE and 0.64 PME for GHOF-fine-tuned CamFlow**, 0.50/0.51 for CamFlow+, and zero-shot RAFT and Sea-RAFT at 0.89 EPE. These stronger comparators motivate in-domain training and an optical-flow comparison. [CamFlow+ Tables II and III](https://arxiv.org/abs/2606.05915)
+
+The ICCV implementation trains its ReLU mask output as a log variance in the stage-4 Laplace loss. Larger raw values in this release represent greater uncertainty. Our frozen heuristic gives higher weight to larger mask ranks. We retain the exact verified outputs, describe this as an empirical rank weighting and include a reversed-rank comparison. DMHomo uses a sigmoid mask in its own release. The learned model receives the raw rank and can learn its sign.
+
+### Known background motion on external imagery
+
+For 30 DAVIS validation videos, exact projective warps of 300 real images provide dense background truth. Applying separate foreground motion raises the corrected CamFlow error from 0.02254 to 0.43243 px. The per-pair basis oracle still reaches 0.01885 px with a moving foreground. This isolates residual motion selection as a remaining failure on this constructed task. Scene texture, inpainting and reflected borders influence transfer to natural video.
+
+| Initial model | Whole image moves together, base → tracks | Independently moving foreground, base → tracks | Moving-foreground change [95% video interval] |
+|---|---:|---:|---:|
+| CamFlow | 0.14188 → 0.02254 | 0.65773 → 0.43243 | −0.22530 [−0.27960, −0.17559] |
+| DMHomo | 0.10797 → 0.01113 | 0.55463 → 0.39061 | −0.16401 [−0.19665, −0.13472] |
+| HomoGAN, saved basis | 0.13598 → 0.01559 | 0.67151 → 0.48100 | −0.19052 [−0.23152, −0.15438] |
+
+At the single-pass HomoGAN student's completed first epoch, errors were 0.12301 and 0.63721 px. The foreground improvement over its saved-basis initialization was 0.03431 [0.02112, 0.05038] px, versus 0.19052 for its track teacher. The newer releases and the gyro-supervised comparisons take priority over further distillation.
+
+Use `scripts/registration/recent/transfer_report.py` with `ca`, `ghof` or `davis` and the corresponding per-pair CSV. GHOF also accepts `--plot results/ghof_camflow.png`. The CA job on Edge-04 was `autoresearch-ca-confirm-modern-v1`. The 5090 jobs were `autoresearch-ghof-confirm-v1` and `autoresearch-davis-confirm-v1`.
