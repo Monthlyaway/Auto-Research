@@ -149,10 +149,10 @@ def model_function(name):
         from tum_monst3r import predictor
 
         return predictor(PIXELS)
-    if name == "da3_sea":
+    if name in ("da3_sea", "da3_local"):
         from tum_da3 import predictor
 
-        return predictor(PIXELS, X, Y, fit_pose)
+        return predictor(PIXELS, X, Y, fit_pose, local_update=name == "da3_local")
     if name == "camflow":
         import torch
         from camera import load, batch
@@ -301,6 +301,7 @@ if __name__ == "__main__":
             "waft",
             "raft",
             "da3_sea",
+            "da3_local",
             "monst3r_pair",
         ],
         required=True,

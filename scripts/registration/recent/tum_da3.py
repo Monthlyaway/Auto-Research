@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 
-def paired_geometry(pred, pixels, x, y, image_size=(640, 480)):
+def paired_points(pred, pixels, x, y, image_size):
     depth = pred["depth"][0, 0].float().cpu().numpy().squeeze()
     h, w = depth.shape
     z = cv2.resize(depth, image_size, interpolation=cv2.INTER_LINEAR)[y, x].ravel()
@@ -27,11 +27,10 @@ def paired_geometry(pred, pixels, x, y, image_size=(640, 480)):
     poses[:, :3] = extr[:, :3]
     relative = poses[1] @ np.linalg.inv(poses[0])
     target = xyz @ relative[:3, :3].T + relative[:3, 3]
-    uv = target @ intrinsic[1].T
-    return xyz, intrinsic[1], uv[:, :2] / uv[:, 2:].clip(min=1e-8) - pixels
+    return xyz, intrinsic[1], target
 
 
-def predictor(pixels, x, y, fit_pose, use_ray_pose=False):
+def predictor(pixels, x, y, fit_pose, use_ray_pose=False, local_update=False):
     from flow_baselines import predictor as flow_model
 
     sys.path.insert(
@@ -69,15 +68,30 @@ def predictor(pixels, x, y, fit_pose, use_ray_pose=False):
             if use_ray_pose:
                 torch.manual_seed(23)
             pred = net(inputs[None].cuda(), use_ray_pose=use_ray_pose)
-        xyz, intrinsic, direct = paired_geometry(
-            pred, pixels, x, y, rgb[0].shape[1::-1]
-        )
+        xyz, intrinsic, target = paired_points(pred, pixels, x, y, rgb[0].shape[1::-1])
+        uv = target @ intrinsic.T
+        direct = uv[:, :2] / uv[:, 2:].clip(min=1e-8) - pixels
         da3_ms = (perf_counter() - start) * 1000
         prefix = "da3_ray" if use_ray_pose else "da3"
-        yield prefix + "_large_1_1", direct, da3_ms, False
+        if not local_update:
+            yield prefix + "_large_1_1", direct, da3_ms, False
         start = perf_counter()
         imgs = [torch.from_numpy(im).permute(2, 0, 1)[None].cuda() for im in rgb]
         flow = sea(*imgs)[0].permute(1, 2, 0).cpu().numpy()[y, x].reshape(-1, 2)
+        if local_update:
+            from pose_increment import refine
+
+            inference_ms = da3_ms + (perf_counter() - start) * 1000
+            for label, points in [("identity", xyz), ("prior", target)]:
+                start = perf_counter()
+                field = refine(points, flow, intrinsic, points[:, 2] > 1e-6, pixels)
+                yield (
+                    "da3_sea_local_" + label,
+                    field,
+                    inference_ms + (perf_counter() - start) * 1000,
+                    False,
+                )
+            return
         refit, fail = fit_pose(xyz, flow, intrinsic, xyz[:, 2] > 1e-6, pixels=pixels)
         yield prefix + "_sea_pnp", refit, da3_ms + (perf_counter() - start) * 1000, fail
 
