@@ -1,0 +1,59 @@
+{
+  "reposed-large": {
+    "input": {
+      "size": "large",
+      "device": "cuda",
+      "smoke": false,
+      "torch": "2.7.0+cu128",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "weights": "04d3295ff4f9cbee72b8998a85930fe870b45ba4431e7af47415fbded02388ca",
+      "code_sha": "e51ed5958d51ab16ff737bf0a04754a220e297170562f41fcd484748bd990de8",
+      "grid": "8px offset 4",
+      "depth_sample": "nearest",
+      "extractor": "SP2048 + LG native image"
+    },
+    "wheel_sha": "509a74fd66d19a3f18d65be692b68a079232476a13b9f483787a106a7e624cb8",
+    "smoke": false,
+    "code_sha": "bb7518e7ce0c8008215e2eb6baca4911173e06543ecc062a91300534406eb3a5",
+    "split": "dev",
+    "ransac": {
+      "min_iterations": 1000,
+      "max_iterations": 1000,
+      "max_epipolar_error": 2.0,
+      "max_reproj_error": 16.0,
+      "seed": 0,
+      "progressive_sampling": false,
+      "monodepth_weight_sampson": 1.0
+    },
+    "bundle": {
+      "loss_type": "TRUNCATED_CAUCHY"
+    },
+    "poselib": "2.0.5",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0"
+  },
+  "madpose-large": {
+    "size": "large",
+    "device": "cuda",
+    "smoke": false,
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "weights": "04d3295ff4f9cbee72b8998a85930fe870b45ba4431e7af47415fbded02388ca",
+    "code_sha": "e51ed5958d51ab16ff737bf0a04754a220e297170562f41fcd484748bd990de8",
+    "grid": "8px offset 4",
+    "depth_sample": "nearest",
+    "extractor": "SP2048 + LG native image"
+  },
+  "madpose-small": {
+    "size": "small",
+    "device": "cuda",
+    "smoke": false,
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "weights": "e990eb82fbf11b05b7813261196a2b841bdcf5a05f64396724a8987fa90504a3",
+    "code_sha": "e51ed5958d51ab16ff737bf0a04754a220e297170562f41fcd484748bd990de8",
+    "grid": "8px offset 4",
+    "depth_sample": "nearest",
+    "extractor": "SP2048 + LG native image"
+  }
+}
