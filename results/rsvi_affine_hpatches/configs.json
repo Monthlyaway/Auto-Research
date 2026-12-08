@@ -1,0 +1,40 @@
+{
+  "dev": {
+    "split": "dev",
+    "smoke": false,
+    "repo_model": "romatch==0.1.2",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.7.0+cu128",
+    "code_sha": "c0622af282b170e30f6aab4f0f08edba7abac6990d6b91c885e73cee832fc6ca",
+    "source_shortside": 480,
+    "samples": 500,
+    "derivative_radius": 16,
+    "affine_cutoff": 0.0001,
+    "bases": [
+      "released",
+      "forward",
+      "branch",
+      "identity",
+      "oracle"
+    ]
+  },
+  "heldout": {
+    "split": "heldout",
+    "smoke": false,
+    "repo_model": "romatch==0.1.2",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.7.0+cu128",
+    "code_sha": "c0622af282b170e30f6aab4f0f08edba7abac6990d6b91c885e73cee832fc6ca",
+    "source_shortside": 480,
+    "samples": 500,
+    "derivative_radius": 16,
+    "affine_cutoff": 0.0001,
+    "bases": [
+      "released",
+      "forward",
+      "branch",
+      "identity",
+      "oracle"
+    ]
+  }
+}
