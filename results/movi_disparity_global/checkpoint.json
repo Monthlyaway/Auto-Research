@@ -1,0 +1,15 @@
+{
+  "best_epoch": 30,
+  "val_epe": 0.26949089765548706,
+  "updates": 4590,
+  "train_validation_seconds": 7.2505487482994795,
+  "weights": {
+    "dense": 0.015788257122039795,
+    "plane": 0.08128691464662552,
+    "disparity": 0.9029248356819153
+  },
+  "sha256": {
+    "best.pt": "3fcbd2d14276b4eb1e367f9cfc386a7772eef3825735db80d07a8491fd0bfba4",
+    "latest.pt": "40f5a8bdf52f95023023f6aa5cfbb3b69f721f2d4aeafa46b045607f377a48c2"
+  }
+}
