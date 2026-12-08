@@ -12,6 +12,7 @@ import torch
 
 
 def summarize(args):
+    configs = {}
     weights = {}
     curves = []
     ck = {}
@@ -26,6 +27,18 @@ def summarize(args):
         b = torch.load(p, map_location="cpu", weights_only=True)
         if not np.isclose(x.val_epe.min(), b["val_epe"]):
             raise ValueError(p)
+        latest = torch.load(
+            p.parent / "latest.pt", map_location="cpu", weights_only=True
+        )
+        optsteps = {int(v["step"]) for v in latest["optimizer"]["state"].values()}
+        expected = int(30 * np.ceil(12 * len(cfg["train_scenes"]) / cfg["batch"]))
+        if (
+            optsteps != {expected}
+            or len(latest["history"]) != 30
+            or latest["best"] != b["val_epe"]
+        ):
+            raise ValueError(("Incomplete optimizer checkpoint", name, optsteps))
+        configs[name] = cfg
         weights[name] = b["val_epe"]
         ck[name] = dict(
             epoch=b["epoch"],
@@ -34,6 +47,8 @@ def summarize(args):
             train_scenes=len(cfg["train_scenes"]),
             validation_scenes=len(cfg["validation_scenes"]),
             sha256=sha256(p.read_bytes()).hexdigest(),
+            latest_sha256=sha256((p.parent / "latest.pt").read_bytes()).hexdigest(),
+            optimizer_step=int(next(iter(optsteps))),
             gpu=cfg["gpu"],
             train_validation_seconds=float(x.train_validation_seconds.sum()),
             optimizer_updates=int(
@@ -46,6 +61,7 @@ def summarize(args):
         raise ValueError("Incomplete training runs")
     selected = min((n for n in weights if n.startswith("spatial")), key=weights.get)
     args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / "configs.json").write_text(json.dumps(configs, indent=2) + "\n")
     table = pd.concat(curves, ignore_index=True)
     table.to_csv(args.output / "curves.csv", index=False)
     (args.output / "checkpoints.json").write_text(
