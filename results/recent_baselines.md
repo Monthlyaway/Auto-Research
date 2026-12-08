@@ -239,3 +239,18 @@ All nine outputs were scored at identical coordinates, timestamps and pair count
 Fitting DA3's pose to SEA-RAFT improved all four DA3 sequence scores, by 0.253–0.813 px. Its EPE exceeded the SEA-RAFT homography by 0.044 px on the four-sequence macro average. On walking_rpy the homography reached 2.561 versus 3.360 for DA3/SEA. On structure_texture_near, DA3/SEA reached 2.101 versus 2.674 for the homography. The confirmation comparison on eight separately frozen sequences uses the same settings. [Three-gap score table](tum_dev_summary.csv) · [Per-pair predictions and device timing](tum_dev_pairs.csv.gz) · [Three-frame comparison](tum_dev_comparison.png)
 
 In a separate CPU replay on all 892 three-frame pairs, dense and homography EPE were 3.109 and 2.375. Choosing between them with access to each pair's measured errors achieved 2.146, and choosing per pixel achieved 2.020. The tested SEA-RAFT log-scale thresholds reached 2.661–3.109, all above the homography. Even the fixed half blend scored 2.565. The learned synthetic-to-real experiment tests independently whether image evidence can realize any of that 0.355 px per-pixel opportunity over the homography. [Thresholds and oracles](tum_selection_dev.csv) · [Errors by sequence](tum_selection_dev.png)
+
+### Camera motion on all 250 MOVi-E validation scenes
+
+All 3,000 adjacent-frame pairs were scored. On instance-zero background, the independently rendered optical flow and the camera/depth reconstruction differed by 0.0005 px. They differed by 7.8074 px on initially tossed objects. Their independently measured mean camera displacement on the tossed pixels was only 0.7036 px, so even always predicting zero there scores better than the SEA homography there. Zero scores 1.4860 over all valid points.
+
+| Flow source or choice | All EPE | Background EPE | Tossed-object EPE |
+|---|---:|---:|---:|
+| SEA-RAFT | 0.6293 | 0.1381 | 6.8609 |
+| SEA-RAFT homography | 0.4886 | 0.3655 | 0.8984 |
+| Exact rendered optical flow | 0.5391 | 0.0005 | 7.8074 |
+| Use homography on annotated tossed objects, dense elsewhere | 0.3196 | 0.1381 | 0.8984 |
+| Lower camera error per annotated instance | 0.1880 | 0.1065 | 0.8390 |
+| Lower camera error per sampled pixel | 0.1657 | 0.0833 | 0.8232 |
+
+The answer-aware instance choice recovers 0.3005 px over the homography [0.2108, 0.4037] under a paired bootstrap over scenes. It recovers 93% of the 0.3229 px available to per-pixel selection within the same two candidates. This diagnostic requires the instance masks and the true camera field. The actual spatial predictor receives two RGB inputs and quantities derived from SEA. Both the learned scalar and the independent depth-model comparison are necessary controls. All 250 scenes contributed tossed-object pixels. Each scene was weighted equally after first averaging eligible frame-pair means. [Per-scene measurements](movi_camera_dev_scenes.csv) · [Confidence intervals](movi_camera_dev_summary.csv) · [All points and tossed-object results](movi_camera_dev.png)
