@@ -1,0 +1,50 @@
+# Recent released baselines
+
+## Reproduction on CA-Homo
+
+The released models processed all 4,200 Coordinate-v2 image pairs on the RTX 4090 D. The 33 videos are grouped into the existing five categories. We average pairs within each category and weight categories equally. For the release-style score, each of the six annotated correspondences receives the smaller of two errors, forward at the source point or backward at the annotated target. A deployed forward map cannot make this choice. The directed columns always evaluate the source-to-target prediction. Our extraction resizes decoded JPEGs to 640 × 360. Frame extraction and JPEG encoding can differ across implementations.
+
+| Model | Paper CA-Homo PME | Full release-style, px | Full directed, px | Dev directed, 300 | Held-out directed, 2,586 | RTX 4090 D median ms |
+|---|---:|---:|---:|---:|---:|---:|
+| CamFlow, released 24 bases | 0.32 / 0.33 | 0.32600 | 0.42108 | 0.40162 | 0.41823 | 39.48 |
+| DMHomo HEM | 0.31 | 0.31490 | 0.40660 | 0.38924 | 0.40056 | 33.97 |
+| RealSH ICCV release | 0.34 | 0.34519 | 0.42508 | 0.41355 | 0.43157 | 12.25 |
+| Earlier frozen HomoGAN + residual and weighted tracks | — | — | — | 0.290 | 0.35812 | 41.33 |
+
+The three release timings cover GPU input construction and synchronized model inference from resized BGR arrays, with batch size one. The previous pipeline time includes resizing and the CPU correction. The native HomoGAN forward-only time in our previous table used the RTX 5090. Edge-04 ran the releases sequentially under `autoresearch-modern-ca-v1`, with logs under `~/ycy/auto-research/strong-baselines-v1/outputs/`, evaluation revision `42f24e4`. Raw results preserve unique pair keys, split membership and timing. The separate RealSH annotation archive has the same SHA-256 as the Coordinate-v2 archive, and all 4,200 member arrays matched byte-for-byte. DMHomo's published evaluation script initializes each category with a zero. Reinstating those five entries changes 0.31490 to 0.31447.
+
+On the same 23 held-out videos, the previously frozen HomoGAN correction had 0.04244 px lower directed error than released DMHomo (95% paired video interval 0.01096 to 0.06768, 19 of 23 videos). Differences against CamFlow and RealSH were 0.06011 [0.02512, 0.09872] and 0.07344 [0.02500, 0.11651] px. These comparisons concern six Coordinate-v2 points per pair. Foreground motion, dense camera flow and external annotations need separate evaluation. The predecessor's score under the published bidirectional rule is still unmeasured.
+
+## What the releases already do
+
+- **RealSH and DMHomo.** RealSH alternates dominant-plane motion estimation with realistic pair generation and label-preserving training. The TPAMI extension covers small and large baselines and refines training imagery with diffusion. DMHomo trains a conditional diffusion generator and a HomoGAN-derived estimator with motion and outlier supervision. Its estimator already predicts both directions. Our intervention acts on those estimated fields, or updates them with tracks from the observed images. The current numerical table uses the released RealSH ICCV checkpoint. [RealSH](https://arxiv.org/abs/2307.15353) · [TPAMI extension](https://doi.org/10.1109/TPAMI.2026.3669995) · [DMHomo](https://doi.org/10.1145/3652207)
+- **CamFlow and CamFlow+.** CamFlow learns a hybrid basis and a probabilistic motion objective. CamFlow+ adds depth-dependent translation using intrinsics and depth-aware regularization. Its paper reports GHOF PME 0.51 and GHOF-Cam EPE 0.50 with in-domain training, versus 1.23 and 1.10 for zero-shot CamFlow. In the ICCV reference evaluator, the output named EPE uses masked flow and the full image denominator, and the output named PME compares against the homography field on the upper half image. We will verify which numerical columns match each reference output. The CamFlow+ S8 release lists its checkpoint and 12 bases as pending. [CamFlow](https://arxiv.org/abs/2507.22480) · [CamFlow+](https://arxiv.org/abs/2606.05915) · [S8 instructions](https://github.com/lhaippp/CamFlowPlus)
+- **Local matching and refinement.** LoMa scales the data, descriptors and keypoint matching network. Its later affine extension learns the complete local 2 × 2 transform and evaluates affine accuracy on HPatches after filtering by ground-truth point error. RoMa v2 uses DINOv3, a dense matching stage, learned local refinement, bidirectional estimates, overlaps and precision matrices. Woodford directly optimizes robust patch-normalized photometric residuals for homographies. Our earlier HPatches variant selects a motion family from correspondences and retains a sparse reprojection term during NCC alignment. The earlier held-out gains over local NCC were concentrated on illumination scenes. [LoMa](https://arxiv.org/abs/2604.04931) · [Affine LoMa](https://arxiv.org/abs/2611.18170) · [RoMa v2](https://arxiv.org/abs/2511.15706) · [Direct NCC](https://arxiv.org/abs/1810.04320)
+
+## Frozen HPatches comparisons
+
+Each modern matcher uses its public path API, including distinct internal detector/descriptor resizes for LoMa. The fixed-information run saves short-side-480 grayscale pixels as lossless PNG. The native run passes original RGB images and maps results into the same 480-scale coordinate system for scoring. LoMa-B defaults to 2,048 keypoints. RoMa v2 uses the released precise setting and samples 4,096 correspondences. Each pair gets a fixed seed. The score is AUC of mean four-corner error. PoseLib thresholds are chosen independently for each input/matcher configuration to maximize mean 1/3/5 px AUC over 120 development pairs. The frozen comparisons use base, local NCC, joint, order and order_joint on all 420 previously reserved pairs.
+
+LoMa-B selects 3 px on both input protocols. Its baseline development AUC at 1/3/5 px was 49.61/75.62/83.56 for gray and 50.02/76.68/84.58 for native RGB. GPU front-end median was 160.92 ms and 159.97 ms respectively on the 4090 D, including the model's internal file reads. These times are not directly comparable to earlier front ends timed from memory.
+
+## Running the releases
+
+From the repository root, install the previous registration environment and fetch frames and HPatches using the existing registration scripts. Camera source imports also require timm, accelerate, easydict, kornia, h5py, imageio, einops and the dependencies specified by the pinned model. The tested Edge-04 environment uses Python 3.12, torch 2.7.1+cu126 and torchvision 0.22.1+cu126. The separate HPatches environment adds einops 0.8.1, rich 14.2.0 and tyro 1.0.17 and uses RoMa's torch local-correlation fallback if the fused kernel is absent.
+
+```bash
+r=scripts/registration
+bash "$r/recent/fetch_releases.sh"
+.venv/bin/python "$r/recent/assets.py" camflow dmhomo
+mkdir -p outputs
+bash "$r/recent/run_ca.sh"
+.venv/bin/python "$r/recent/camera.py" --model camflow --dataset ghof --output outputs/ghof-camflow.csv
+.hp-env/bin/python "$r/recent/hpatches.py" --matcher loma_b --split dev
+.hp-env/bin/python "$r/recent/hpatches.py" --matcher loma_b --split dev --native
+.venv/bin/python "$r/evaluate.py" --matcher loma_b --device cuda --split dev --methods base --output results/loma_b_dev_thresholds.csv
+```
+
+Use `romav2_precise` for RoMa v2. Results for the original-image variant use the matcher suffix `_native` in the evaluator. The HPatches service `autoresearch-loma-dev-v1` stores its log in `outputs/loma-dev.log`. The next service `autoresearch-modern-dev-v1` runs both RoMa configurations and a 300-pair camera-motion development probe sequentially under `outputs/modern-dev.log`. Both run in the same isolated strong-baselines directory on Edge-04.
+
+## Motion correction probe
+
+We freeze an equal-weight average of the released forward field and the inverted backward field, using three fixed-point iterations with bilinear interpolation. A forward-only comparator and the inverse alone isolate the source of gain. A second control uses 17 × 17 initialized bidirectional LK, the existing cycle/patch gates and rank-weighted robust projective residual fit on top of each initial field. All methods retain the released dense camera-motion field. The tracking update has eight image-coordinate tangent modes. Development evaluates directed and published minimum-direction errors separately.

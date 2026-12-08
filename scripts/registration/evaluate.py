@@ -75,7 +75,7 @@ def main(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--matcher", choices=["lightglue", "xfeat"], required=True)
+    p.add_argument("--matcher", choices=["lightglue", "xfeat", "loma_b", "romav2_precise", "loma_b_native", "romav2_precise_native"], required=True)
     p.add_argument("--split", choices=["dev", "test"], required=True)
     p.add_argument("--device", choices=["cpu", "cuda"], required=True)
     p.add_argument("--threshold", type=float)
