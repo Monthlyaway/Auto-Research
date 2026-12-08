@@ -8,3 +8,5 @@ torchvision==0.22.0
 kornia==0.8.1
 kornia_rs==0.1.9
 tqdm==4.70.1
+transformers==4.56.2
+timm==0.6.13
