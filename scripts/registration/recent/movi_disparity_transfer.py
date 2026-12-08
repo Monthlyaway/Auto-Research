@@ -22,8 +22,8 @@ from tum import PIXELS, SPLITS, X, evaluation_pairs
 from tum_relative_depth import estimate_disparity
 
 
-def run(a):
-    model = load_model(a.run, "cuda")
+def estimator(run_path):
+    model = load_model(run_path, "cuda")
     sea = predictor("sea_uncertainty")
     depth = (
         AutoModelForDepthEstimation.from_pretrained(WEIGHTS, local_files_only=True)
@@ -33,6 +33,32 @@ def run(a):
     proc = AutoImageProcessor.from_pretrained(
         WEIGHTS, local_files_only=True, use_fast=False
     )
+
+    def predict(imgs):
+        tic = perf_counter()
+        d, p, u = estimates(sea, imgs, PIXELS, "cuda")
+        disp = estimate_disparity(imgs[0], proc, depth, "cuda")
+        anchor, fail = disparity_candidate(PIXELS, d, disp)
+        anchor_ms = (perf_counter() - tic) * 1000
+        x = feature_maps(*imgs, d, p, u, PIXELS, X.shape)
+        rd, rp = d - anchor, p - anchor
+        x[:2] = np.arcsinh(rd.T.reshape(2, *X.shape))
+        dt, pt = [
+            torch.from_numpy(f.T.reshape(1, 2, *X.shape)).cuda()
+            for f in (rd, rp)
+        ]
+        inp = torch.from_numpy(x[None].astype(np.float16)).cuda()
+        field = anchor + model(inp, dt, pt)[0].permute(
+            1, 2, 0
+        ).cpu().numpy().reshape(-1, 2)
+        elapsed = (perf_counter() - tic) * 1000
+        return [("disparity", anchor, anchor_ms, fail), (run_path.name, field, elapsed, fail)]
+
+    return predict
+
+
+def run(a):
+    predict = estimator(a.run)
     a.output.mkdir(parents=True, exist_ok=True)
     for seq in SPLITS[a.split]:
 
@@ -42,27 +68,7 @@ def run(a):
                 folder, gaps=(3,)
             ):
                 imgs = [cv2.imread(str(p)) for p in paths]
-                tic = perf_counter()
-                d, p, u = estimates(sea, imgs, PIXELS, "cuda")
-                disp = estimate_disparity(imgs[0], proc, depth, "cuda")
-                anchor, fail = disparity_candidate(PIXELS, d, disp)
-                anchor_ms = (perf_counter() - tic) * 1000
-                x = feature_maps(*imgs, d, p, u, PIXELS, X.shape)
-                rd, rp = d - anchor, p - anchor
-                x[:2] = np.arcsinh(rd.T.reshape(2, *X.shape))
-                dt, pt = [
-                    torch.from_numpy(f.T.reshape(1, 2, *X.shape)).cuda()
-                    for f in (rd, rp)
-                ]
-                inp = torch.from_numpy(x[None].astype(np.float16)).cuda()
-                field = anchor + model(inp, dt, pt)[0].permute(
-                    1, 2, 0
-                ).cpu().numpy().reshape(-1, 2)
-                elapsed = (perf_counter() - tic) * 1000
-                for name, f, ms in [
-                    ("disparity", anchor, anchor_ms),
-                    (a.run.name, field, elapsed),
-                ]:
+                for name, f, ms, fail in predict(imgs):
                     err = np.linalg.norm(f - truth, axis=1)
                     if not np.isfinite(err[valid]).all():
                         raise ValueError((seq, i, name))

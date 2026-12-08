@@ -61,11 +61,12 @@ def rows(folder, seq, predict, smoke):
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument(
-        "--model", choices=["da3_sea", "sea_native", "camflow"], required=True
+        "--model", choices=["da3_sea", "sea_native", "camflow", "disparity"], required=True
     )
     p.add_argument("--data", type=Path, default=Path("data/bonn"))
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--smoke", action="store_true")
+    p.add_argument("--sequences", nargs="+", choices=DYNAMIC, default=DYNAMIC)
     a = p.parse_args()
     cv2.setNumThreads(1)
     torch.set_num_threads(3)
@@ -73,13 +74,18 @@ if __name__ == "__main__":
     with torch.inference_mode():
         if a.model == "sea_native":
             estimate = flow_estimator()
+        elif a.model == "disparity":
+            from movi_disparity_transfer import estimator
+
+            runs = Path("outputs/movi-disparity-models")
+            estimate = estimator(runs / (runs / "selected.txt").read_text().strip())
         else:
             net = model_function(a.model)
 
             def estimate(imgs):
                 return net(imgs, None)
 
-        for seq in DYNAMIC:
+        for seq in a.sequences:
             dest = a.output / (seq + ".csv")
             folder = a.data / ("rgbd_bonn_" + seq)
             if not (folder / ".ready").is_file():
