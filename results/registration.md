@@ -37,3 +37,16 @@ for matcher in xfeat lightglue; do
 done
 python scripts/registration/report.py results/lightglue_dev.csv results/xfeat_dev.csv --plot results/dev_recall.png
 ```
+
+## RTX 5090 replication
+
+The development models and thresholds above were kept fixed. PyTorch 2.7.0+cu128 allocated and summed 4,096 CUDA float values on device 0 (compute capability 12.0, driver 570.153.02). Matching ran on the RTX 5090, while robust estimation and the pixel refinements ran on the Intel Core Ultra 7 265K. The two CUDA front ends ran sequentially. CPU figures came from the original development runs with concurrent jobs. Timings include extraction of both images and matching, exclude decoding, and synchronize CUDA before recording elapsed time. The reference extraction time is charged to every pair. Treat these as observed medians under the recorded conditions.
+
+| Matcher and device | Median front end, ms | Baseline AUC at 1 / 3 / 5 px | Local patch AUC at 1 / 3 / 5 px | ECC AUC at 1 / 3 / 5 px |
+|---|---:|---|---|---|
+| XFeat, CPU | 99.43 | 45.70 / 70.84 / 78.59 | 45.27 / 72.41 / 80.11 | 26.44 / 55.03 / 65.83 |
+| XFeat, RTX 5090 | 5.27 | 45.62 / 71.00 / 78.61 | 45.20 / 71.95 / 79.83 | 26.46 / 55.01 / 65.69 |
+| SuperPoint + LightGlue, CPU | 1049.48 | 41.64 / 72.72 / 81.62 | 44.90 / 72.32 / 80.15 | 27.25 / 55.96 / 66.77 |
+| SuperPoint + LightGlue, RTX 5090 | 10.37 | 41.57 / 72.51 / 81.49 | 45.61 / 73.21 / 80.93 | 27.26 / 55.93 / 66.73 |
+
+Repeat the match and fixed-threshold evaluation commands above with `--device cuda` and the output paths `results/${matcher}_cuda_dev.csv`. The `front_ms` and `ms` columns contain separate per-pair front-end and post-matching measurements.
