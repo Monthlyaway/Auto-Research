@@ -1,0 +1,57 @@
+{
+  "selected": "spatial-89",
+  "runs": {
+    "scalar-23": {
+      "epoch": 27,
+      "val_epe": 0.47134122252464294,
+      "parameters": 1,
+      "train_scenes": 306,
+      "validation_scenes": 250,
+      "sha256": "13546c94d03e4665626aacb41fce35855f84b1eb1cec187b053d22d368f7c69d",
+      "latest_sha256": "70b7124441270a60d8a44eb87c881a0dfab664b045ae51a126cdc35b1a71339e",
+      "optimizer_step": 4590,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "train_validation_seconds": 13.443674102978548,
+      "optimizer_updates": 4590
+    },
+    "spatial-23": {
+      "epoch": 29,
+      "val_epe": 0.25328510999679565,
+      "parameters": 8041,
+      "train_scenes": 306,
+      "validation_scenes": 250,
+      "sha256": "ab43e0323643adcfefd15959580fcf7c009960807f4b71e2b2ae41b95f69a168",
+      "latest_sha256": "835206c40645246b0d1c5f20cca136cfaa18d380d4ca2e3ec1bcbcb78cfef819",
+      "optimizer_step": 4590,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "train_validation_seconds": 16.8002552150283,
+      "optimizer_updates": 4590
+    },
+    "spatial-47": {
+      "epoch": 21,
+      "val_epe": 0.26139962673187256,
+      "parameters": 8041,
+      "train_scenes": 306,
+      "validation_scenes": 250,
+      "sha256": "399abd8a7dcc78e1e2d455a2c689666e5bb991f7d867dfd0a1e127b935c9c236",
+      "latest_sha256": "13e5b643491c37b762670841adfc4562745fbb9c67244d5c4b70443236eaf023",
+      "optimizer_step": 4590,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "train_validation_seconds": 16.140823417983484,
+      "optimizer_updates": 4590
+    },
+    "spatial-89": {
+      "epoch": 30,
+      "val_epe": 0.24560168385505676,
+      "parameters": 8041,
+      "train_scenes": 306,
+      "validation_scenes": 250,
+      "sha256": "db37b512a77fcad000ee317aedb18c08d96a7c22b2101c75395a0e3925e9ccda",
+      "latest_sha256": "fd9f6caa6834d0fb01d06f1105f48cd9fe7716dc0b4fdd4ba4870c19c9362b73",
+      "optimizer_step": 4590,
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "train_validation_seconds": 16.170468833995983,
+      "optimizer_updates": 4590
+    }
+  }
+}
