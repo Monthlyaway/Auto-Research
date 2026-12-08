@@ -57,6 +57,9 @@ def report(root, output):
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n")
     payload = "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in raw)
     (output / "scores.jsonl.gz").write_bytes(gzip.compress(payload.encode(), mtime=0))
+    d.groupby(["split", "mode", "view", "axis"]).correct.agg(
+        images="size", correct="sum", accuracy="mean"
+    ).to_csv(output / "by_axis.csv")
     d.to_csv(
         output / "predictions.csv.gz",
         index=False,
