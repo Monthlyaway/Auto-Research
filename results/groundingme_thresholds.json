@@ -1,0 +1,16 @@
+{
+  "primary": "bidirectional_question",
+  "thresholds": {
+    "global": -1.0,
+    "blank": 14.5,
+    "visual_minus_blank": -18.0,
+    "region": 5.5,
+    "mismatch": 1.5,
+    "bidirectional_question": 3.25,
+    "coordinate": null,
+    "finecops_text": 0.5750732196709976,
+    "dev_text": -1.3138665247137427
+  },
+  "development_n": 244,
+  "objective": "ACC@0.5; preserve existing nulls; choose the highest cutoff among tied maximizers"
+}
