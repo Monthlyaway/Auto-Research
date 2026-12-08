@@ -17,12 +17,16 @@ from reference import MODEL_REV, WEIGHTS
 from verify import GLOBAL, answer_ids, verify
 
 
-def recoded(image, quant, sampling):
+def recoded(image, quant, sampling, mode):
     buf = io.BytesIO()
-    image.save(buf, format="JPEG", qtables=quant, subsampling=sampling)
+    image.convert(mode).save(buf, format="JPEG", qtables=quant, subsampling=sampling)
     buf.seek(0)
     with Image.open(buf) as f:
-        if f.quantization != quant or JpegImagePlugin.get_sampling(f) != sampling:
+        if (
+            f.mode != mode
+            or f.quantization != quant
+            or JpegImagePlugin.get_sampling(f) != sampling
+        ):
             raise ValueError("JPEG parameter mismatch")
         return f.convert("RGB")
 
@@ -72,12 +76,13 @@ def run(args):
             ) as f:
                 original = f.convert("RGB")
             with Image.open(DATA / "edits" / (r["image_id"] + ".jpg")) as f:
+                mode = f.mode
                 quant = f.quantization
                 sampling = JpegImagePlugin.get_sampling(f)
                 edit = f.convert("RGB")
             mirror = ImageOps.mirror(original)
-            compressed = recoded(original, quant, sampling)
-            compressed_mirror = recoded(mirror, quant, sampling)
+            compressed = recoded(original, quant, sampling, mode)
+            compressed_mirror = recoded(mirror, quant, sampling, mode)
             row = dict(
                 edit_id=r["id"],
                 source_image=p["image_id"],
