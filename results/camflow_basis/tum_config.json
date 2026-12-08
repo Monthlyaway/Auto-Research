@@ -1,0 +1,7 @@
+{
+  "dataset": "tum",
+  "basis_sha": "1a0304bfc403fa4a882957f28b65ab4eadd24104f4879c4b8b43cd2fc5475e97",
+  "implementation_sha": "0115f2d878ffedfed621f45639ba20c56ed7b08bc8c5916ee13a8b1f3391b533",
+  "smoke": false,
+  "bound": "mean Euclidean displacement error per valid point"
+}
