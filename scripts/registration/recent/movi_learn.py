@@ -12,6 +12,14 @@ import torch
 from torch import nn
 
 
+ABLATIONS = {
+    "flow_spatial": (0, 1, 2, 3, 4),
+    "flow_point": (0, 1, 2, 3, 4),
+    "appearance_spatial": (5, 6, 7, 10, 11),
+    "full_point": tuple(range(12)),
+}
+
+
 class Blend(nn.Module):
     def __init__(self, mode):
         super().__init__()
@@ -19,17 +27,27 @@ class Blend(nn.Module):
         if mode == "scalar":
             self.logit = nn.Parameter(torch.zeros(()))
         else:
+            self.channels = ABLATIONS.get(mode)
+            width = len(self.channels) if self.channels is not None else 12
+            # 80 hidden channels give the point-only models a similar parameter budget.
+            point = mode in {"flow_point", "full_point"}
+            hidden = 80 if point else 24
+            kernel = 1 if point else 3
             self.weight = nn.Sequential(
-                nn.Conv2d(12, 24, 3, padding=1),
+                nn.Conv2d(width, hidden, kernel, padding=0 if point else 1),
                 nn.SiLU(),
-                nn.Conv2d(24, 24, 3, padding=2, dilation=2),
+                nn.Conv2d(
+                    hidden, hidden, kernel, padding=0 if point else 2, dilation=2
+                ),
                 nn.SiLU(),
-                nn.Conv2d(24, 1, 3, padding=4, dilation=4),
+                nn.Conv2d(hidden, 1, kernel, padding=0 if point else 4, dilation=4),
             )
             nn.init.zeros_(self.weight[-1].weight)
             nn.init.zeros_(self.weight[-1].bias)
 
     def forward(self, x, dense, plane):
+        if self.mode in ABLATIONS:
+            x = x[:, self.channels]
         w = (self.logit if self.mode == "scalar" else self.weight(x.float())).sigmoid()
         return dense + w * (plane - dense)
 
@@ -251,7 +269,9 @@ def evaluate(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=["spatial", "scalar"], default="spatial")
+    p.add_argument(
+        "--mode", choices=["spatial", "scalar", *ABLATIONS], default="spatial"
+    )
     p.add_argument("--seed", type=int, default=23)
     p.add_argument("--cache", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
