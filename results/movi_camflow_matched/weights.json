@@ -1,0 +1,12 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "best_epoch": 8,
+  "best_steps": 3672,
+  "steps": 4590,
+  "optimizer_steps": [
+    4590
+  ],
+  "best_sha256": "436ead5c7382ab708571bbc8c338d826d37b8251b8a53f0e90500593ba5840ae",
+  "latest_sha256": "49b6fff4f45cf39ad3d7dd1ee998a522422046dab1fa26245472585002c9598d",
+  "sum_step_seconds": 857.5809018518776
+}

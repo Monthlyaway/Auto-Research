@@ -3,6 +3,7 @@
 import argparse
 import csv
 from hashlib import sha256
+from functools import lru_cache
 import json
 from pathlib import Path
 from time import perf_counter
@@ -32,9 +33,6 @@ class CameraPairs(Dataset):
         self.names = sorted(targets)
         if smoke:
             self.names = self.names[:1]
-        self.frames = [
-            np.load(self.images / (name + ".npy"), mmap_mode="r") for name in self.names
-        ]
         self.truth, self.valid = [], []
         for name in self.names:
             with np.load(labels / split / (name + ".npz")) as ds:
@@ -50,12 +48,16 @@ class CameraPairs(Dataset):
     def __len__(self):
         return self.limit
 
+    @lru_cache(maxsize=32)
+    def frames_for_scene(self, index):
+        return np.load(self.images / (self.names[index] + ".npy"), mmap_mode="r")
+
     def __getitem__(self, i):
         scene, frame = divmod(i, 12)
         patch = np.stack(
             [
                 cv2.resize(im, (576, 320))
-                for im in self.frames[scene][2 * frame : 2 * frame + 2]
+                for im in self.frames_for_scene(scene)[2 * frame : 2 * frame + 2]
             ]
         )
         return patch, self.truth[scene][frame], self.valid[scene][frame]
@@ -84,7 +86,7 @@ def evaluate(model, basis, ds, args, verify=False):
         patch = patch.cuda(non_blocking=True)
         f = predict(model, basis, patch)
         if i == 0 and verify:
-            full = torch.from_numpy(np.array(ds.frames[0][:2]))[None].cuda()
+            full = torch.from_numpy(np.array(ds.frames_for_scene(0)[:2]))[None].cuda()
             actual = model(
                 dict(
                     imgs_gray_patch=patch[:1],
