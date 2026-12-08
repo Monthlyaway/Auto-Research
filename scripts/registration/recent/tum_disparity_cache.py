@@ -24,14 +24,16 @@ from tum_relative_depth import estimate_disparity
 FROZEN = Path("outputs/movi-disparity-models/disparity-89")
 
 
-def camera_inputs(images, sea, proc, depth):
-    d, p, u = estimates(sea, images, PIXELS, "cuda")
-    disp = estimate_disparity(images[0], proc, depth, "cuda")
-    anchor, fail = disparity_candidate(PIXELS, d, disp)
-    f = feature_maps(*images, d, p, u, PIXELS, X.shape)
+def camera_inputs(images, sea, proc, depth, points=PIXELS, x=X, y=None):
+    d, p, u = estimates(sea, images, points, "cuda")
+    if y is None:
+        y = points[:, 1].astype(int).reshape(x.shape)
+    disp = estimate_disparity(images[0], proc, depth, "cuda", y, x)
+    anchor, fail = disparity_candidate(points, d, disp)
+    f = feature_maps(*images, d, p, u, points, x.shape)
 
     def grid(field):
-        return field.T.reshape(2, *X.shape).astype(np.float32)
+        return field.T.reshape(2, *x.shape).astype(np.float32)
 
     rd, rp = grid(d - anchor), grid(p - anchor)
     f[:2] = np.arcsinh(rd)
