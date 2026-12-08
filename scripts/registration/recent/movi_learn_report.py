@@ -78,7 +78,7 @@ def summarize(args):
     if args.training_only:
         return
     d = pd.read_csv(args.runs / "test.csv", dtype={"scene": str})
-    required = models | {"dense", "plane", "half_blend"}
+    required = models | {"dense", "plane", "half_blend", "exact_train_scalar"}
     if (
         set(d.method) != required
         or d.scene.nunique() != 999
@@ -99,7 +99,13 @@ def summarize(args):
         rng = np.random.default_rng(20261209)
         draws = rng.integers(len(scores), size=(5000, len(scores)))
         for model in weights:
-            for baseline in ["dense", "plane", "half_blend", "scalar-23"]:
+            for baseline in [
+                "dense",
+                "plane",
+                "half_blend",
+                "scalar-23",
+                "exact_train_scalar",
+            ]:
                 if baseline == model:
                     continue
                 delta = (scores[model] - scores[baseline]).to_numpy()

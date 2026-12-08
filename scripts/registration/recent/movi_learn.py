@@ -190,6 +190,14 @@ def evaluate(args):
         raise ValueError(
             "Shared decoded endpoint frames across train/development and test"
         )
+    scalar = json.loads(args.fixed_scalar.read_text())
+    global_w = float(scalar["weight"])
+    if not (
+        0 <= global_w <= 1
+        and scalar["train_scenes"] == 306
+        and scalar["train_pairs"] == 3672
+    ):
+        raise ValueError("Invalid frozen training scalar")
     models = {}
     for p in args.runs:
         cfg = json.loads((p / "config.json").read_text())
@@ -213,7 +221,12 @@ def evaluate(args):
                     "background": v
                     & torch.from_numpy(data["background"]).to(args.device),
                 }
-                preds = {"dense": d, "plane": p, "half_blend": (d + p) / 2}
+                preds = {
+                    "dense": d,
+                    "plane": p,
+                    "half_blend": (d + p) / 2,
+                    "exact_train_scalar": d + global_w * (p - d),
+                }
                 for name, model in models.items():
                     preds[name] = model(x, d, p)
                 for name, field in preds.items():
@@ -246,6 +259,9 @@ if __name__ == "__main__":
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--stop-after-epoch", type=int)
     p.add_argument("--runs", type=Path, nargs="+")
+    p.add_argument(
+        "--fixed-scalar", type=Path, default=Path("results/movi_blend/global.json")
+    )
     args = p.parse_args()
     torch.set_num_threads(3)
     if args.runs:
