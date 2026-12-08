@@ -91,11 +91,15 @@ def ghof(rows, plot):
 
 
 def ca(rows):
+    methods = {r["method"] for r in rows}
+    base, method = ("dense", "plane") if "dense" in methods else ("released", "tracks")
+    if methods != {base, method}:
+        raise ValueError(methods)
     for name in ("all", "test"):
         subset = [r for r in rows if name == "all" or r["split"] == name]
         for col in ("min_direction_px", "error_px"):
             keys, a = paired(
-                subset, ("group", "video", "pair"), col, "released", "tracks"
+                subset, ("group", "video", "pair"), col, base, method
             )
             group, videos, _ = np.array(keys).T
             if (len(keys), len(set(videos))) != (
@@ -104,14 +108,14 @@ def ca(rows):
                 raise ValueError("Incomplete CA-Homo")
             print(name, sorted(set(group)))
             print(
-                compare(a, group, videos, col, "released", "tracks").round(4).tolist()
+                compare(a, group, videos, col, base, method).round(4).tolist()
             )
         print(
             name,
             "median ms",
             {
                 m: np.median([float(r["ms"]) for r in subset if r["method"] == m])
-                for m in ("released", "tracks")
+                for m in (base, method)
             },
         )
 
@@ -120,7 +124,7 @@ def davis(rows):
     for cond in ("same_motion", "moving_foreground"):
         subset = [r for r in rows if r["condition"] == cond]
         methods = sorted({r["method"] for r in subset})
-        base = "released" if "released" in methods else "saved_base"
+        base = next(m for m in ("released", "saved_base", "dense") if m in methods)
         for method in methods:
             if method == base:
                 continue
