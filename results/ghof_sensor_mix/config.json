@@ -1,0 +1,8 @@
+{
+  "smoke": false,
+  "code_sha": "65eefd4bccbad3ff5817b7239e32b42fb95841e9f39fac5a43a6ad9bad9eabbb",
+  "torch": "2.7.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "complete_pairs": 254,
+  "sea_weights": "sea_native"
+}

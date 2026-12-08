@@ -562,3 +562,9 @@ The released 7-AC example reads cam0 for TUM-RSVI. The sensor paper identifies t
 | 2, independent | 74 | 1.947 / 6.479 / 6.320 | 6.858 / 2.758 / 1.494 | −1.104 [−1.843, −0.503] |
 
 Each entry averages the within-pair median Sampson distance at fixed physical-row timestamps, using rectified pixel units. A single middle-row timestamp isolates the mean timing shift. Reversing the row order raised cam1 error to 5.223 and 4.920 px. Intervals resample circular blocks of 12 successive eligible pairs within each recording. These are predictions from a known trajectory. Pose-estimation accuracy requires a separate paired benchmark. The released code establishes its own stream choice. The inputs used in the paper's reported run remain unverified. [Pair data and plot](rsvi_timing_pilot/) · [Protocol](../scripts/registration/recent/rsvi_protocol.md)
+
+### Sensor-assisted fusion on the GHOF-Cam metric
+
+On all 254 images in the five clean categories, the SEA plane reproduced the earlier per-image scores exactly. A robust mixture weight fitted on withheld optical-flow grid points reduced masked EPE from 0.46188 to 0.45486, a change of −0.00702 [−0.01294, −0.00175] over 33 shared-frame components. Median 5090 pipeline time increased from 85.3 to 142.3 ms. A fixed half mixture reached 0.48753. Injecting only the non-homographic gyro field reached 0.46465. GyroFlow+ dense and its homography projection reached 0.77522 and 0.60261 on identical masks. The score averages masked pixel error over the full image, then averages images within each category.
+
+A target-informed scalar weight reached 0.39115; the pixel-wise convex segment reached 0.31168. A single observable track-based weight captures about 10% of the available scalar-weight reduction. The remaining gain depends on information that the current proxy does not predict. [Metrics, intervals, category plot and exact replay](ghof_sensor_mix/)
