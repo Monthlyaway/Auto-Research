@@ -1,0 +1,29 @@
+{
+  "cache": {
+    "code_sha": "5049789d0a055fecae81dc922bee9b47beceba50c334669f7a62bce268a22455",
+    "frozen_sha": "1e9943fae0db0f6b17a33e73945562353ecd22ec86b334de77795b0a4797f59d",
+    "torch": "2.7.0+cu128",
+    "hardware": "NVIDIA GeForce RTX 5090",
+    "smoke": false,
+    "split": "dev",
+    "sequences": [
+      "sitting_xyz",
+      "walking_rpy",
+      "structure_texture_near",
+      "nostructure_texture_far"
+    ],
+    "grid": [
+      60,
+      80
+    ],
+    "gap": 3,
+    "step": 4
+  },
+  "pairs": 892,
+  "valid_points": 2953850,
+  "candidate_fallbacks": 0,
+  "distinct_frames": 1784,
+  "cross_device_replay_max_abs": 0.0023477371688795934,
+  "cross_device_replay_macro": 5.2789633716810755e-06,
+  "frame_map_sha": "5f3b50c47a167596d1976f9c247bba7865cb09e5649afa950c828160c3d60a1e"
+}
