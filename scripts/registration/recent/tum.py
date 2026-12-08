@@ -145,6 +145,10 @@ def fit_pose(xyz, flow, intrinsic=K, keep=None, pixels=PIXELS):
 def model_function(name):
     if name == "labels":
         return None
+    if name == "monst3r_pair":
+        from tum_monst3r import predictor
+
+        return predictor(PIXELS)
     if name == "da3_sea":
         from tum_da3 import predictor
 
@@ -290,7 +294,15 @@ if __name__ == "__main__":
     p.add_argument("--data", default="data/tum-fr3")
     p.add_argument(
         "--model",
-        choices=["labels", "sea_native", "camflow", "waft", "raft", "da3_sea"],
+        choices=[
+            "labels",
+            "sea_native",
+            "camflow",
+            "waft",
+            "raft",
+            "da3_sea",
+            "monst3r_pair",
+        ],
         required=True,
     )
     p.add_argument("--split", choices=list(SPLITS), required=True)
