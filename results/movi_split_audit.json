@@ -1,0 +1,67 @@
+{
+  "scenes": {
+    "train": 306,
+    "validation": 250,
+    "test": 999
+  },
+  "decoded_rgb_frames": 37320,
+  "ordered_pairs": 18660,
+  "full_partition_digests": {
+    "train": "c2c1555f6f1fc918626324c10e7426665d94d3a6590144bf3e9f9bc507ff30c0",
+    "validation": "646eeb1d6b391e782aa26ffc25137ecd25feb4db6d94a80623aebf108726e990",
+    "test": "a27c3f661ce07de5599b1a85c43b4378fd584b6fc7e30a58e5044d98383227fc"
+  },
+  "shared_frames": {
+    "f55a2a3f12bb6c1e74be57b27e70f4bd21ac987c55b2cb6b2ee59d369544835f": {
+      "occurrences": [
+        [
+          "train",
+          "7120",
+          23
+        ],
+        [
+          "test",
+          "858",
+          17
+        ],
+        [
+          "test",
+          "858",
+          18
+        ],
+        [
+          "test",
+          "858",
+          19
+        ],
+        [
+          "test",
+          "858",
+          20
+        ],
+        [
+          "test",
+          "858",
+          21
+        ],
+        [
+          "test",
+          "858",
+          22
+        ],
+        [
+          "test",
+          "858",
+          23
+        ]
+      ],
+      "pixel_stats": {
+        "min": 0,
+        "max": 1,
+        "std": 0.4927812922664762
+      }
+    }
+  },
+  "shared_ordered_pairs": [],
+  "low_intensity_occurrences": 8
+}

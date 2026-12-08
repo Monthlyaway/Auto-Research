@@ -5,13 +5,15 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from movi_partitions import check_partition
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize_scalar
 import torch
 
 from movi_blend_oracle import errors, read
-from movi_learn import Blend, fingerprints, paths
+from movi_learn import Blend, paths
 
 
 # Fixed widths in original pixels, with open-ended tails.
@@ -109,11 +111,7 @@ def evaluate(args):
     listed = paths(args.cache, args.split)
     if len(listed) != {"validation": 250, "test": 999}[args.split]:
         raise ValueError("Incomplete split")
-    train_hash = fingerprints(args.train_cache, "train")
-    if args.split == "test":
-        train_hash |= fingerprints(args.train_cache, "validation")
-    if train_hash & fingerprints(args.cache, args.split):
-        raise ValueError("Repeated endpoint images")
+    check_partition(args.train_cache, args.cache, args.split)
     rows = []
     with torch.inference_mode():
         for file in listed:

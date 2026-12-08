@@ -7,6 +7,8 @@ import json
 from time import perf_counter
 from pathlib import Path
 
+from movi_partitions import check_partition
+
 import numpy as np
 import torch
 from torch import nn
@@ -56,6 +58,9 @@ class Blend(nn.Module):
     def forward(self, x, dense, plane):
         if self.mode in ABLATIONS:
             x = x[:, self.channels]
+        if self.mode == "centered":
+            offset = plane.mean(dim=(2, 3), keepdim=True)
+            x = torch.cat((torch.asinh(dense - offset), x[:, 2:].float()), dim=1)
         if self.mode in ("triangle", "triangle_scalar"):
             logits = (
                 self.logit if self.mode == "triangle_scalar" else self.weight(x.float())
@@ -215,13 +220,7 @@ def evaluate(args):
     test = paths(args.cache, "test")
     if len(test) != 999:
         raise ValueError("Incomplete test")
-    # Official test generates scenes in a separately numbered directory.
-    if fingerprints(args.cache, "test") & (
-        fingerprints(args.cache, "train") | fingerprints(args.cache, "validation")
-    ):
-        raise ValueError(
-            "Shared decoded endpoint frames across train/development and test"
-        )
+    check_partition(args.cache, args.cache, "test")
     scalar = json.loads(args.fixed_scalar.read_text())
     global_w = float(scalar["weight"])
     if not (
@@ -285,7 +284,14 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument(
         "--mode",
-        choices=["spatial", "scalar", "triangle", "triangle_scalar", *ABLATIONS],
+        choices=[
+            "spatial",
+            "scalar",
+            "triangle",
+            "triangle_scalar",
+            "centered",
+            *ABLATIONS,
+        ],
         default="spatial",
     )
     p.add_argument("--seed", type=int, default=23)

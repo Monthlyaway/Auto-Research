@@ -7,11 +7,13 @@ from pathlib import Path
 from time import perf_counter
 
 import cv2
+from movi_partitions import check_partition
+
 import numpy as np
 import torch
 
 from confirmation import write_rows
-from movi_learn import Blend, fingerprints, paths
+from movi_learn import Blend, paths
 
 
 def time_median(field, order, causal):
@@ -100,11 +102,7 @@ def run(a):
     files = paths(a.cache, a.split)
     if len(files) != {"validation": 250, "test": 999}[a.split]:
         raise ValueError(a.split)
-    excluded = fingerprints(a.train_cache, "train")
-    if a.split == "test":
-        excluded |= fingerprints(a.train_cache, "validation")
-    if excluded & fingerprints(a.cache, a.split):
-        raise ValueError("Shared frames across splits")
+    check_partition(a.train_cache, a.cache, a.split)
     a.output.mkdir(parents=True, exist_ok=True)
     ck = torch.load(a.model, weights_only=True, map_location="cpu")
     model = Blend("spatial").eval()
