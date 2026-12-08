@@ -17,16 +17,33 @@ from sintel_geometry import labels, paired_frames, render, support, SHAPE, X, Y,
 from tum import fit_pose
 
 
+def checkpoints(args):
+    if args.model == "variants":
+        return {
+            "spatial-89": Path("outputs/movi-learn-v1/spatial-89/best.pt"),
+            "triangle-89": Path("outputs/movi-triangle/triangle-89/best.pt"),
+            "centered-89": Path("outputs/movi-centered/centered-89/best.pt"),
+            "plane_mean_triangle-89": Path(
+                "outputs/movi-plane-mean/plane_mean_triangle-89/best.pt"
+            ),
+        }
+    return {p.parent.name: p for p in sorted(args.runs.glob("*/best.pt"))}
+
+
 def estimator(args):
-    if args.model == "blend":
+    if args.model in ("blend", "variants"):
         net = predictor("sea_uncertainty")
         cfg = json.loads(args.disagreement.read_text())
         w = json.loads(args.scalar.read_text())["weight"]
         models = {
-            p.parent.name: load_model(p.parent, "cuda")
-            for p in sorted(args.runs.glob("*/best.pt"))
+            name: load_model(p.parent, "cuda") for name, p in checkpoints(args).items()
         }
-        if set(models) != {"scalar-23", "spatial-23", "spatial-47", "spatial-89"}:
+        if args.model == "blend" and set(models) != {
+            "scalar-23",
+            "spatial-23",
+            "spatial-47",
+            "spatial-89",
+        }:
             raise ValueError("Incomplete model set")
 
         def apply(imgs):
@@ -119,10 +136,10 @@ def run(args):
     args.output.mkdir(parents=True, exist_ok=True)
     hashes = (
         {
-            p.parent.name: sha256(p.read_bytes()).hexdigest()
-            for p in args.runs.glob("*/best.pt")
+            name: sha256(p.read_bytes()).hexdigest()
+            for name, p in checkpoints(args).items()
         }
-        if args.model == "blend"
+        if args.model in ("blend", "variants")
         else {}
     )
     cfg = dict(
@@ -154,7 +171,9 @@ def run(args):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--model", choices=["blend", "camflow", "da3"], required=True)
+    p.add_argument(
+        "--model", choices=["blend", "variants", "camflow", "da3"], required=True
+    )
     p.add_argument("--depth", choices=["z", "range"], required=True)
     p.add_argument("--data", type=Path, default=Path("data/sintel"))
     p.add_argument("--runs", type=Path, default=Path("outputs/movi-learn-v1"))

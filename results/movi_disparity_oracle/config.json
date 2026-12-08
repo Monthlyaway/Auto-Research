@@ -1,0 +1,20 @@
+{
+  "split": "validation",
+  "smoke": false,
+  "code_sha": "1200809d71739805e08ba1c6fb0649fbb95c0249a8f81fa8f271a79ef82ef8ea",
+  "torch": "2.7.1+cu126",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "cache": {
+    "split": "validation",
+    "manifest_sha": "5cc27d755e5ba3cdbad8cb0ebd580dd128d01b7d30f9b6d17f45a6165e6a4524",
+    "device": "cpu",
+    "torch": "2.7.0+cu128",
+    "grid": "4px offset 2",
+    "smoke": false,
+    "sea_sha": "cb8cfbf14c5e0f6734b64add383708b7ff68cc6089a0007c67165d4761346102",
+    "cache_sha": "a7d0e8887ed636f21243e431ff97926e27b25dc21e23b789440cbd85f160a54e"
+  },
+  "source_depth": "checkpoints/depth-anything-v2-small",
+  "representation": "vectors relative to fitted source-disparity field"
+}
