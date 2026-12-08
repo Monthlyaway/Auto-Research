@@ -9,6 +9,8 @@ import numpy as np
 import poselib
 
 from common import corner_error, read_image, scenes
+from order import select_order
+from ncc import direct_ncc
 from refine import direct_ecc, patch_update
 
 THRESHOLDS = (0.5, 1., 1.5, 2., 2.5, 3.)
@@ -56,6 +58,12 @@ def main(args):
                             model = direct_ecc(im0, im1, base)
                         if base is not None and name == "patch":
                             model = patch_update(im0, im1, base)
+                        if base is not None and name in ("ncc", "joint"):
+                            model = direct_ncc(im0, im1, base, pts0, pts1, prior=name == "joint")
+                        if base is not None and name in ("order", "order_no_id", "order_joint"):
+                            model = select_order(pts0, pts1, base, im0.shape, identity=name != "order_no_id")
+                            if name == "order_joint" and model is base:
+                                model = direct_ncc(im0, im1, base, pts0, pts1, prior=True)
                         ms = base_ms + (perf_counter() - start) * 1000
                         writer.writerow(dict(scene=scene.name, frame=frame, matcher=args.matcher,
                                              device=args.device, method=name, threshold=threshold,
@@ -71,6 +79,6 @@ if __name__ == "__main__":
     p.add_argument("--split", choices=["dev", "test"], required=True)
     p.add_argument("--device", choices=["cpu", "cuda"], required=True)
     p.add_argument("--threshold", type=float)
-    p.add_argument("--methods", nargs="+", choices=["base", "ecc", "patch"], default=["base"])
+    p.add_argument("--methods", nargs="+", choices=["base", "ecc", "patch", "ncc", "joint", "order", "order_no_id", "order_joint"], default=["base"])
     p.add_argument("--output", required=True)
     main(p.parse_args())

@@ -50,3 +50,28 @@ The development models and thresholds above were kept fixed. PyTorch 2.7.0+cu128
 | SuperPoint + LightGlue, RTX 5090 | 10.37 | 41.57 / 72.51 / 81.49 | 45.61 / 73.21 / 80.93 | 27.26 / 55.93 / 66.73 |
 
 Repeat the match and fixed-threshold evaluation commands above with `--device cuda` and the output paths `results/${matcher}_cuda_dev.csv`. The `front_ms` and `ms` columns contain separate per-pair front-end and post-matching measurements.
+
+## Development and frozen confirmation plan
+
+The next fixed comparison uses the scene split committed in 70aff91. Methods and thresholds were chosen on the 24 development scenes. Both matchers will run on all remaining 84 scenes (420 pairs). The primary method chooses a motion family using the mean capped residual in 6 × 6 spatial cells, then uses joint photometric and sparse geometric refinement when the full homography wins. Its comparators are the original fit, lower-order selection alone, direct local normalized cross correlation, and the joint objective without model selection. Fix the 1 px AUC as primary, keep the 3 and 5 px AUCs, and report viewpoint scenes explicitly. The bootstrap resamples scenes. This is a test of within-benchmark transfer. It supplies no evidence of external transfer or novelty on its own.
+
+| LightGlue with RTX 5090 extraction, 120 development pairs | AUC at 1 / 3 / 5 px | Δ at 1 px | Median post-matching ms | Decision |
+|---|---|---:|---:|---|
+| PoseLib | 41.57 / 72.51 / 81.49 | — | 4.3 | Anchor |
+| Robust local NCC | 44.68 / 73.42 / 81.66 | +3.11 | 34.7 | Closest direct objective comparator |
+| NCC with robust original-match residual | 47.11 / 74.66 / 82.45 | +5.54 | 34.5 | Retain |
+| Nested motion families | 46.37 / 73.80 / 82.26 | +4.80 | 5.4 | Gain concentrated in illumination scenes |
+| Nested families and joint objective | 50.30 / 75.28 / 82.82 | +8.73 | 32.5 | Freeze for confirmation |
+| Re-match rectified image with XFeat | 44.51 / 72.75 / 81.28 | +2.94 | 35.9 | Baseline for target resampling |
+| Four quarter-pixel lattice offsets | 47.49 / 74.38 / 82.51 | +5.92 | 89.3 | Higher cost |
+| Four larger offsets | 38.10 / 67.68 / 77.44 | −3.47 | 121.1 | Worse across thresholds |
+
+For the nested-family result, removing the explicit identity candidate produced the same scores to two decimal places. Translation can still express identity and much of the development gain occurs on static cameras. Refitting with sparse correspondences and robust image blocks adds about 4.4 points on the viewpoint subset. The full primary method gains 4.06 points there at 1 px and 0.14 at 5 px.
+
+### Relationship to prior work
+
+Woodford's least-squares NCC already normalizes intensities per patch, differentiates the normalization, and robustifies the summed residual per patch with a Geman–McClure kernel. The paper evaluates homographies and compares regular blocks with sparse oriented edgelets. Its reference pipeline initializes a homography with SIFT and robust estimation before photometric refinement. Our NCC comparator implements its objective with textured regular blocks, a forward additive update and a 10-step cap. This is a reimplementation of the objective, distinct from a reproduction of the MATLAB configuration or its reported scores. Our joint variant retains a robust sparse reprojection loss throughout optimization. The nested choice uses spatially aggregated sparse residuals. Novelty of either addition is unestablished. [Paper](https://arxiv.org/abs/1810.04320) · [Reference homography pipeline](https://github.com/ojwoodford/image-align/blob/master/geometry/homography_align_images.m)
+
+Cao et al. already re-sample a learned correlation volume using the current homography, regress iterative corner updates, and use motion aggregation for scenes with moving objects. Patch2Pix already refines coarse matches to pixel-level coordinates using trained proposal refinement. Our rectification experiment re-runs a frozen sparse extractor under known pixel shifts and explicitly undoes the shifts. The measured development gain compared with a single re-match is 2.98 AUC points at 1 px, with higher computation. Neither the general use of aligned features nor pixel-level rematching supports a novelty claim. [Iterative Deep Homography Estimation](https://openaccess.thecvf.com/content/CVPR2022/html/Cao_Iterative_Deep_Homography_Estimation_CVPR_2022_paper.html) · [Patch2Pix](https://arxiv.org/abs/2012.01909)
+
+Use evaluate.py with the fixed threshold above and methods `base ncc joint order order_joint`. Reproduce the lattice experiment with `python scripts/registration/rectify.py --matcher lightglue --threshold 3 --split dev --output results/lightglue_rectify_dev.csv`.
