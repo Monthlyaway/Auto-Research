@@ -1,0 +1,14 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "torch": "2.7.0+cu128",
+  "smoke": false,
+  "manifest": "c3d3484d462453d8f14d3c9c0aef3be9d446475a80f08a3a625fd9ccc4ad085d",
+  "weights": {
+    "outputs/movi-camflow-matched/best.pt": "436ead5c7382ab708571bbc8c338d826d37b8251b8a53f0e90500593ba5840ae",
+    "outputs/movi-triangle/triangle-89/best.pt": "2f77620504c16bf620b34e3496b0e78847fbce18b14ff4f9ea5b469720d29cfd"
+  },
+  "code_sha": "b32c6cade6777852cc52f1a50410ee1f5068e0200169732d2557626d6bc03760",
+  "boundary": "decoded BGR arrays to 4096 2D vectors on CPU, synchronized, batch one",
+  "warmup_pairs": 8,
+  "order_seed": 2309
+}
