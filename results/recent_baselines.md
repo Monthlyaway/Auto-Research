@@ -155,3 +155,11 @@ For each source image, we retrieved the eight highest normalized thumbnail corre
 Reproduce the image audit with `gyro_overlap.py --split results/camflow_gyro_adapt/split.json --output results/ghof_train_nearest.csv --local results/ghof_train_geometry.csv`. Then run `gyro_overlap.py --local results/ghof_train_geometry.csv --groups results/ghof_scene_overlap.csv --plot results/ghof_training_neighbors.jpg`.
 
 ![Test and retained training views from the seven geometrically matched groups](ghof_training_neighbors.jpg)
+
+### How much can correspondence weights recover on gyro validation?
+
+On the 1,000 fixed validation pairs the released CamFlow obtains 0.67540 px upper-half gyro EPE on the 16-pixel evaluation grid. Fixed track refinement gives 0.64196 px. Reversing the rank order yields 0.64196 px too. An audit of all 9,568 cached examples found identical confidence ranks at **all retained LK points** in 8,298/8,523 training pairs and 990/1,000 validation pairs. A tied rank is 0.5 for each track. The constant factor still affects regularization relative to the unit-weight control.
+
+Giving every track in every validation pair its own bounded positive weight and taking 60 Adam steps against that pair's gyro target reduces EPE to **0.20780 px**. It improves on the fixed weights on all 1,000 pairs. Directly fitting eight coefficients to the target with IRLS gives 0.07525 px. Both diagnostics use the validation answer during fitting. The former quantifies recoverable error using the deployed robust solver and bounded gains; its finite optimization budget may leave headroom. Seed 23 of the shared image-features predictor completed its 40 epochs on the 5090. Its best upper-half validation EPE was 0.54572 px at epoch 39. Mask ranks alone provide little basis for this improvement. The independent GHOF-Cam metric measures a different physical quantity and will determine transfer.
+
+Run `gyro_oracle.py --output results/ghof_gyro_validation_oracle.csv` and `gyro_rank_audit.py --output results/ghof_train_track_ranks.csv` in the recent registration script directory from the repository root. The CPU solver processes eight examples at a time. The basis, weight limits, number of updates and target grid are fixed in the scripts.
