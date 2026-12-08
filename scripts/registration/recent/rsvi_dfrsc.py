@@ -22,7 +22,10 @@ from augment import distortion_map
 
 
 def run(a):
-    opts=yaml.safe_load((ROOT/"source/configs/test_DFRSC_3F_BSRSC.yml").read_text())["network_g"]
+    config=(ROOT/"source/configs/test_DFRSC_3F_BSRSC.yml").read_text()
+    # The release leaves an unquoted TODO with a colon in the checkpoint path.
+    # Load the valid model section verbatim and supply our pinned weights below.
+    opts=yaml.safe_load(config.split("\npath:\n",1)[0])["network_g"]
     assert opts.pop("type")=="DFRSC"
     restored=DFRSC(**opts)
     ck=Path("checkpoints/dfrsc/bsrsc-3f.pth")
