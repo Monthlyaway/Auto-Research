@@ -1,0 +1,14 @@
+{
+  "seed": 20261208,
+  "epochs": 6,
+  "pairs_per_video_epoch": 64,
+  "batch": 4,
+  "learning_rate": 0.000004,
+  "weight_decay": 0.01,
+  "huber_beta_px": 0.25,
+  "gradient_clip": 1.0,
+  "validation_pairs_per_video": 16,
+  "checkpoint_steps": 128,
+  "workers": 4,
+  "train_list_sha256": "29bd37a2199e309576785c5bab4becc07128e5aeaca7d92cc3ceaaf0b8242440"
+}
