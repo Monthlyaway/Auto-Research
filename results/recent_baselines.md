@@ -428,3 +428,20 @@ A row-dependent pose timestamp lowered static-scene track residuals on a differe
 On actual RGB translations of the second frame in all 3,000 validation pairs, the original readout's common-support EPE rose **0.24172 → 0.34118**. Centered inputs gave **0.23822 → 0.24132**, a change of +0.00309 [−0.00255, +0.00807]. The respective deviations from a perfectly shifted prediction were 0.22740 and 0.06816 px. The homography itself deviated by 0.06981 px after recomputing SEA and robust fitting. This image-level result verifies that the constant-shift sensitivity largely survives full-image inference and is substantially reduced by readout centering. The comparison uses reflected padding and the four fixed ±8 px shifts. [RGB translation experiment](movi_reframe_rgb/summary.csv) · [Per-direction and region audit](movi_reframe_rgb/scene_directions.csv.gz)
 
 Replacing the zero candidate by the spatial mean of the observed plane kept most target-aware headroom on MOVi-E validation. Its per-pixel oracle reached 0.10528 px versus 0.10160 for zero and 0.13411 for the original two-candidate segment. The corresponding three-seed centered training selected seed 89 on validation and reached 0.21628 px on the official test set. It beat the original two-way model by 0.00657 [0.00110, 0.01137], a smaller synthetic gain than the uncentered zero candidate. [Oracle intervals](movi_plane_mean_oracle/summary.csv) · [All trained readouts](movi_ablations/summary.csv)
+
+### Single-image disparity and synthetic readouts on held-out TUM recordings
+
+| Frozen model | Eight moving-camera recordings, 2,313 pairs (px) | Two static-camera controls, 345 pairs (px) |
+|---|---:|---:|
+| SEA homography | 3.0812 | 0.9524 |
+| Projective fit, constant disparity | 2.6801 | 0.9558 |
+| Same solver, predicted DA-V2 Small disparity | **2.3610** | 1.0594 |
+| DA3-Large-1.1 depth and SEA pose fit | 2.4989 | 1.0927 |
+| MOVi-E spatial two-way readout | 2.7975 | 0.9833 |
+| MOVi-E spatial three-way with zero | 2.8382 | 1.0019 |
+| Centered three-way with plane mean | 2.9060 | 0.9647 |
+| Motion channels alone, two-way | 2.7441 | 0.9805 |
+
+Relative disparity reduced the three-frame, recording-macro EPE by 0.3192 px [0.1570, 0.5066] against the matched flat fit, winning on all eight moving-camera recordings. Permuting the predicted disparity gave 2.6801. Relative to DA3/SEA, the reduction was 0.1379 [−0.0146, 0.3386] with five recording wins. Six recordings favored measured over predicted disparity within the projective model, while walking_xyz and walking_halfsphere favored predicted disparity by 0.62 and 0.68 px. The static-camera controls favored the simpler flat fit on both recordings. Median runtime components on the 4090 D were 63.75 ms for SEA plus plane, 20.74 ms for disparity, and 6.76 ms for disparity iterations, excluding their separate initialization. All 2,313 predicted-disparity fits finished without fallback. The confirmation sequences had been scored for earlier models when the disparity comparison was specified. [Moving-camera effects and intervals](tum_relative_depth_test/summary.csv) · [Per-recording EPE](tum_relative_depth_test/sequences.csv) · [Static-camera control](tum_relative_depth_control/summary.csv)
+
+The two third-candidate variants improved the MOVi-E test score, but their gains did not transfer to the moving-camera TUM recordings. Adding zero changed EPE by +0.0407 [−0.0103, 0.1024] against the original two-way model. The centered plane-mean variant changed it by +0.1085 [−0.0143, 0.2550]. All tested MOVi-E readouts fell behind DA3/SEA on seven of eight recordings. Median batch-one times for the selected readouts here were 69–70 ms on the 5090. Each transfer run replayed the archived spatial-89 predictions and checked timestamps and pixel counts. [Three-candidate paired comparisons](movi_plane_mean_tum/summary.csv) · [Centered and motion-only comparisons](movi_variants_tum/summary.csv) · [Recording-level effects](movi_variants_tum/transfer.png)
