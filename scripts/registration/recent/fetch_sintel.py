@@ -5,6 +5,9 @@ from hashlib import file_digest
 from pathlib import Path
 import json
 import subprocess
+import shutil
+import re
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 
@@ -17,6 +20,54 @@ ARCHIVES = {
 }
 
 
+def resume(url, part, size):
+    part.touch(exist_ok=True)
+    # A curl retry against a whole-file output resets bytes written since that
+    # invocation began. Commit each validated range independently instead.
+    with TemporaryDirectory(dir=part.parent) as tmp:
+        chunk, headers = [Path(tmp) / name for name in ("chunk", "headers")]
+        while (start := part.stat().st_size) < size:
+            end = min(start + 8 * 1024**2, size) - 1
+            subprocess.run(
+                [
+                    "curl",
+                    "-fLsS",
+                    "--proxy",
+                    "http://127.0.0.1:7897",
+                    "--connect-timeout",
+                    "25",
+                    "--max-time",
+                    "240",
+                    "--retry",
+                    "12",
+                    "--retry-all-errors",
+                    "--range",
+                    f"{start}-{end}",
+                    "-D",
+                    str(headers),
+                    f"{url}?range={start}-{end}",
+                    "-o",
+                    str(chunk),
+                ],
+                check=True,
+            )
+            ranges = re.findall(
+                r"^content-range:\s*bytes\s+(\d+)-(\d+)/(\d+)\s*$",
+                headers.read_text().lower(),
+                flags=re.MULTILINE,
+            )
+            if (
+                not ranges
+                or tuple(map(int, ranges[-1])) != (start, end, size)
+                or chunk.stat().st_size != end - start + 1
+            ):
+                raise ValueError(
+                    ("Incomplete or misaligned HTTP range", url, start, end)
+                )
+            with part.open("ab") as dst, chunk.open("rb") as src:
+                shutil.copyfileobj(src, dst)
+
+
 def unpack(name):
     locator, size = ARCHIVES[name]
     dest = ROOT / name
@@ -27,25 +78,7 @@ def unpack(name):
     archive = ROOT / Path(locator).name
     if not archive.exists():
         part = archive.with_suffix(".zip.part")
-        subprocess.run(
-            [
-                "curl",
-                "-fLsS",
-                "--proxy",
-                "http://127.0.0.1:7897",
-                "--connect-timeout",
-                "25",
-                "--retry",
-                "12",
-                "--retry-all-errors",
-                "-C",
-                "-",
-                BASE + locator,
-                "-o",
-                str(part),
-            ],
-            check=True,
-        )
+        resume(BASE + locator, part, size)
         if part.stat().st_size != size:
             raise ValueError((part, part.stat().st_size))
         part.replace(archive)
