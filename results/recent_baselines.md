@@ -572,3 +572,18 @@ A target-informed scalar weight reached 0.39115; the pixel-wise convex segment r
 ### Temporal evidence in frozen Depth Anything 3
 
 Across 892 TUM development pairs, giving DA3 six real views reduced direct endpoint error from 2.99863 to 2.47920 px, a recording-macro change of −0.51943 [−0.64716, −0.40649]. Repeating the two endpoints into six slots gave 3.20409. All four recordings improved with real neighbors. With a common SEA-track PnP fit, the change was −0.08243, from 2.41941 to 2.33698. Its median RTX 5090 time rose from 79.6 to 157.9 ms. The projective disparity fit remained strongest at 2.13383. The two-view replay exactly matched both archived baselines. The frozen confirmation repeats the same endpoint order and neighborhood offsets on eight moving-camera recordings and two static controls. [Development data and figure](tum_da3_context_dev/)
+
+### Released 7-AC and inertial controls on physical rolling-shutter pairs
+
+The original CLI on cam0, recording 1 stride 10, gives pose AUC@5° of 0.867 for 7-AC, 0.722 for GS-5PC, 0.667 for Dai-20 and 0.853 for Dai-44. All 400 independent solver outputs reproduce the CLI's inlier counts and both pose errors within its four-decimal output precision. Each method used the same 500 cached correspondences. We used the runnable MSAC protocol. The paper describes MAGSAC. The two score functions have separate jobs and outputs. [Public example](https://github.com/danini/rolling_shutter_made_practical/blob/d8340562be6a84a879e13ae61548f96cbdf807dd/examples/run_real_data.py)
+
+| Rolling cam1, physical reference time | GS-5PC | RS-7AC | RS-44PC | Gyro row correction + GS | Row correction + gyro rotation and fitted translation | Change from RS-7AC [paired 95% interval] |
+|---|---:|---:|---:|---:|---:|---:|
+| Recording 1, stride 10 | .459 | .505 | .522 | .694 | .863 | +.358 [.285, .440] |
+| Recording 1, stride 20 | .657 | .718 | .715 | .743 | .897 | +.180 [.133, .226] |
+| Recording 2, stride 10 | .294 | .312 | .321 | .633 | .697 | +.384 [.315, .456] |
+| Recording 2, stride 20 | .308 | .328 | .329 | .641 | .697 | +.369 [.281, .453] |
+
+The additional input is the calibrated raw 200 Hz gyroscope. No training or mocap enters its prediction. The fixed-rotation fit without row correction on recording 2 gives .323 and .310. The zero-readout cam0 control reproduces the GS estimates. On cam1, 7-AC returned all four velocity vectors exactly zero on 79–89 of the 100 pairs per cell. Median per-pair CPU time on Edge-04 ranged from 144.6 to 154.9 ms for 7-AC and 8.2 to 8.4 ms for the gyro row correction plus translation fit. Both consume the same RTX 5090 RoMa predictions, approximately 0.51 s per pair. Gyro integration over the recording is a one-time preprocessing cost excluded from those solve times.
+
+The public pair sampler covers only 13.5–14.7% of recording 1 and 20.4–22.3% of recording 2 in these cells. The 12-pair block intervals describe these segments. Sequence 1 was used for method development; sequence 2 tested the fixed choice. Sequences 3–10 provide a further registered test. Gyro-aided rolling-shutter geometry and relative pose have substantial prior art. The measured contribution here is the public stream audit and the paired estimate of the information lost by treating the physical rolling images as global shutter. [Pose outputs and figure](rsvi_pose_pilot/) · [Prior gyro-aided pose solver](https://arxiv.org/abs/1904.06770)
