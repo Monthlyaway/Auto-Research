@@ -190,3 +190,15 @@ All four runs completed 40 epochs on the RTX 5090. Three learned per-track predi
 Learning per-track weights reduced the rotation-proxy validation error for all three seeds. All three increased mean downstream masked EPE against the frozen rank baseline. Seed 23 had the best gyro validation score. Its downstream difference against frozen ranks was +0.07056 px [−0.01179, +0.29748] on all pairs and +0.04231 [−0.03561, +0.26876] on the 175-pair scene-screened subset. Its secondary upper-half PME on all pairs changed by −0.00355 [−0.10228, +0.30141]. Relative to the strong SEA-RAFT plane, its masked EPE was higher by +0.54868 [+0.28990, +0.96620] on all pairs. More accurate imitation of this gyro teacher did not establish a downstream improvement. The point-oracle result on validation does not justify further compute on this training target.
 
 [Per-pair benchmark predictions](gyro_tracks/ghof_5090.csv) · [All comparisons and paired intervals](gyro_tracks/ghof_summary.csv) · [Training curves](gyro_tracks/curves.png) · [Checkpoint hashes](gyro_tracks/checkpoints.sha256) · [Per-example validation replay](ghof_gyro_validation_learned.csv)
+
+| GHOF method | Clean 254 full EPE | Final 276 full EPE | Same 241 labels, Final − clean EPE [95%] | CPU median ms |
+|---|---:|---:|---:|---:|
+| Native SEA-RAFT | 1.2612 | 1.8487 | +0.4970 [0.1990, 0.9464] | 2,177.5 |
+| SEA-RAFT plane | 1.8793 | 1.8917 | +0.1118 [0.0725, 0.1673] | 2,240.8 |
+| Released GyroFlow+ flow, with gyro | 1.0776 | 1.3336 | +0.2113 [0.1620, 0.2550] | 1,177.8 |
+| Same network's homography head | 2.0251 | 1.8927 | +0.0110 [0.0027, 0.0181] | Same pass |
+| Gyro only | 2.0548 | 1.9139 | 0.0000 [0.0000, 0.0000] | Unmeasured |
+
+On all 530 records pooled within each condition, the released GyroFlow+ flow head has 1.21275 EPE and 95.765% PCK@5, close to the paper's 1.19 and 95.82%. On matched pairs the camera-mask degradation is +0.47912 px for dense SEA-RAFT, +0.10576 for its plane and +0.16961 for GyroFlow+. SEA-RAFT's largest mean full-flow increase is in fog, +1.56619 px [0.14976, 3.80291]. The best full-image EPE among these measured methods is the sensor-assisted flow head on both splits. The best static-mask clean EPE is the SEA-RAFT plane. Its clean all-image EPE increases by 0.61809 relative to dense SEA-RAFT. The benchmark target changes the ranking.
+
+The repeated 254 clean SEA-RAFT static-mask scores had median absolute CPU/4090 D differences of 0.00022 px for dense and 0.00012 for plane, with maxima 0.02248 and 0.00653. CPU timings include network inference through host-accessible predictions, with the plane additionally including CPU fitting and rendering. The modern model used four threads, GyroFlow+ three, and they ran alongside other CPU jobs on the Core Ultra 7 265K. These timings describe this run. Rebuild the summary and figure using `ghof_final_report.py --files results/ghof_final/{sea_cpu,gyroflowplus_cpu,sensor}.csv --output results/ghof_final/comparison.csv --plot results/ghof_final/degradation.png`. [Per-method and paired results](ghof_final/comparison.csv) · [Change by image condition](ghof_final/degradation.png)
