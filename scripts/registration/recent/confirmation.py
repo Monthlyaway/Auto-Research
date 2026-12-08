@@ -182,11 +182,21 @@ if __name__ == "__main__":
     p.add_argument("--model", required=True, choices=["camflow", "dmhomo"])
     p.add_argument("--output", required=True)
     p.add_argument("--limit", type=int)
+    p.add_argument("--checkpoint", type=Path, help="Fine-tuned CamFlow best.pt")
     args = p.parse_args()
     torch.set_num_threads(3)
     cv2.setNumThreads(1)
     with torch.inference_mode():
         model, params = load(args.model)
+        if args.checkpoint:
+            if args.model != "camflow":
+                p.error("Adaptation checkpoint requires CamFlow")
+            model.load_state_dict(
+                torch.load(args.checkpoint, map_location="cpu", weights_only=True)[
+                    "net"
+                ],
+                strict=True,
+            )
         if args.dataset == "ca":
             ca(args, model, params)
         elif args.model == "camflow":
