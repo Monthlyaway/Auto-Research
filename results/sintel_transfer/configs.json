@@ -1,0 +1,159 @@
+{
+  "blend": {
+    "family": "blend",
+    "depth": "z",
+    "smoke": false,
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "weights": {
+      "scalar-23": "13546c94d03e4665626aacb41fce35855f84b1eb1cec187b053d22d368f7c69d",
+      "spatial-23": "ab43e0323643adcfefd15959580fcf7c009960807f4b71e2b2ae41b95f69a168",
+      "spatial-47": "399abd8a7dcc78e1e2d455a2c689666e5bb991f7d867dfd0a1e127b935c9c236",
+      "spatial-89": "db37b512a77fcad000ee317aedb18c08d96a7c22b2101c75395a0e3925e9ccda"
+    },
+    "code_sha": "648e17118d71243cdec228a745f62301301d7339f0d4584d648b583c306e53ab",
+    "manifests": {
+      "images": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_images.zip",
+        "size": 1780524916,
+        "sha256": "5bc1ca905ccd56e12289e8dd8a6fef8e34f0623dba03262d604d65e1fe3cd375",
+        "files": 2128
+      },
+      "geometry": {
+        "url": "https://files.is.tue.mpg.de/jwulff/sintel/MPI-Sintel-depth-training-20150305.zip",
+        "size": 1601251750,
+        "sha256": "963831c841da8bc64665f76a67158c26ea335d622979e7e70ffa65a92d881e04",
+        "files": 3207
+      },
+      "flow": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_extras.zip",
+        "size": 3293029943,
+        "sha256": "dd315e0c865630ec7985f3f3dbf86840f0a50475f51bb19ffd4db021a7195bd7",
+        "files": 3146
+      }
+    }
+  },
+  "camflow": {
+    "family": "camflow",
+    "depth": "z",
+    "smoke": false,
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "weights": {},
+    "code_sha": "648e17118d71243cdec228a745f62301301d7339f0d4584d648b583c306e53ab",
+    "manifests": {
+      "images": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_images.zip",
+        "size": 1780524916,
+        "sha256": "5bc1ca905ccd56e12289e8dd8a6fef8e34f0623dba03262d604d65e1fe3cd375",
+        "files": 2128
+      },
+      "geometry": {
+        "url": "https://files.is.tue.mpg.de/jwulff/sintel/MPI-Sintel-depth-training-20150305.zip",
+        "size": 1601251750,
+        "sha256": "963831c841da8bc64665f76a67158c26ea335d622979e7e70ffa65a92d881e04",
+        "files": 3207
+      },
+      "flow": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_extras.zip",
+        "size": 3293029943,
+        "sha256": "dd315e0c865630ec7985f3f3dbf86840f0a50475f51bb19ffd4db021a7195bd7",
+        "files": 3146
+      }
+    }
+  },
+  "da3": {
+    "family": "da3",
+    "depth": "z",
+    "smoke": false,
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "weights": {},
+    "code_sha": "648e17118d71243cdec228a745f62301301d7339f0d4584d648b583c306e53ab",
+    "manifests": {
+      "images": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_images.zip",
+        "size": 1780524916,
+        "sha256": "5bc1ca905ccd56e12289e8dd8a6fef8e34f0623dba03262d604d65e1fe3cd375",
+        "files": 2128
+      },
+      "geometry": {
+        "url": "https://files.is.tue.mpg.de/jwulff/sintel/MPI-Sintel-depth-training-20150305.zip",
+        "size": 1601251750,
+        "sha256": "963831c841da8bc64665f76a67158c26ea335d622979e7e70ffa65a92d881e04",
+        "files": 3207
+      },
+      "flow": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_extras.zip",
+        "size": 3293029943,
+        "sha256": "dd315e0c865630ec7985f3f3dbf86840f0a50475f51bb19ffd4db021a7195bd7",
+        "files": 3146
+      }
+    }
+  },
+  "variants": {
+    "family": "variants",
+    "depth": "z",
+    "smoke": false,
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "weights": {
+      "spatial-89": "db37b512a77fcad000ee317aedb18c08d96a7c22b2101c75395a0e3925e9ccda",
+      "triangle-89": "2f77620504c16bf620b34e3496b0e78847fbce18b14ff4f9ea5b469720d29cfd",
+      "centered-89": "619c186d220639f8f947d295246df14fe3372bdd32115e95f89d9f2828858b56",
+      "plane_mean_triangle-89": "14fb454379511cf504c2cf35873058a64f2d423d5d530620263c94f8bcad0a15"
+    },
+    "code_sha": "648e17118d71243cdec228a745f62301301d7339f0d4584d648b583c306e53ab",
+    "manifests": {
+      "images": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_images.zip",
+        "size": 1780524916,
+        "sha256": "5bc1ca905ccd56e12289e8dd8a6fef8e34f0623dba03262d604d65e1fe3cd375",
+        "files": 2128
+      },
+      "geometry": {
+        "url": "https://files.is.tue.mpg.de/jwulff/sintel/MPI-Sintel-depth-training-20150305.zip",
+        "size": 1601251750,
+        "sha256": "963831c841da8bc64665f76a67158c26ea335d622979e7e70ffa65a92d881e04",
+        "files": 3207
+      },
+      "flow": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_extras.zip",
+        "size": 3293029943,
+        "sha256": "dd315e0c865630ec7985f3f3dbf86840f0a50475f51bb19ffd4db021a7195bd7",
+        "files": 3146
+      }
+    }
+  },
+  "disparity": {
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "smoke": false,
+    "source_sha": "8b1d052bb0f5757f0730a2bd96beb8034ac3c79c4435e992e702de9f5ea41f4f",
+    "inputs_sha": "cf514c8a96ba5686266cd14dc30136b270b0e1c2722babb8f72fc2bca570b309",
+    "weights": {
+      "disparity-89": "1e9943fae0db0f6b17a33e73945562353ecd22ec86b334de77795b0a4797f59d",
+      "disparity_global-23": "3fcbd2d14276b4eb1e367f9cfc386a7772eef3825735db80d07a8491fd0bfba4"
+    },
+    "manifests": {
+      "images": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_images.zip",
+        "size": 1780524916,
+        "sha256": "5bc1ca905ccd56e12289e8dd8a6fef8e34f0623dba03262d604d65e1fe3cd375",
+        "files": 2128
+      },
+      "flow": {
+        "url": "https://files.is.tue.mpg.de/sintel/MPI-Sintel-training_extras.zip",
+        "size": 3293029943,
+        "sha256": "dd315e0c865630ec7985f3f3dbf86840f0a50475f51bb19ffd4db021a7195bd7",
+        "files": 3146
+      },
+      "geometry": {
+        "url": "https://files.is.tue.mpg.de/jwulff/sintel/MPI-Sintel-depth-training-20150305.zip",
+        "size": 1601251750,
+        "sha256": "963831c841da8bc64665f76a67158c26ea335d622979e7e70ffa65a92d881e04",
+        "files": 3207
+      }
+    }
+  }
+}

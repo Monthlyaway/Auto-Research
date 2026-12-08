@@ -1,0 +1,10 @@
+family,method,baseline,max_abs,mean_abs
+variants,dense,dense,0.0,0.0
+variants,disagreement_bins,disagreement_bins,2.3803625737173206e-11,5.276542880581906e-15
+variants,disagreement_cut,disagreement_cut,2.4240165430455818e-11,5.075624081227967e-15
+variants,exact_train_scalar,exact_train_scalar,1.3657547315304441e-11,4.095240103080816e-15
+variants,half_blend,half_blend,1.976861729868773e-11,5.890512044088173e-15
+variants,plane,plane,2.429811907234125e-11,9.062542031920923e-15
+variants,spatial-89,spatial-89,3.769494438810028e-11,1.1190403143442254e-14
+disparity,dense_replay,dense,1.846703128194349e-07,4.084556913529079e-09
+disparity,plane_replay,plane,2.3802338056100325e-07,1.6757183218953794e-09

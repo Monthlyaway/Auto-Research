@@ -587,3 +587,17 @@ The original CLI on cam0, recording 1 stride 10, gives pose AUC@5° of 0.867 for
 The additional input is the calibrated raw 200 Hz gyroscope. No training or mocap enters its prediction. The fixed-rotation fit without row correction on recording 2 gives .323 and .310. The zero-readout cam0 control reproduces the GS estimates. On cam1, 7-AC returned all four velocity vectors exactly zero on 79–89 of the 100 pairs per cell. Median per-pair CPU time on Edge-04 ranged from 144.6 to 154.9 ms for 7-AC and 8.2 to 8.4 ms for the gyro row correction plus translation fit. Both consume the same RTX 5090 RoMa predictions, approximately 0.51 s per pair. Gyro integration over the recording is a one-time preprocessing cost excluded from those solve times.
 
 The public pair sampler covers only 13.5–14.7% of recording 1 and 20.4–22.3% of recording 2 in these cells. The 12-pair block intervals describe these segments. Sequence 1 was used for method development; sequence 2 tested the fixed choice. Sequences 3–10 provide a further registered test. Gyro-aided rolling-shutter geometry and relative pose have substantial prior art. The measured contribution here is the public stream audit and the paired estimate of the information lost by treating the physical rolling images as global shutter. [Pose outputs and figure](rsvi_pose_pilot/) · [Prior gyro-aided pose solver](https://arxiv.org/abs/1904.06770)
+
+### Sintel paired-render transfer of MOVi-E training
+
+All 1,041 adjacent pairs in 23 animations have corrected camera/depth targets and both released renderings. On support common to three geometry conventions, the animation-macro fraction within 1 px of rendered observed flow was .761 for optical-axis depth, .698 for radial range and .142 for the reversed camera transform. Moving objects make observed flow differ from the camera target. We used the preregistered optical-axis convention for evaluation. SEA Spring-M's training schedule includes Sintel, while each learned fusion was fitted on MOVi-E. [Sintel geometry release](https://sintel.is.tue.mpg.de/depth) · [Protocol](../scripts/registration/recent/sintel_protocol.md)
+
+| Method | Clean camera EPE | Final camera EPE | Clean-to-final vector change | RTX 4090 D median, clean |
+|---|---:|---:|---:|---:|
+| SEA homography | 3.935 | 4.118 | 1.672 px | 74.3 ms |
+| MOVi spatial-89 | 3.997 | 4.260 | 1.809 px | 76.3 ms |
+| Disagreement threshold | 3.858 | 4.050 | 1.703 px | shared SEA front end |
+| Frozen disparity-89 | 3.540 | 3.937 | 2.121 px | 157.7 ms |
+| CamFlow | 9.277 | 10.253 | 5.402 px | 50.6 ms |
+
+The primary spatial model reduced clean EPE by 0.873 px where observed and camera flow differed by at most 1 px. It increased EPE by 1.696 px on the larger-discrepancy subgroup. The effect recurred on the final render (−0.316 and +1.306 px). Empty frame subgroups are omitted from their respective means. The later frozen disparity-89 achieved the lowest overall mean on each render, but improved over the homography on only 12/23 clean and 11/23 final animations. Its paired animation intervals include zero (clean −0.395 [−1.027, +0.083], final −0.182 [−0.775, +0.242]). Fixed disagreement thresholding improved modestly across 17/23 animations on each render. Changing appearance alone moves the disparity model's predicted vectors more than the homography's. [Frame scores, paired contrasts, geometry audit and plot](sintel_transfer/)
