@@ -155,7 +155,12 @@ def train():
     from hashlib import sha256
     assert sha256(train_pairs.tobytes()).hexdigest()==plan["plan_sha256"]
     assert sha256(val_pairs.tobytes()).hexdigest()==plan["validation_sha256"]
-    cfg=dict(plan=plan["plan_sha256"],validation=plan["validation_sha256"],seed=SEED,parent="frozen AffineLoMa-B",
+    startup=json.loads((PLAN/"startup-order.json").read_text())
+    first=startup["first_batch_original_positions"]
+    first_epoch_order=np.r_[first,np.delete(np.arange(train_pairs.shape[1]),first)]
+    np.testing.assert_array_equal(np.sort(first_epoch_order),np.arange(train_pairs.shape[1]))
+    assert sha256(train_pairs[0,first_epoch_order].tobytes()).hexdigest()==startup["actual_epoch1_sha256"]
+    cfg=dict(startup=startup,plan=plan["plan_sha256"],validation=plan["validation_sha256"],seed=SEED,parent="frozen AffineLoMa-B",
              model="LocationScale initialized from scratch",train_pairs_per_epoch=36800,epochs=19,microbatch=1,
              accumulation=BATCH,last_batch=2,proposal_budget=BUDGET,sampling="uniform without replacement within valid parent matches",
              chart="SLiM grayscale long side 1024, bottom/right zero padding, native DaD and 784-square DeDoDe descriptor resize from the same grayscale canvas",
@@ -207,7 +212,9 @@ def train():
                 group["lr"]=lr
             optim.zero_grad(set_to_none=True)
             for offset in range(size):
-                item=data.pair(train_pairs[epoch,cursor+offset],SEED+examples+offset,True)
+                rank=cursor+offset
+                original_rank=int(first_epoch_order[rank]) if epoch==0 else rank
+                item=data.pair(train_pairs[epoch,original_rank],SEED+epoch*train_pairs.shape[1]+original_rank,True)
                 known=item["known"]
                 if not bool(known.any()):
                     continue

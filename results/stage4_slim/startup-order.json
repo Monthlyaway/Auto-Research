@@ -1,0 +1,41 @@
+{
+  "actual_epoch1_sha256": "9cc36a76dd100e7eeb23f8937b6338e031cc18ea98cdc48b966e1637155adc87",
+  "all_other_epochs_unchanged": true,
+  "criterion": "first six distinct ready, already-drawn unordered pairs in original rank order before optimization; remaining ranks in original order",
+  "eligible_at_freeze": 35,
+  "first_batch_files": [
+    [
+      "0559/images/16409976015_4ec5c728c1_o.jpg",
+      "0559/images/3355457523_4511495200_o.jpg"
+    ],
+    [
+      "0559/images/6259025113_a670a4697f_b.jpg",
+      "0559/images/10037506016_3c4304139e_o.jpg"
+    ],
+    [
+      "0559/images/14843495736_4879243b01_o.jpg",
+      "0559/images/14679853459_f8d338f68e_o.jpg"
+    ],
+    [
+      "0559/images/29559877036_66db4a6fe0_o.jpg",
+      "0559/images/18459264506_cbb858b0bf_o.jpg"
+    ],
+    [
+      "0559/images/3601596476_95dd00df38_o.jpg",
+      "0559/images/3355457523_4511495200_o.jpg"
+    ],
+    [
+      "0559/images/2455261693_29db9e78b8_o.jpg",
+      "0559/images/7608177862_8e143c41d4_o.jpg"
+    ]
+  ],
+  "first_batch_original_positions": [
+    1143,
+    2559,
+    3505,
+    4675,
+    6415,
+    6668
+  ],
+  "original_epoch1_sha256": "5d6a1c8cb149a8dada996d7622f648bd0abf4264b6637c7f976b0275ffdd78ed"
+}
