@@ -14,10 +14,11 @@ from slim_hpatches import CHECKPOINT, SLiM, elapsed, match_slim
 from configs.cfg_indoor_test import get_cfg_defaults as indoor
 from configs.cfg_outdoor_test import get_cfg_defaults as outdoor
 from openloris_office import digest, freeze
+from rsvi_pose_report import auc
 
 sys.path.insert(0,str(Path("artifacts/recent/romav2/source/src").resolve()))
 Mega1500=run_path("artifacts/recent/romav2/source/src/romav2/benchmarks/mega1500.py")["Mega1500"]
-from romav2.geometry import compute_pose_error,compute_relative_pose,estimate_pose_cv2_ransac,pose_auc
+from romav2.geometry import compute_pose_error,compute_relative_pose,estimate_pose_cv2_ransac
 
 
 def pairs(benchmark):
@@ -114,7 +115,8 @@ def run(benchmark):
     for budget in ("all","500"):
         rr=[r for r in rows if r["budget"]==budget]
         assert len(rr)==7500
-        scores[budget]=dict(auc=(100*np.array(pose_auc([max(r["er"],r["et"]) for r in rr],[5,10,20]))).tolist(),
+        errors=[max(r["er"],r["et"]) for r in rr]
+        scores[budget]=dict(auc=[100*float(auc(errors,k)) for k in (5,10,20)],
                             pairs=1500,trials=len(rr),failures=sum(not r["valid"] for r in rr))
     freeze(out/"scores.json",scores)
     print(benchmark,scores,flush=True)
