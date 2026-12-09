@@ -1,6 +1,7 @@
 """Train the target-side XFeat* refiner on all frozen real MegaDepth draws."""
 import json
 from pathlib import Path
+import inspect
 from hashlib import sha256
 import socket
 
@@ -24,9 +25,9 @@ SEED = 66
 
 
 class Dataset:
-    def __init__(self):
+    def __init__(self, frontend=None):
         self.images = json.loads((PLAN/"images.json").read_text())
-        self.frontend = Frontend()
+        self.frontend = Frontend() if frontend is None else frontend
 
     @torch.no_grad()
     def pair(self, ids, seed, training):
@@ -72,8 +73,8 @@ def evaluate_pair(model, sample, seed):
     return errors
 
 
-def validate(epoch, model, pairs, data):
-    root = OUT/f"val-{epoch:02d}"
+def validate(epoch, model, pairs, data, output=OUT):
+    root = output/f"val-{epoch:02d}"
     root.mkdir(exist_ok=True)
     model.eval()
     errors = {k: [] for k in ("initial", "uniform", "learned")}
@@ -105,14 +106,17 @@ def schedule():
     return pairs, val, order, plan, startup
 
 
-def train():
+def train(search=False):
+    if search:
+        from xfeat_search import SearchFrontend, SearchRefiner, search_loss
+    output = STORE/"refiner-xfeat-search-seed66" if search else OUT
     cv2.setNumThreads(1)
     torch.set_num_threads(2)
     torch.manual_seed(SEED)
-    OUT.mkdir(exist_ok=True)
+    output.mkdir(exist_ok=True)
     pairs, val, first_order, plan, startup = schedule()
-    head = LocalRefiner().cuda()
-    data = Dataset()
+    head = (SearchRefiner() if search else LocalRefiner()).cuda()
+    data = Dataset(SearchFrontend() if search else None)
     optimizer = torch.optim.AdamW(head.parameters(), lr=.001, weight_decay=.01)
     paths = [Path(__file__), Path(LocalRefiner.forward.__code__.co_filename), Path(refine_pose.__code__.co_filename),
              Path(WARP.__code__.co_filename), Path(read_view.__code__.co_filename),
@@ -128,8 +132,13 @@ def train():
                   schedule="AdamW .001 decay .01, warmup 18400 draws, halve at epochs 6,10,14,16; clip .8",
                   gpu=torch.cuda.get_device_name(), host=socket.gethostname(), torch=str(torch.__version__),
                   opencv=cv2.__version__, sha256={p.name:digest(p) for p in paths})
-    freeze(OUT/"config.json", config)
-    latest = OUT/"last.pt"
+    if search:
+        config.update(model="rank and refine four global target candidates per frozen XFeat* source",
+                      loss="categorical soft targets among candidates within 8px plus reject class; localization Student-t per candidate",
+                      proposal=digest(Path(SearchFrontend.match.__wrapped__.__code__.co_filename)),
+                      supervision=digest(Path(inspect.unwrap(WARP).__code__.co_filename)))
+    freeze(output/"config.json", config)
+    latest = output/"last.pt"
     epoch = cursor = steps = draws = labeled = 0
     curves = []
     totals = np.zeros(5)
@@ -145,15 +154,15 @@ def train():
         progress = (epoch, cursor, steps, draws, labeled)
         atomic_save(latest, dict(config=config, progress=progress, model=head.state_dict(),
                                 optimizer=optimizer.state_dict(), curves=curves, totals=totals))
-        save_json(OUT/"progress.json", dict(epoch_index=epoch, cursor=cursor, optimizer_steps=steps,
+        save_json(output/"progress.json", dict(epoch_index=epoch, cursor=cursor, optimizer_steps=steps,
                                            draws=draws, supervised_pairs=labeled))
         if cursor:
-            save_json(OUT/"intervals"/f"{steps:06}.json", dict(epoch=epoch+1, steps=steps, cursor=cursor,
+            save_json(output/"intervals"/f"{steps:06}.json", dict(epoch=epoch+1, steps=steps, cursor=cursor,
                       draws=draws, supervised_pairs=labeled, epoch_totals=totals.tolist(),
                       lr=optimizer.param_groups[0]["lr"]))
 
-    (OUT/"intervals").mkdir(exist_ok=True)
-    print("full schedule", OUT, "resume", epoch, cursor, steps, flush=True)
+    (output/"intervals").mkdir(exist_ok=True)
+    print("full schedule", output, "resume", epoch, cursor, steps, flush=True)
     while epoch < len(pairs):
         head.train()
         while cursor < pairs.shape[1]:
@@ -168,9 +177,13 @@ def train():
                 if known is None or not known.any():
                     continue
                 target = delta[known]
-                good = target.norm(dim=1) <= 8
-                location, acceptance = objective(tuple(v[known] for v in head(match)),
-                                                  target.clamp(-10000, 10000), good)
+                if search:
+                    location, acceptance, good = search_loss(head.components(match), target+match.q[known],
+                                                             match.targets, known)
+                else:
+                    good = target.norm(dim=1) <= 8
+                    location, acceptance = objective(tuple(v[known] for v in head(match)),
+                                                      target.clamp(-10000, 10000), good)
                 ((location+acceptance)/size).backward()
                 labeled += 1
                 totals += [location.detach().item(), acceptance.detach().item(), len(good), good.sum().item(), 1]
@@ -182,23 +195,26 @@ def train():
             if steps == 1 or steps%50 == 0 or cursor == pairs.shape[1]:
                 save()
                 print("optimization", steps, "draws", draws, "supervised", labeled, flush=True)
-        checkpoint = OUT/f"epoch-{epoch+1:02d}.pt"
+        checkpoint = output/f"epoch-{epoch+1:02d}.pt"
         if not checkpoint.exists():
             atomic_save(checkpoint, dict(epoch=epoch+1, config=config, model=head.state_dict()))
-        scores = validate(epoch+1, head, val, data)
+        scores = validate(epoch+1, head, val, data, output)
         curves.append(dict(epoch=epoch+1, steps=steps, draws=draws, labeled_pairs=int(totals[4]),
                            location=float(totals[0]/totals[4]), bce=float(totals[1]/totals[4]), auc=scores))
-        save_json(OUT/"curves.json", curves)
+        save_json(output/"curves.json", curves)
         chosen = max(curves, key=lambda r: r["auc"]["learned"][0])
-        save_json(OUT/"selection.json", dict(epoch=chosen["epoch"], auc=chosen["auc"],
-                  sha256=digest(OUT/f"epoch-{chosen['epoch']:02d}.pt"), validation=config["validation"]))
+        save_json(output/"selection.json", dict(epoch=chosen["epoch"], auc=chosen["auc"],
+                  sha256=digest(output/f"epoch-{chosen['epoch']:02d}.pt"), validation=config["validation"]))
         epoch += 1
         cursor = 0
         totals.fill(0)
         save()
     assert steps == 116546 and draws == 699200
-    (OUT/"complete").write_text(f"{steps} {draws}\n")
+    (output/"complete").write_text(f"{steps} {draws}\n")
 
 
 if __name__ == "__main__":
-    train()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target-search", action="store_true")
+    train(parser.parse_args().target_search)
