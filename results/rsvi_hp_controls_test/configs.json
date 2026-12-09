@@ -1,0 +1,51 @@
+{
+  "controls": {
+    "affine": {
+      "correspondences": 2048,
+      "evidence": "native RGB",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "loader": "release path API",
+      "model": "affine_loma_b_native",
+      "scoring_coordinates": "common short-side-480 OpenCV centers",
+      "source": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+      "split_protocol": "registration-v1",
+      "torch": "2.7.0+cu128"
+    },
+    "cv": "4.12.0",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "hashes": {
+      "Patch2Pix": "1147668415bf343a2d7c9a52eea3fa22aee7c6fbb5bd6ae0839caded51f45ffd",
+      "loader": "2d1a5f939a984bcc8fbd56200760b64096decba396a61fb63fbee187e14a4160",
+      "release": "0777495b2cff1e876b16cba7f1f7cfcde400bef5"
+    },
+    "lk_source": "ef1b0265c870756f52c6aa0e9ffd95328827d42dafe91a481e9e02d74344ae24",
+    "patch_source": "2f759383dd0c0390452feccb7e3ce354fb627499bb4eeebeaea037bf3868ede2",
+    "selection": null,
+    "source": "78f603a7aa176e9e5d7bba0eb6700a58e20741cf03d4c066a387c7a8711ea0b5",
+    "split": "test",
+    "stage": "controls",
+    "torch": "2.7.0+cu128"
+  },
+  "loma_b_native": {
+    "model": "loma_b_native",
+    "split_protocol": "registration-v1",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "source": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+    "loader": "release path API",
+    "evidence": "native RGB",
+    "scoring_coordinates": "common short-side-480 OpenCV centers",
+    "correspondences": 2048
+  },
+  "romav2_precise_native": {
+    "model": "romav2_precise_native",
+    "split_protocol": "registration-v1",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "source": "95c9968145c8906b7b59383258e9f73b02853d89",
+    "loader": "release path API",
+    "evidence": "native RGB",
+    "scoring_coordinates": "common short-side-480 OpenCV centers",
+    "correspondences": 4096
+  }
+}

@@ -1,0 +1,4 @@
+method,median_proposals,median_accepted,median_source_shift_px,median_target_shift_px,fallbacks
+p2p_confident,500.0,465.0,2.868309847191253,2.9097241825837847,0
+p2p_joint,500.0,465.0,2.868309847191253,2.9097241825837847,0
+p2p_transport,500.0,465.0,2.868309847191253,2.9097241825837847,0
