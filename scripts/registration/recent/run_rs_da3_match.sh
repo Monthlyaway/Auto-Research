@@ -4,8 +4,14 @@ peer=ycy/auto-research/strong-baselines-v1
 transport='ssh -F /home/agiuser/.ssh/ssh-peer-edge-04.conf -o BatchMode=yes'
 export PYTHONPATH="$PWD/artifacts/da3-deps:$PWD/artifacts/rs-roma-pkg:$PWD/scripts/registration"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+family=${RSVI_FRONTEND:-da3}
+case "$family" in
+    da3) matcher=romav2; script=rsvi_da3_extract.py ;;
+    patch2pix) matcher=loma; script=rsvi_patch2pix.py ;;
+    *) exit 2 ;;
+esac
 p=artifacts/modern-env/bin/python
-stage=outputs/rsvi-da3-staged
+stage=outputs/rsvi-"$family"-staged
 mkdir -p "$stage"
 cp data/tum-rsvi/calibration.yaml "$stage/"
 for seq in "$@"; do
@@ -18,16 +24,17 @@ for seq in "$@"; do
         done > "$stage/$folder.sources"
         rsync -a -e "$transport" --files-from="$stage/$folder.sources" "Edge-04:$peer/data/tum-rsvi/" "$stage/"
         for gap in 10 20; do
-            cache="outputs/rsvi-romav2/seq$seq/cam1/stride$gap/acs.h5"
+            cache="outputs/rsvi-$matcher/seq$seq/cam1/stride$gap/acs.h5"
+            until ssh -F /home/agiuser/.ssh/ssh-peer-edge-04.conf -o BatchMode=yes Edge-04 "cd '$peer' && .venv/bin/python -c 'import h5py; assert h5py.File(\"$cache\").attrs[\"complete\"]'" 2>/dev/null; do sleep 8; done
             rsync -aR -e "$transport" "Edge-04:$peer/./$cache" .
         done
-        "$p" - "$seq" "$stage/$folder.images" <<'PY'
+        "$p" - "$seq" "$stage/$folder.images" "$matcher" <<'PY'
 import h5py,json,sys
 from pathlib import Path
 seq=int(sys.argv[1])
 names=set()
 for gap in (10,20):
-    with h5py.File(f"outputs/rsvi-romav2/seq{seq}/cam1/stride{gap}/acs.h5") as h:
+    with h5py.File(f"outputs/rsvi-{sys.argv[3]}/seq{seq}/cam1/stride{gap}/acs.h5") as h:
         assert h.attrs["complete"]
         for pair in json.loads(h.attrs["config"])["pairs"]:
             for point in pair:
@@ -41,12 +48,12 @@ PY
     (
         exec 9>outputs/5090-experiments.lock
         flock 9
-        app=("$p" scripts/registration/recent/rsvi_da3_extract.py --data "$root" --sequence "$seq")
+        app=("$p" "scripts/registration/recent/$script" --data "$root" --sequence "$seq")
         if [[ $seq == 1 ]]; then "${app[@]}" --smoke; fi
         "${app[@]}"
     )
     for gap in 10 20; do
-        d="outputs/rsvi-da3/seq$seq/cam1/stride$gap"
+        d="outputs/rsvi-$family/seq$seq/cam1/stride$gap"
         test -s "$d/complete"
         sha256sum "$d"/*.npz "$d/config.json" > "$d/manifest.sha256"
         rsync -aR -e "$transport" --exclude=complete "$d/" "Edge-04:$peer/"
