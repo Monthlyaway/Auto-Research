@@ -1,0 +1,143 @@
+{
+  "fast": {
+    "code": "afc341e6cb3ff33ae87731ff1897278ee917e4240fbc88be1c95df1c8ee2061c",
+    "fit": "6128c0f77b87deecca273357e3ad442182d7b553493b65e63e227075a26fc736",
+    "matcher": {
+      "budget": 5000,
+      "code": "c88c433a1399be91bacde4ac50d6fdcc7fbfc82c3f81a36cf927867796e1845c",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "nested": 500,
+      "parent": {
+        "archive": {
+          "files": 2696,
+          "pairs": 1500,
+          "scannet_test_1500.tar": {
+            "bytes": 1097185280,
+            "sha256": "d29494a1cdbb0f51b4a4687c34d8693fc86c8d2022cb860515b9ecf8cf08a12c",
+            "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/scannet_test_1500.tar"
+          },
+          "scenes": 100,
+          "test.npz": {
+            "bytes": 71687,
+            "sha256": "b982b9c1f762e7d31af552ecc1ccf1a6add013197f74ec69c84a6deaa6f580ad",
+            "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/test.npz"
+          }
+        },
+        "budget": 5000,
+        "code": "0fddcdec4681550063c526454ce729bbe2e7434a925257f35e06bf9e59d6d0f9",
+        "family": "romav2",
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "hash": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+        "revision": "95c9968145c8906b7b59383258e9f73b02853d89",
+        "setting": "scannet1500",
+        "torch": "2.7.0+cu128"
+      },
+      "preset": "fast",
+      "sampling": "da9d16faf6f602a62d7c6f1c03b85aadae3d877834e348b7c8db11fab5ff2629",
+      "torch": "2.7.0+cu128"
+    },
+    "modes": [
+      "symmetric_identity",
+      "identity",
+      "cov",
+      "shuffle",
+      "angular_cov"
+    ],
+    "native": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "opencv": "4.12.0"
+  },
+  "turbo": {
+    "code": "afc341e6cb3ff33ae87731ff1897278ee917e4240fbc88be1c95df1c8ee2061c",
+    "fit": "6128c0f77b87deecca273357e3ad442182d7b553493b65e63e227075a26fc736",
+    "matcher": {
+      "budget": 5000,
+      "code": "c88c433a1399be91bacde4ac50d6fdcc7fbfc82c3f81a36cf927867796e1845c",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "nested": 500,
+      "parent": {
+        "archive": {
+          "files": 2696,
+          "pairs": 1500,
+          "scannet_test_1500.tar": {
+            "bytes": 1097185280,
+            "sha256": "d29494a1cdbb0f51b4a4687c34d8693fc86c8d2022cb860515b9ecf8cf08a12c",
+            "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/scannet_test_1500.tar"
+          },
+          "scenes": 100,
+          "test.npz": {
+            "bytes": 71687,
+            "sha256": "b982b9c1f762e7d31af552ecc1ccf1a6add013197f74ec69c84a6deaa6f580ad",
+            "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/test.npz"
+          }
+        },
+        "budget": 5000,
+        "code": "0fddcdec4681550063c526454ce729bbe2e7434a925257f35e06bf9e59d6d0f9",
+        "family": "romav2",
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "hash": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+        "revision": "95c9968145c8906b7b59383258e9f73b02853d89",
+        "setting": "scannet1500",
+        "torch": "2.7.0+cu128"
+      },
+      "preset": "turbo",
+      "sampling": "da9d16faf6f602a62d7c6f1c03b85aadae3d877834e348b7c8db11fab5ff2629",
+      "torch": "2.7.0+cu128"
+    },
+    "modes": [
+      "symmetric_identity",
+      "identity",
+      "cov",
+      "shuffle",
+      "angular_cov"
+    ],
+    "native": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "opencv": "4.12.0"
+  },
+  "scannet1500": {
+    "code": "afc341e6cb3ff33ae87731ff1897278ee917e4240fbc88be1c95df1c8ee2061c",
+    "fit": "6128c0f77b87deecca273357e3ad442182d7b553493b65e63e227075a26fc736",
+    "matcher": {
+      "budget": 5000,
+      "code": "c88c433a1399be91bacde4ac50d6fdcc7fbfc82c3f81a36cf927867796e1845c",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "nested": 500,
+      "parent": {
+        "archive": {
+          "files": 2696,
+          "pairs": 1500,
+          "scannet_test_1500.tar": {
+            "bytes": 1097185280,
+            "sha256": "d29494a1cdbb0f51b4a4687c34d8693fc86c8d2022cb860515b9ecf8cf08a12c",
+            "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/scannet_test_1500.tar"
+          },
+          "scenes": 100,
+          "test.npz": {
+            "bytes": 71687,
+            "sha256": "b982b9c1f762e7d31af552ecc1ccf1a6add013197f74ec69c84a6deaa6f580ad",
+            "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/test.npz"
+          }
+        },
+        "budget": 5000,
+        "code": "0fddcdec4681550063c526454ce729bbe2e7434a925257f35e06bf9e59d6d0f9",
+        "family": "romav2",
+        "gpu": "NVIDIA GeForce RTX 5090",
+        "hash": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+        "revision": "95c9968145c8906b7b59383258e9f73b02853d89",
+        "setting": "scannet1500",
+        "torch": "2.7.0+cu128"
+      },
+      "preset": "scannet1500",
+      "sampling": "da9d16faf6f602a62d7c6f1c03b85aadae3d877834e348b7c8db11fab5ff2629",
+      "torch": "2.7.0+cu128"
+    },
+    "modes": [
+      "symmetric_identity",
+      "identity",
+      "cov",
+      "shuffle",
+      "angular_cov"
+    ],
+    "native": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "opencv": "4.12.0"
+  }
+}
