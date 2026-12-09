@@ -1,0 +1,348 @@
+{
+  "affineloma": {
+    "archive": {
+      "files": [
+        {
+          "bytes": 231253,
+          "name": "0015_0.1_0.3.npz",
+          "sha256": "d441df1d380b2ed34449b944d9f13127e695542fa275098d38a6298835672f22"
+        },
+        {
+          "bytes": 231253,
+          "name": "0015_0.3_0.5.npz",
+          "sha256": "5f34b5231d04a84d84378c671dd26854869663b5eafeae2ebaf624a279325139"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.1_0.3.npz",
+          "sha256": "ba46e6b9ec291fc7271eb9741d5c75ca04b83d3d7281e049815de9cb9024f4d9"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.3_0.5.npz",
+          "sha256": "1f4465da174b96deba61e5328886e4f2e687d34b890efca69e0c838736f8ae12"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.5_0.7.npz",
+          "sha256": "684ae10f03001917c3ca0d12d441f372ce3c7e6637bd1277a3cda60df4207fe9"
+        },
+        {
+          "bytes": 626411520,
+          "name": "megadepth_test_1500.tar",
+          "sha256": "e7bd5850b38f8b8fa8df696079637749b1051a33330627bd5092563f13580c16"
+        }
+      ],
+      "images": 806,
+      "pairs": 1500
+    },
+    "evaluator": "22ab9bbb61da26ff0435f70074b1035b3405847a6315858093591c39d644e1a1",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "implementation": "5d91ddeb7973a6266f5e41a61c8c6d54e6965f83d5317d7f16e7b5501a234f02",
+    "long_side": 1200,
+    "model_code": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+    "opencv": "4.12.0",
+    "p2p": "1147668415bf343a2d7c9a52eea3fa22aee7c6fbb5bd6ae0839caded51f45ffd",
+    "preset": "affineloma",
+    "seed_base": 26701,
+    "selection": {
+      "auc5": {
+        "131": {
+          "10": 0.7123127755305985,
+          "15": 0.700191483478646,
+          "20": 0.6954299694109216,
+          "25": 0.6906013857222905,
+          "30": 0.6905853310657456,
+          "5": 0.7336706894023429
+        },
+        "47": {
+          "10": 0.7014724546643705,
+          "15": 0.693241687179436,
+          "20": 0.6884612666779775,
+          "25": 0.6807891801207544,
+          "30": 0.6798532845076052,
+          "5": 0.7097811073060643
+        },
+        "89": {
+          "10": 0.7135017609490991,
+          "15": 0.7184997266535661,
+          "20": 0.702013533000958,
+          "25": 0.6869445524120787,
+          "30": 0.6833818527290376,
+          "5": 0.7106214444261012
+        }
+      },
+      "epochs": {
+        "131": 5,
+        "47": 5,
+        "89": 15
+      },
+      "test": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "training": [
+        1,
+        2,
+        3
+      ],
+      "validation": [
+        4,
+        5
+      ]
+    },
+    "solver": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "students": {
+      "seed131-epoch05": "45391907465d0fd913e1e0a619629fda945e3f1030e7c4d82399538546068748",
+      "seed47-epoch05": "da7810043843bedd1849471125614bcf7c69f4cab282e8d1474ce93f0e8e6daa",
+      "seed89-epoch15": "36af4b047e925552eb37f431aaa2c48a9949a71187b736e909ed310239598ca9"
+    },
+    "threshold": 0.5,
+    "torch": "2.7.0+cu128",
+    "trials": 5,
+    "updater": "0fddcdec4681550063c526454ce729bbe2e7434a925257f35e06bf9e59d6d0f9",
+    "weights": {
+      "affine_loma_B.pth": "ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2",
+      "dad.pth": "7d827844649faf5213ba97e7adb43e16b936dd3d11ab2d0fc0d602c67fae781f"
+    }
+  },
+  "mega1500": {
+    "archive": {
+      "files": [
+        {
+          "bytes": 231253,
+          "name": "0015_0.1_0.3.npz",
+          "sha256": "d441df1d380b2ed34449b944d9f13127e695542fa275098d38a6298835672f22"
+        },
+        {
+          "bytes": 231253,
+          "name": "0015_0.3_0.5.npz",
+          "sha256": "5f34b5231d04a84d84378c671dd26854869663b5eafeae2ebaf624a279325139"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.1_0.3.npz",
+          "sha256": "ba46e6b9ec291fc7271eb9741d5c75ca04b83d3d7281e049815de9cb9024f4d9"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.3_0.5.npz",
+          "sha256": "1f4465da174b96deba61e5328886e4f2e687d34b890efca69e0c838736f8ae12"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.5_0.7.npz",
+          "sha256": "684ae10f03001917c3ca0d12d441f372ce3c7e6637bd1277a3cda60df4207fe9"
+        },
+        {
+          "bytes": 626411520,
+          "name": "megadepth_test_1500.tar",
+          "sha256": "e7bd5850b38f8b8fa8df696079637749b1051a33330627bd5092563f13580c16"
+        }
+      ],
+      "images": 806,
+      "pairs": 1500
+    },
+    "evaluator": "22ab9bbb61da26ff0435f70074b1035b3405847a6315858093591c39d644e1a1",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "implementation": "5d91ddeb7973a6266f5e41a61c8c6d54e6965f83d5317d7f16e7b5501a234f02",
+    "long_side": 1200,
+    "model_code": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+    "opencv": "4.12.0",
+    "preset": "mega1500",
+    "seed_base": 26701,
+    "setting": {
+      "H_hr": 1024,
+      "H_lr": 800,
+      "W_hr": 1024,
+      "W_lr": 800,
+      "bidirectional": true,
+      "threshold": 0.05
+    },
+    "solver": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "threshold": 0.5,
+    "torch": "2.7.0+cu128",
+    "trials": 5,
+    "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+  },
+  "precise": {
+    "archive": {
+      "files": [
+        {
+          "bytes": 231253,
+          "name": "0015_0.1_0.3.npz",
+          "sha256": "d441df1d380b2ed34449b944d9f13127e695542fa275098d38a6298835672f22"
+        },
+        {
+          "bytes": 231253,
+          "name": "0015_0.3_0.5.npz",
+          "sha256": "5f34b5231d04a84d84378c671dd26854869663b5eafeae2ebaf624a279325139"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.1_0.3.npz",
+          "sha256": "ba46e6b9ec291fc7271eb9741d5c75ca04b83d3d7281e049815de9cb9024f4d9"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.3_0.5.npz",
+          "sha256": "1f4465da174b96deba61e5328886e4f2e687d34b890efca69e0c838736f8ae12"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.5_0.7.npz",
+          "sha256": "684ae10f03001917c3ca0d12d441f372ce3c7e6637bd1277a3cda60df4207fe9"
+        },
+        {
+          "bytes": 626411520,
+          "name": "megadepth_test_1500.tar",
+          "sha256": "e7bd5850b38f8b8fa8df696079637749b1051a33330627bd5092563f13580c16"
+        }
+      ],
+      "images": 806,
+      "pairs": 1500
+    },
+    "evaluator": "22ab9bbb61da26ff0435f70074b1035b3405847a6315858093591c39d644e1a1",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "implementation": "5d91ddeb7973a6266f5e41a61c8c6d54e6965f83d5317d7f16e7b5501a234f02",
+    "long_side": 1200,
+    "model_code": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+    "opencv": "4.12.0",
+    "preset": "precise",
+    "seed_base": 26701,
+    "setting": {
+      "H_hr": 1280,
+      "H_lr": 800,
+      "W_hr": 1280,
+      "W_lr": 800,
+      "bidirectional": true,
+      "threshold": null
+    },
+    "solver": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "threshold": 0.5,
+    "torch": "2.7.0+cu128",
+    "trials": 5,
+    "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+  },
+  "fast": {
+    "archive": {
+      "files": [
+        {
+          "bytes": 231253,
+          "name": "0015_0.1_0.3.npz",
+          "sha256": "d441df1d380b2ed34449b944d9f13127e695542fa275098d38a6298835672f22"
+        },
+        {
+          "bytes": 231253,
+          "name": "0015_0.3_0.5.npz",
+          "sha256": "5f34b5231d04a84d84378c671dd26854869663b5eafeae2ebaf624a279325139"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.1_0.3.npz",
+          "sha256": "ba46e6b9ec291fc7271eb9741d5c75ca04b83d3d7281e049815de9cb9024f4d9"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.3_0.5.npz",
+          "sha256": "1f4465da174b96deba61e5328886e4f2e687d34b890efca69e0c838736f8ae12"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.5_0.7.npz",
+          "sha256": "684ae10f03001917c3ca0d12d441f372ce3c7e6637bd1277a3cda60df4207fe9"
+        },
+        {
+          "bytes": 626411520,
+          "name": "megadepth_test_1500.tar",
+          "sha256": "e7bd5850b38f8b8fa8df696079637749b1051a33330627bd5092563f13580c16"
+        }
+      ],
+      "images": 806,
+      "pairs": 1500
+    },
+    "evaluator": "22ab9bbb61da26ff0435f70074b1035b3405847a6315858093591c39d644e1a1",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "implementation": "5d91ddeb7973a6266f5e41a61c8c6d54e6965f83d5317d7f16e7b5501a234f02",
+    "long_side": 1200,
+    "model_code": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+    "opencv": "4.12.0",
+    "preset": "fast",
+    "seed_base": 26701,
+    "setting": {
+      "H_hr": null,
+      "H_lr": 512,
+      "W_hr": null,
+      "W_lr": 512,
+      "bidirectional": false,
+      "threshold": null
+    },
+    "solver": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "threshold": 0.5,
+    "torch": "2.7.0+cu128",
+    "trials": 5,
+    "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+  },
+  "turbo": {
+    "archive": {
+      "files": [
+        {
+          "bytes": 231253,
+          "name": "0015_0.1_0.3.npz",
+          "sha256": "d441df1d380b2ed34449b944d9f13127e695542fa275098d38a6298835672f22"
+        },
+        {
+          "bytes": 231253,
+          "name": "0015_0.3_0.5.npz",
+          "sha256": "5f34b5231d04a84d84378c671dd26854869663b5eafeae2ebaf624a279325139"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.1_0.3.npz",
+          "sha256": "ba46e6b9ec291fc7271eb9741d5c75ca04b83d3d7281e049815de9cb9024f4d9"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.3_0.5.npz",
+          "sha256": "1f4465da174b96deba61e5328886e4f2e687d34b890efca69e0c838736f8ae12"
+        },
+        {
+          "bytes": 272610,
+          "name": "0022_0.5_0.7.npz",
+          "sha256": "684ae10f03001917c3ca0d12d441f372ce3c7e6637bd1277a3cda60df4207fe9"
+        },
+        {
+          "bytes": 626411520,
+          "name": "megadepth_test_1500.tar",
+          "sha256": "e7bd5850b38f8b8fa8df696079637749b1051a33330627bd5092563f13580c16"
+        }
+      ],
+      "images": 806,
+      "pairs": 1500
+    },
+    "evaluator": "22ab9bbb61da26ff0435f70074b1035b3405847a6315858093591c39d644e1a1",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "implementation": "5d91ddeb7973a6266f5e41a61c8c6d54e6965f83d5317d7f16e7b5501a234f02",
+    "long_side": 1200,
+    "model_code": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+    "opencv": "4.12.0",
+    "preset": "turbo",
+    "seed_base": 26701,
+    "setting": {
+      "H_hr": null,
+      "H_lr": 320,
+      "W_hr": null,
+      "W_lr": 320,
+      "bidirectional": false,
+      "threshold": null
+    },
+    "solver": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "threshold": 0.5,
+    "torch": "2.7.0+cu128",
+    "trials": 5,
+    "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+  }
+}
