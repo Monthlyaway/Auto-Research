@@ -1,0 +1,23 @@
+{
+  "build": "a323d5824578e33b470aa8f6d3ea7ea524e368f959aece74c163e9ff0bde51eb  artifacts/rsvi-synthetic/benchmark\nd663d809db6863e124f4a4d8ffed30da9df9c392c22df2cabdce314e5284d3c8  artifacts/rsvi-synthetic/benchmark.cpp\n8b1039815cf399fafa16641dfd3cedef6ef4ab2fa918205b6299e21484a0d6f5  artifacts/recent/rs-practical/rolling_shutter_made_practical-d8340562be6a84a879e13ae61548f96cbdf807dd/benchmark/benchmark_rs_superansac.cpp\n4a3a53b5aa5ffef60d0c6dd48e11e00d527502c1d18597b7a486af89aecf26ba  artifacts/rsvi-synthetic/release/libsuperansac_core.so\n",
+  "calibration": [
+    [
+      500.0,
+      0.0,
+      320.0
+    ],
+    [
+      0.0,
+      500.0,
+      240.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+  "seed": 12345,
+  "source": "9b8eb8a04b533d29ae150202ebb2fb6fea091c3a7018488f37cb60bb1c7fad51"
+}

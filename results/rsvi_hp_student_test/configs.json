@@ -1,0 +1,126 @@
+{
+  "controls": {
+    "affine": {
+      "correspondences": 2048,
+      "evidence": "native RGB",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "loader": "release path API",
+      "model": "affine_loma_b_native",
+      "scoring_coordinates": "common short-side-480 OpenCV centers",
+      "source": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+      "split_protocol": "registration-v1",
+      "torch": "2.7.0+cu128"
+    },
+    "cv": "4.12.0",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "hashes": {
+      "Patch2Pix": "1147668415bf343a2d7c9a52eea3fa22aee7c6fbb5bd6ae0839caded51f45ffd",
+      "loader": "2d1a5f939a984bcc8fbd56200760b64096decba396a61fb63fbee187e14a4160",
+      "release": "0777495b2cff1e876b16cba7f1f7cfcde400bef5"
+    },
+    "lk_source": "ef1b0265c870756f52c6aa0e9ffd95328827d42dafe91a481e9e02d74344ae24",
+    "patch_source": "2f759383dd0c0390452feccb7e3ce354fb627499bb4eeebeaea037bf3868ede2",
+    "selection": null,
+    "source": "78f603a7aa176e9e5d7bba0eb6700a58e20741cf03d4c066a387c7a8711ea0b5",
+    "split": "test",
+    "stage": "controls",
+    "torch": "2.7.0+cu128"
+  },
+  "student": {
+    "affine": {
+      "correspondences": 2048,
+      "evidence": "native RGB",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "loader": "release path API",
+      "model": "affine_loma_b_native",
+      "scoring_coordinates": "common short-side-480 OpenCV centers",
+      "source": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+      "split_protocol": "registration-v1",
+      "torch": "2.7.0+cu128"
+    },
+    "cv": "4.12.0",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "hashes": {
+      "seed131-epoch05": "45391907465d0fd913e1e0a619629fda945e3f1030e7c4d82399538546068748",
+      "seed47-epoch05": "da7810043843bedd1849471125614bcf7c69f4cab282e8d1474ce93f0e8e6daa",
+      "seed89-epoch15": "36af4b047e925552eb37f431aaa2c48a9949a71187b736e909ed310239598ca9"
+    },
+    "lk_source": "ef1b0265c870756f52c6aa0e9ffd95328827d42dafe91a481e9e02d74344ae24",
+    "patch_source": "2f759383dd0c0390452feccb7e3ce354fb627499bb4eeebeaea037bf3868ede2",
+    "selection": {
+      "auc5": {
+        "131": {
+          "10": 0.7123127755305985,
+          "15": 0.700191483478646,
+          "20": 0.6954299694109216,
+          "25": 0.6906013857222905,
+          "30": 0.6905853310657456,
+          "5": 0.7336706894023429
+        },
+        "47": {
+          "10": 0.7014724546643705,
+          "15": 0.693241687179436,
+          "20": 0.6884612666779775,
+          "25": 0.6807891801207544,
+          "30": 0.6798532845076052,
+          "5": 0.7097811073060643
+        },
+        "89": {
+          "10": 0.7135017609490991,
+          "15": 0.7184997266535661,
+          "20": 0.702013533000958,
+          "25": 0.6869445524120787,
+          "30": 0.6833818527290376,
+          "5": 0.7106214444261012
+        }
+      },
+      "epochs": {
+        "131": 5,
+        "47": 5,
+        "89": 15
+      },
+      "test": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "training": [
+        1,
+        2,
+        3
+      ],
+      "validation": [
+        4,
+        5
+      ]
+    },
+    "source": "78f603a7aa176e9e5d7bba0eb6700a58e20741cf03d4c066a387c7a8711ea0b5",
+    "split": "test",
+    "stage": "student",
+    "torch": "2.7.0+cu128"
+  },
+  "loma_b_native": {
+    "model": "loma_b_native",
+    "split_protocol": "registration-v1",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "source": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+    "loader": "release path API",
+    "evidence": "native RGB",
+    "scoring_coordinates": "common short-side-480 OpenCV centers",
+    "correspondences": 2048
+  },
+  "romav2_precise_native": {
+    "model": "romav2_precise_native",
+    "split_protocol": "registration-v1",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "torch": "2.7.1+cu126",
+    "source": "95c9968145c8906b7b59383258e9f73b02853d89",
+    "loader": "release path API",
+    "evidence": "native RGB",
+    "scoring_coordinates": "common short-side-480 OpenCV centers",
+    "correspondences": 4096
+  }
+}
