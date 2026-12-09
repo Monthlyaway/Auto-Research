@@ -1,0 +1,19 @@
+{
+  "cap": 1000,
+  "code": "c7266ab639e46c6859dc5044b887af56627859746a57696d328b90b6ceae305e",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "inputs": [
+    {
+      "snapshot": "6beea9e71a242b0c85fc282c4758362d8d8c53b67a262516d13109fe86caaf5b",
+      "steps": 500
+    },
+    {
+      "snapshot": "14920fff76f6e861ff05e7d4571d63fbd9ba0802c2b3e5a29fe73c12662c9c9b",
+      "steps": 1000
+    }
+  ],
+  "pose": "PoseLib 3 px initialization, fixed six-iteration robust refit",
+  "short_side": 480,
+  "split": "all 24 previously fixed development sequences",
+  "torch": "2.7.1+cu126"
+}

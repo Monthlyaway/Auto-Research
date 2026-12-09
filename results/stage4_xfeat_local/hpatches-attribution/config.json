@@ -1,0 +1,10 @@
+{
+  "chart": "original fine loss labels source fractional coordinate 0..7; release subtracts 4 from index",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "methods": "same raw initialization and uniform robust refit; source origin changes by +4 times source scale",
+  "pairs": "all HPatches 24 development sequences only",
+  "seed": "26701 + pair index",
+  "snapshot": "6beea9e71a242b0c85fc282c4758362d8d8c53b67a262516d13109fe86caaf5b",
+  "source": "8f0fb519c7259d8c5b40bbcb32555c4ce0ac2a12f25cce2cb9f2ee0b6c400e4a",
+  "torch": "2.7.1+cu126"
+}
