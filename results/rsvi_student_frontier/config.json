@@ -1,0 +1,31 @@
+{
+  "budget": 500,
+  "fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "host": "4090gpu-edge-04",
+  "matcher": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+  "model_settings": [
+    [
+      "turbo",
+      "7ac"
+    ],
+    [
+      "turbo",
+      "5pt"
+    ],
+    [
+      "fast",
+      "7ac"
+    ],
+    [
+      "fast",
+      "5pt"
+    ]
+  ],
+  "opencv": "4.12.0",
+  "release_solver": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+  "source": "9f8785a910a90eb14692326f7731de62998a6fc594e1a16ffe2d8d5b229f1127",
+  "timing": "indices 0,10,...,90 on Edge-04",
+  "torch": "2.7.1+cu126",
+  "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+}
