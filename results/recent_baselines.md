@@ -732,3 +732,14 @@ All three seeds completed 30 epochs on 299,110 examples drawn from 600 image pai
 ### Two-view foundation pose and depth-based baselines on TUM-RSVI
 
 Across the two development recordings (400 cam1 pairs), direct DA3-Large-1.1 reached .2152 AUC@5°. The released RePoseD scale-only and scale-plus-shift solvers reached .4548 and .4579 using DA3's two depths and RoMa v2 matches. Paper-style 7-AC scored .4706. Starting the frozen physical fit from direct DA3, either RePoseD pose or 7-AC gave .6931 to four decimal places. Central pose-only refinement gave .4608–.4609. All 500 matched locations per image pair had valid depths and all solvers returned a pose. DA3 alone took 64 ms median on the 5090. The median sum of components was 441 ms for the DA3-start physical fit and 534 ms for the 7-AC-start fit, with Edge-04 CPU optimization. These comparisons use the RePoseD author wheel with a different depth frontend from the public MoGe demo. [Paired results, controls and costs](rsvi_da3_dev/)
+
+### Depth and epipolar initializers on the eight confirmation recordings
+
+| Two-image method, RoMa v2 for correspondence-based rows | Direct pose AUC@5° | Central pose refit | Exposure-aware refit |
+|---|---:|---:|---:|
+| DA3-Large-1.1 camera head | .1707 | .2833 | .5896 |
+| RePoseD scale, joint DA3 depths | .2923 | .2829 | .5877 |
+| RePoseD scale and shifts, joint DA3 depths | .2923 | .2824 | .5870 |
+| 7-AC | .2765 (paper-style affine LM) | .2824 | .5856 |
+
+All 1,600 pairs on cam1 recordings 3–10 have central-time ground truth. For the RePoseD scale-and-shifts start, exposure-aware refinement improved on direct estimation by +.2947 [.2056, .3780] and on central refitting by +.3046 [.2114, .3884]. Every recording improved in both comparisons. Six RePoseD scale-and-shifts estimates failed and counted at 180°. Changing the exposure-aware fit's start from example 7-AC to direct DA3 changed AUC by +.0040 [−.0009, .0122]. DA3 costs a median 64 ms/pair on the 5090. In the subset with 5090 matches, replacing 7-AC initialization with DA3 changed summed median pipeline cost from 616 to 456 ms. For 4090 D matches and DA3 on the 5090 the corresponding costs were 658 and 537 ms. Solving was on Edge CPU, and these are sums of measured components per pair. [All poses, split scores, timing and configurations](rsvi_da3_confirm/)
