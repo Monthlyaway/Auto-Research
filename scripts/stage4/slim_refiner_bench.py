@@ -102,7 +102,11 @@ def forward(parent,net,bench,files,seed,use_net,budget):
     torch.cuda.synchronize()
     t3=perf_counter()
     a,b=[m[0][:2,:2] for m in transforms]
-    return (p@a.T,q@b.T,delta@b.T,b@cov@b.T),shapes,[m[1] for m in transforms],dict(
+    # LoMa returns edge-origin pixel coordinates. The RoMa v2 ScanNet and
+    # LoMa HPatches evaluators subtract 0.5 in the scoring image. The RoMa
+    # v2 MegaDepth evaluator passes the scaled coordinates directly.
+    offset=0. if bench=="megadepth" else .5
+    return (p@a.T-offset,q@b.T-offset,delta@b.T,b@cov@b.T),shapes,[m[1] for m in transforms],dict(
             read_ms=1000*(t1-tic),match_ms=1000*(t2-t1),refiner_ms=1000*(t3-t2))
 
 
@@ -154,6 +158,7 @@ def compare(bench,net,parent,selection):
              if line.startswith("model name"))
     freeze(root/"config.json",dict(source=digest(Path(__file__)),selection=selection,gpu=torch.cuda.get_device_name(),
           hostname=socket.gethostname(),cpu=cpu,torch=str(torch.__version__),opencv=cv2.__version__,
+          pixel_origin="raw scaled LoMa points for MegaDepth; subtract 0.5 from scaled points on ScanNet and HPatches",
           budget=budget,benchmark=bench,trials=trials,precision="bfloat16 refiner",warmup="one actual pair per pipeline",
           latency="separate fresh read, frontend, optional refiner and first downstream solve; interleaved pair order"))
     all_jobs=list(jobs(bench))
