@@ -825,3 +825,24 @@ At five frames the generic fit lost 2.92 points against its central parent (95% 
 Across 1,600 TUM-RSVI cam1 pairs, keeping the sparse source points and pose start fixed while replacing only their targets with the RoMa v2 warp raised AUC@5° from .2876 to .6056. The change was +31.8 percentage points (95% paired recording interval +26.5 to +35.8), with eight of eight recording wins. Reversing the same gated displacement reduced AUC to .132. With the physical fit, teacher rejection alone reached .487 and teacher rejection plus relocalization reached .686. Random subsets of the same size gave .306 and .606 respectively. On the matched central fit, replacing all sparse targets changed .277 to .283. The extra dense forward pass supplies the target coordinates and confidence for the teacher conditions. [Fixed-coordinate comparisons](rsvi_target_swap_confirm/) · [Selection, random subset and LK controls](rsvi_target_subset_confirm/)
 
 On a single RTX 4090 D workstation, 100 preselected TUM test pairs were decoded, matched and solved afresh for every pipeline in randomized within-pair order. Median/p90 end-to-end times were 399/435 ms for AffineLoMa + affine LM, 483/548 ms for its angular fit, 449/516 ms with LK, 496/569 ms with confident Patch2Pix, 458/522 ms with student seed 47, 462/530 ms with the three-model student and 672/769 ms with precise RoMa v2. All 600 sparse predictions reproduced their archived input coordinates exactly. All 100 dense replays produced 500 matches, with different sampled coordinates from the archived 5090 predictions. Computing the metric anew on these 100 pairs gave .607 for the student ensemble, .497 for Patch2Pix and .593 for the dense baseline. The primary accuracy comparison uses 1,000 pairs. [Device, exact replay checks, times and scores](rsvi_deployed_latency/)
+
+### Student accuracy and cost on unseen TUM recordings
+
+Training used 299,110 proposals from recordings 1–3. Recording-level pose AUC on 4–5 selected epoch 5, 15 and 5 for seeds 47, 89 and 131. The table uses all 1,000 cam1 pairs from recordings 6–10, equal weighting of recordings and strides. End-to-end timing used the separately selected 100-pair replay on the RTX 4090 D.
+
+| Pipeline | AUC@5° | AUC@10° | AUC@20° | Median / p90 ms |
+|---|---:|---:|---:|---:|
+| AffineLoMa-B + 7-AC affine LM | .258 | .435 | .631 | 399 / 435 |
+| AffineLoMa-B + angular fit | .263 | .488 | .681 | 483 / 548 |
+| Sparse + gated LK updates | .318 | .529 | .697 | 449 / 516 |
+| Sparse + confident Patch2Pix | .438 | .636 | .772 | 496 / 569 |
+| Sparse + student (seed 47) | .582 | .749 | .849 | 458 / 522 |
+| Sparse + student (three seeds) | .584 | .748 | .846 | 462 / 530 |
+| RoMa v2 precise + angular fit | .548 | .735 | .849 | 672 / 769 |
+| Dense teacher rejection and relocalization at sparse sources | .653 | .807 | .888 | — |
+
+The ensemble gained 14.66 AUC@5° points over Patch2Pix (95% paired recording bootstrap +12.10 to +17.22, 5/5 wins) and 32.11 over sparse coordinates (+24.87 to +38.64, 5/5). Versus precise RoMa v2 the difference was +3.67 points (−0.33 to +7.66, 3/5), and −0.32 points at 20° (−2.14 to +1.50). Individual seed scores at 5° ranged from .554 to .592. Learned correction alone gave .383 and filtering alone .481. Using both gave .584 with a median of 405 accepted points and 17 registered fallbacks. HPatches corner AUC remains a negative transfer result. [Main comparison and paired intervals](rsvi_student_main/) · [Test coordinates and pose predictions](rsvi_student_holdout/) · [Training curves and checkpoints](rsvi_student_training/) · [Independent HPatches evaluation](rsvi_hp_student_test/)
+
+### External ScanNet-1500 pose replication
+
+On 100 scenes, 1,500 pairs and five RANSAC trials per pair, frozen RoMa v2 scored 33.64/56.29/73.71% pose AUC at 5/10/20°. The release README reports 34.0/56.5/73.9%. With the same 5,000-match starts, a central fit on a nested 500 scored 35.27/57.64/74.95%. Adding independent angular terms with the vertical image coordinate reduced it to 13.40/33.76/57.50%. At 5° the paired difference against the central fit was −21.87 points (95% scene bootstrap −24.30 to −19.53). Jointly shuffling the putative readout times gave 35.25%. Three failed native trials enter each identical-start mean with the public failure sentinel. This reconstruction-based benchmark supplies no per-frame calibrated readout. [Full dense trials and contrasts](scannet1500_dense/) · [Release settings and reference numbers](https://github.com/Parskatt/romav2/tree/95c9968145c8906b7b59383258e9f73b02853d89)
