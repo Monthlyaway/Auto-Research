@@ -1,0 +1,14 @@
+{
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "host": "4090gpu-edge-04",
+  "index": "6aa01108aa26b1d5f5f1aad58a35514a173febd525f71cdab312ef72edbcca19",
+  "input": "released image-specific resize dimensions, channel mean of BGR",
+  "network": "385ccd31d095b0d4176b04e982088b85321b11ade4324f83b097ee6524f2a6e7",
+  "pose": "author PoseLib threshold 2.5 original px, 20 to 1000 RANSAC iterations; original per-view scales and K",
+  "purpose": "native accuracy; training concurrently on the GPU",
+  "release": "a41c3ed4aa80a40d6e518fa37071c44d249640303f0ff0503a4750fe2fe21157",
+  "runner": "c92e09941674396e411cb464f0e9495960b7f048b12c3d268bafa37b7d4df7dd",
+  "setting": "released XFeat* dual-scale top_k=10000, source fine matcher confidence >0.25, all accepted pairs",
+  "torch": "2.7.1+cu126",
+  "weights": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b"
+}

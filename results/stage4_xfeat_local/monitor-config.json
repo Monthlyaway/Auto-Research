@@ -1,0 +1,31 @@
+{
+  "control_sha256": "adb9b0319bb2e889ba0406fd5b9c0a0dab0185d2314e14f9d115874a67623162",
+  "evaluation": "independent fixed validation; monitor only",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "pairs": 4400,
+  "snapshots": {
+    "affineloma": {
+      "progress": [
+        0,
+        13800,
+        2300,
+        13800,
+        13800
+      ],
+      "sha256": "8a4d5f54e0084626d29a3f1fbdd954ad4ba2d1e7fe3ec63d1d415f234ef351f8"
+    },
+    "xfeat": {
+      "progress": [
+        0,
+        3000,
+        500,
+        3000,
+        3000
+      ],
+      "sha256": "6beea9e71a242b0c85fc282c4758362d8d8c53b67a262516d13109fe86caaf5b"
+    }
+  },
+  "src": "2f9481e7df60ebbb63a2a90879653dad5e41193a34307c18019f906fab4a0f17",
+  "torch": "2.7.1+cu126",
+  "validation": "e3958ec9e4f0a30ef06d86138782dde07c493940df832832bc274a0a2541cd09"
+}
