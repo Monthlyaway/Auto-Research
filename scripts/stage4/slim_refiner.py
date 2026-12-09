@@ -20,7 +20,8 @@ from train_uncertainty import LocationScale, objective, predict_covariance
 from mega_uncertainty import central
 from mega_pose import compute_pose_error, estimate_pose_cv2_ransac
 from rsvi_pose_report import auc
-from loma import AffineLoMaB, LoMa
+from loma import AffineLoMaB
+from loma_gray import GrayLoMa
 
 OUT = STORE / "refiner-affineloma-seed66"
 SOURCE = Path("artifacts/recent/SLiM/source")
@@ -63,14 +64,13 @@ class Examples:
     def __init__(self):
         self.images = json.loads((PLAN/"images.json").read_text())
         torch.hub.set_dir(str(Path("checkpoints/modern/hub").resolve()))
-        self.parent = LoMa(AffineLoMaB()).eval().requires_grad_(False)
+        self.parent = GrayLoMa(AffineLoMaB()).eval().requires_grad_(False)
 
     @torch.no_grad()
     def pair(self, ids, seed, training):
         a,b = (read_view(self.images[int(i)], training) for i in ids)
         torch.manual_seed(seed)
-        ts = [torch.from_numpy(view[0]).cuda().float()[None,None].expand(-1,3,-1,-1)/255 for view in (a,b)]
-        p,q,jac = self.parent.match(*ts,return_affine=True)
+        p,q,jac = self.parent.match(a[0],b[0],return_affine=True)
         valid = np.isfinite(jac).all((1,2))
         for points,view in zip((p,q),(a,b),strict=True):
             valid &= ((points>=0)&(points<view[1])).all(1)
@@ -158,15 +158,15 @@ def train():
     cfg=dict(plan=plan["plan_sha256"],validation=plan["validation_sha256"],seed=SEED,parent="frozen AffineLoMa-B",
              model="LocationScale initialized from scratch",train_pairs_per_epoch=36800,epochs=19,microbatch=1,
              accumulation=BATCH,last_batch=2,proposal_budget=BUDGET,sampling="uniform without replacement within valid parent matches",
-             chart="SLiM grayscale long side 1024, bottom/right zero padding, tensor entry point with replicated channels",
+             chart="SLiM grayscale long side 1024, bottom/right zero padding, native DaD and 784-square DeDoDe descriptor resize from the same grayscale canvas",
              train_target="native Cornell depth with official warp_kpts, no target label for missing/inconsistent depth; positive if <=5 resized px",
              loss="per-pair conditional Student-t df=3 plus natural-prior BCE, summed over six sampled pairs",
              select="largest independent validation Pose AUC@5 after each epoch; earliest tie",
              validation_protocol="raw 500-point OpenCV essential start, 0.5 px at 1024, identical Stage 4 covariance-aware central refit",
              adamw=dict(lr=.001,weight_decay=.01,clip=.8,warmup_samples=18400,milestones=[6,10,14,16],gamma=.5),
-             model_source=digest(Path(LocationScale.forward.__code__.co_filename)),trainer=digest(Path(__file__)),
+             parent_adapter=digest(Path(GrayLoMa.detect_and_describe.__wrapped__.__code__.co_filename)),model_source=digest(Path(LocationScale.forward.__code__.co_filename)),trainer=digest(Path(__file__)),
              supervision=digest(Path(WARP.__code__.co_filename)),frontend_weights={name:digest(Path("checkpoints/modern/hub/checkpoints")/name)
-                        for name in ("affine_loma_B.pth","dad.pth")},torch=str(torch.__version__),gpu=torch.cuda.get_device_name(),
+                        for name in ("affine_loma_B.pth","dad.pth","dinov2_vitl14_pretrain.pth")},torch=str(torch.__version__),gpu=torch.cuda.get_device_name(),
              hostname=socket.gethostname(),git=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip())
     if (OUT/"config.json").exists():
         stored=json.loads((OUT/"config.json").read_text())

@@ -21,7 +21,8 @@ OUT = Path("outputs/stage4-slim-hpatches")
 sys.path[:0]=[str(SLIM.resolve()), str(Path("artifacts/recent/LoMa/source/src").resolve())]
 from configs.cfg_outdoor_test import get_cfg_defaults
 from src.slim import SLiM
-from loma import AffineLoMaB, LoMa
+from loma import AffineLoMaB
+from loma_gray import GrayLoMa
 
 
 def elapsed(start):
@@ -57,9 +58,7 @@ def measure(model,method,folder,frame,seed,stride):
     if method=="slim":
         p,q=match_slim(model,images,stride)
     else:
-        # Same measured grayscale, source resize and target resize. LoMa tensor API handles each view separately.
-        tensors=[torch.from_numpy(im).cuda()[None,None].float().expand(-1,3,-1,-1)/255 for im in images]
-        p,q=model.match(*tensors)
+        p,q=model.match(*images)
     match_ms=elapsed(start)
     start=perf_counter()
     mask=np.isfinite(np.column_stack((p,q))).all(1)
@@ -92,14 +91,14 @@ def main():
     model=SLiM(cfg.MODEL).cuda().eval()
     state=torch.load(CHECKPOINT,map_location="cpu",weights_only=False)
     model.load_state_dict(state["state_dict"],strict=True)
-    models={"slim":model,"affineloma":LoMa(AffineLoMaB()).eval()}
+    models={"slim":model,"affineloma":GrayLoMa(AffineLoMaB()).eval()}
     pairs=[(split,folder,frame) for split in ("dev","test") for folder in scenes(split) for frame in range(2,7)]
     assert len(pairs)==540 and len({(f.name,j) for _,f,j in pairs})==540
     report=dict(source=digest(Path(__file__)),checkpoint=digest(CHECKPOINT),gpu=torch.cuda.get_device_name(),
                 torch=str(torch.__version__),opencv=cv2.__version__,cpu=platform.processor(),host=platform.node(),
                 pairs=540,short_side=480,cap=1000,solver="OpenCV RANSAC 3px 10000 iterations confidence .999",
                 order="alternate methods at each pair; one warm-up pair per method",slim="outdoor config; grayscale; fp16 autocast",
-                affineloma="same grayscale input, native 2048 keypoints, tensor API",stride=cfg.DATASET.MGDPT_COARSE_SCALE)
+                affineloma="same grayscale input, native 2048 keypoints, native detector/descriptor resize",stride=cfg.DATASET.MGDPT_COARSE_SCALE)
     freeze(OUT/"config.json",report)
     for method,net in models.items():
         measure(net,method,pairs[0][1],pairs[0][2],49310,cfg.DATASET.MGDPT_COARSE_SCALE)
