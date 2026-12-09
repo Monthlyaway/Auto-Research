@@ -39,7 +39,8 @@ def trainer_windows(schedule, first_order):
     """Interleave each active trainer's own 64-batch window in one download queue."""
     windows, cursors = [], {}
     for run, label, field in ((RUN, "main", "consumed_in_epoch"),
-                              (ROOT/"refiner-xfeat-star-local-seed66", "xfeat", "cursor")):
+                              (ROOT/"refiner-xfeat-star-local-seed66", "xfeat", "cursor"),
+                              (ROOT/"refiner-xfeat-search-seed66", "search", "cursor")):
         state_path = run/"progress.json"
         if (run/"complete").exists() or not state_path.exists():
             continue

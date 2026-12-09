@@ -28,7 +28,6 @@ from train_uncertainty import predict_covariance
 from train_xfeat_local import OUT as TRAIN
 from xfeat_local import Frontend, LocalRefiner
 
-OUT = TRAIN/"deployment-edge04"
 ARMS = ("xfeat_initial", "xfeat_uniform", "xfeat_learned", "roma_fast", "roma_turbo", "roma_precise")
 ABLATIONS = ("xfeat_coords", "xfeat_weight", "xfeat_shuffled")
 FAST_NATIVE = "roma_fast_5000_initial"
@@ -250,27 +249,38 @@ def summarize(root, bench, pairs):
 
 
 def main():
-    wait_for(TRAIN/"complete")
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--target-search", action="store_true")
+    args = parser.parse_args()
+    training = TRAIN.parent/"refiner-xfeat-search-seed66" if args.target_search else TRAIN
+    wait_for(training/"complete")
+    if args.target_search:
+        wait_for(TRAIN/"deployment-edge04"/"complete")
     idle()
-    selection = json.loads((TRAIN/"selection.json").read_text())
-    ckpt = TRAIN/f"epoch-{selection['epoch']:02d}.pt"
+    selection = json.loads((training/"selection.json").read_text())
+    ckpt = training/f"epoch-{selection['epoch']:02d}.pt"
     assert digest(ckpt) == selection["sha256"]
     cv2.setNumThreads(1)
     torch.set_num_threads(2)
     torch.set_float32_matmul_precision("highest")
     torch.hub.set_dir(str(Path("checkpoints/modern/hub").resolve()))
-    front, head = Frontend(), LocalRefiner().cuda().eval()
+    if args.target_search:
+        from xfeat_search import SearchFrontend, SearchRefiner
+        front, head = SearchFrontend(), SearchRefiner().cuda().eval()
+    else:
+        front, head = Frontend(), LocalRefiner().cuda().eval()
     head.load_state_dict(torch.load(ckpt, map_location="cpu", weights_only=False)["model"])
     roma = RoMaV2().eval()
     for bench in ("megadepth", "scannet", "hpatches"):
-        root = OUT/bench
+        root = training/"deployment-edge04"/bench
         root.mkdir(exist_ok=True, parents=True)
         pairs = list(jobs(bench))
         all_arms = (*ARMS, FAST_NATIVE)
         trials = 1 if bench == "hpatches" else 5
         assert len(pairs) == (540 if bench == "hpatches" else 1500)
         freeze(root/"config.json", dict(bench=bench, pairs=len(pairs), trials=trials, selection=selection,
-               source=digest(Path(__file__)), train_config=digest(TRAIN/"config.json"), host=socket.gethostname(),
+               source=digest(Path(__file__)), train_config=digest(training/"config.json"), host=socket.gethostname(),
                gpu=torch.cuda.get_device_name(), cpu=next(x.split(":", 1)[1].strip() for x in
                Path("/proc/cpuinfo").read_text().splitlines() if x.startswith("model name")),
                torch=str(torch.__version__), cv2=cv2.__version__, weights=digest(Path("checkpoints/modern/hub/checkpoints/romav2.0.1.pt")),
@@ -317,6 +327,7 @@ def main():
             if (i+1)%100 == 0:
                 print(bench, i+1, flush=True)
         summarize(root, bench, pairs)
+    (training/"deployment-edge04"/"complete").write_text("3540 pairs per arm\n")
 
 
 if __name__ == "__main__":
