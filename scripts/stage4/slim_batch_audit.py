@@ -1,4 +1,5 @@
-"""Verify the first blocked batch against its frozen ranks and published training assets."""
+"""Verify a consumed batch against its frozen ranks and published training assets."""
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -10,21 +11,28 @@ import numpy as np
 from slim_plan import PLAN, STORE, save_json
 
 
-def main():
+def main(step):
     plan = np.load(PLAN / "train.npy", mmap_mode="r")
     cfg = json.loads((STORE / "refiner-affineloma-seed66/config.json").read_text())
     order = cfg["startup"]["first_batch_original_positions"]
     ranks = np.r_[order, np.delete(np.arange(plan.shape[1]), order)]
     assert sha256(plan.tobytes()).hexdigest() == cfg["plan"]
     assert sha256(plan[0, ranks].tobytes()).hexdigest() == cfg["startup"]["actual_epoch1_sha256"]
+    progress=json.loads((STORE / "refiner-affineloma-seed66/progress.json").read_text())
+    if not 1 <= step <= progress["optimizer_steps"]:
+        raise ValueError(f"Optimizer step {step} has not been persisted")
+    size=cfg["accumulation"]
+    epoch,batch=divmod(step-1,(plan.shape[1]+size-1)//size)
+    if epoch:
+        ranks=np.arange(plan.shape[1])
     meta = json.loads((PLAN / "images.json").read_text())
     caches = list((STORE / "features").glob("*/config.json"))
     cache, = [p.parent for p in caches if json.loads(p.read_text())["gpu"] == cfg["gpu"]
               and json.loads(p.read_text())["weights"] == cfg["frontend_weights"]]
     pairs = []
-    for rank in range(6, 12):
+    for rank in range(batch*size, min((batch+1)*size,plan.shape[1])):
         views = []
-        for index in plan[0, ranks[rank]]:
+        for index in plan[epoch, ranks[rank]]:
             image, depth, K, _ = meta[index]
             path = (STORE / "gray1024" / image).with_suffix(".npz")
             dpath = STORE / "depth" / depth
@@ -37,7 +45,11 @@ def main():
                 assert gray.shape == (round(h*1024/max(h,w)), round(w*1024/max(h,w)))
                 xy, desc = features["xy"], features["desc"]
                 assert list(features["hw"]) == [1024, 1024] and xy.shape == (1, 2048, 2)
-                assert desc.shape[:2] == xy.shape[:2] and np.isfinite(xy).all() and np.isfinite(desc).all()
+                assert desc.shape[:2] == xy.shape[:2] and np.isfinite(xy).all()
+                if str(features["dtype"])=="torch.bfloat16":
+                    assert desc.dtype==np.uint16 and not ((desc & 0x7f80)==0x7f80).any()
+                else:
+                    assert np.isfinite(desc).all()
                 source = str(z["source"]) if "source" in z else f"D2-Net Undistorted_SfM/{image}"
                 if "source_sha256" in z:
                     original_sha = str(z["source_sha256"])
@@ -49,9 +61,11 @@ def main():
                                   original_depth_sha256=sha256(dpath.read_bytes()).hexdigest(),
                                   feature_cache_sha256=sha256(fpath.read_bytes()).hexdigest()))
         pairs.append(dict(cursor=rank, original_rank=int(ranks[rank]), views=views))
-    save_json(Path("results/stage4_slim/batch-000002.json"),
-              dict(epoch=1, optimizer_step=2, plan_sha256=cfg["plan"], feature_directory=cache.name, pairs=pairs))
+    save_json(Path(f"results/stage4_slim/batch-{step:06}.json"),
+              dict(epoch=epoch+1, optimizer_step=step, plan_sha256=cfg["plan"], feature_directory=cache.name, pairs=pairs))
 
 
 if __name__ == "__main__":
-    main()
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--step",type=int,default=2)
+    main(parser.parse_args().step)
