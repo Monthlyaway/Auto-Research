@@ -1,10 +1,13 @@
 """Evaluate the independently selected real-data checkpoint against its identical frozen parent."""
 import json
+from itertools import permutations
 from pathlib import Path
+import socket
 from time import perf_counter
 
 import cv2
 import numpy as np
+import pandas as pd
 import torch
 
 from common import scenes, read_image, corner_error
@@ -20,7 +23,8 @@ from loma import AffineLoMaB
 from summarize import auc as corner_auc
 
 OUT=Path("outputs/stage4-real-refiner-bench")
-METHODS=("parent","coords","weight","both","shuffled")
+METHODS=("initial","parent","coords","weight","both","shuffled")
+TIMED=("initial","parent","both")
 
 
 def jobs(bench):
@@ -112,7 +116,9 @@ def solve(bench,values,shapes,transforms,ks,gt,seed,method,trial):
         weight=weight[np.random.default_rng(seed+811).permutation(len(q))]
     if bench=="hpatches":
         start=robust(p,q,3.)
-        h=refit(p,revised,np.zeros_like(weight),weight,start,shapes[0],"full" if valid else "uniform") if start is not None else None
+        h=start
+        if method!="initial" and start is not None:
+            h=refit(p,revised,np.zeros_like(weight),weight,start,shapes[0],"full" if valid else "uniform")
         e=corner_error(h,transforms[1]@gt@np.linalg.inv(transforms[0]),shapes[0])
         return float(e) if np.isfinite(e) else None
     cameras=[s@k for s,k in zip(transforms,ks,strict=True)]
@@ -123,7 +129,12 @@ def solve(bench,values,shapes,transforms,ks,gt,seed,method,trial):
         init=estimate_pose_cv2_ransac(p[order],q[order],*cameras,th)
     except (cv2.error,AssertionError):
         init=None
-    if init is None or len(q)<7:
+    if init is None:
+        return None
+    if method=="initial":
+        error=float(max(compute_pose_error(*gt,init[0],init[1][:,0])))
+        return error if np.isfinite(error) else None
+    if len(q)<7:
         return None
     kinv=[np.linalg.inv(k[:2,:2]) for k in cameras]
     rays=[np.column_stack(((pts-k[:2,2])@inv.T,np.ones(len(pts))))
@@ -139,22 +150,26 @@ def compare(bench,net,parent,selection):
     count=540 if bench=="hpatches" else 1500
     trials=1 if bench=="hpatches" else 5
     budget=1000 if bench=="hpatches" else 500
+    cpu=next(line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
+             if line.startswith("model name"))
     freeze(root/"config.json",dict(source=digest(Path(__file__)),selection=selection,gpu=torch.cuda.get_device_name(),
+          hostname=socket.gethostname(),cpu=cpu,torch=str(torch.__version__),opencv=cv2.__version__,
           budget=budget,benchmark=bench,trials=trials,precision="bfloat16 refiner",warmup="one actual pair per pipeline",
           latency="separate fresh read, frontend, optional refiner and first downstream solve; interleaved pair order"))
     all_jobs=list(jobs(bench))
     assert len(all_jobs)==count
-    for arm in ("parent","both"):
+    for arm in TIMED:
         _,files,ks,gt=all_jobs[0]
         values,shapes,ts,_=forward(parent,net,bench,files,19000,arm=="both",budget)
         solve(bench,values,shapes,ts,ks,gt,19000,arm,0)
+    orders=list(permutations(TIMED))
     for i,(key,files,ks,gt) in enumerate(all_jobs):
         dst=root/f"{i:04d}.json"
         if dst.exists():
             assert json.loads(dst.read_text())["key"]==list(key)
             continue
         seed=26701+i
-        arms=("parent","both") if i%2==0 else ("both","parent")
+        arms=orders[i%len(orders)]
         rows=[]
         pipelines={}
         coords={}
@@ -171,28 +186,79 @@ def compare(bench,net,parent,selection):
             coords[arm]=values[:2]
             if arm=="both":
                 learned=values
-        for raw,again in zip(coords["parent"],coords["both"],strict=True):
-            np.testing.assert_array_equal(raw,again)
+        for arm in ("parent","both"):
+            for raw,again in zip(coords["initial"],coords[arm],strict=True):
+                np.testing.assert_array_equal(raw,again)
         for method in METHODS:
             for trial in range(trials):
                 if trial==0 and method in arms:
                     continue
                 v=solve(bench,learned,shapes,ts,ks,gt,seed,method,trial)
                 rows.append(dict(method=method,trial=trial,error=v))
-        freeze(dst,dict(i=i,key=list(key),n=len(learned[0]),pipelines=pipelines,rows=rows))
+        freeze(dst,dict(i=i,key=list(key),n=len(learned[0]),order=arms,pipelines=pipelines,rows=rows))
         if (i+1)%100==0:
             print(bench,i+1,flush=True)
     all_rows=[json.loads(f.read_text()) for f in sorted(root.glob("????.json"))]
     assert len(all_rows)==count
-    scores={}
-    for method in METHODS:
-        e=[v["error"] for obj in all_rows for v in obj["rows"] if v["method"]==method]
-        assert len(e)==count*trials
-        if bench=="hpatches":
-            scores[method]=corner_auc([v if v is not None else np.inf for v in e],(3,5,10)).tolist()
-        else:
-            scores[method]=[100*auc([v if v is not None else 90. for v in e],k) for k in (5,10,20)]
-    freeze(root/"scores.json",scores)
+    summarize(bench,root,all_rows,trials)
+
+
+def summarize(bench,root,records,trials):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    hpatches=bench=="hpatches"
+    groups={"all":records}
+    if hpatches:
+        for split,count in (("dev",120),("test",420)):
+            subset=[r for r in records if r["key"][0]==split]
+            assert len(subset)==count
+            groups[split]=subset
+    expected={(method,t) for method in METHODS for t in range(trials)}
+    for i,row in enumerate(records):
+        assert row["i"]==i and set(row["pipelines"])==set(TIMED)
+        assert len(row["rows"])==len(expected) and {(v["method"],v["trial"]) for v in row["rows"]}==expected
+    thresholds=(3,5,10) if hpatches else (5,10,20)
+    accuracy,timing=[],[]
+    for split,subset in groups.items():
+        for method in METHODS:
+            errors=[v["error"] for r in subset for v in r["rows"] if v["method"]==method]
+            values=[np.inf if v is None else v for v in errors]
+            if hpatches:
+                metrics=corner_auc(values,thresholds)
+            else:
+                values=np.where(np.isfinite(values),values,90.)
+                metrics=[100*auc(values,t) for t in thresholds]
+            accuracy.append(dict(split=split,method=method,pairs=len(subset),trials=len(errors),
+                failed_trials=sum(e is None for e in errors),**{f"auc{t}":float(v) for t,v in zip(thresholds,metrics,strict=True)}))
+        for method in TIMED:
+            times=pd.DataFrame([r["pipelines"][method] for r in subset])
+            assert np.isfinite(times).all().all() and (times>=0).all().all()
+            timing.append(dict(split=split,method=method,pairs=len(subset),
+                  **{f"{key}_{name}":float(times[key].quantile(q)) for key in times
+                     for name,q in (("median",.5),("p90",.9))}))
+    acc=pd.DataFrame(accuracy)
+    latency=pd.DataFrame(timing)
+    acc.to_csv(root/"accuracy.csv",index=False)
+    latency.to_csv(root/"latency.csv",index=False)
+    freeze(root/"scores.json",{r["method"]:[r[f"auc{t}"] for t in thresholds] for r in accuracy if r["split"]=="all"})
+    primary="test" if hpatches else "all"
+    timed=acc[acc.split==primary].merge(latency[latency.split==primary],on=["split","method","pairs"])
+    fig,ax=plt.subplots(figsize=(6.4,4.2),layout="constrained")
+    metric=f"auc{thresholds[0]}"
+    for row in timed.itertuples():
+        x,y=row.end_to_end_ms_median,getattr(row,metric)
+        ax.scatter(x,y,label=row.method)
+    frontier=timed.sort_values(["end_to_end_ms_median",metric],ascending=[True,False]).drop_duplicates("end_to_end_ms_median")
+    frontier=frontier[frontier[metric]>frontier[metric].cummax().shift(fill_value=-np.inf)]
+    ax.plot(frontier.end_to_end_ms_median,frontier[metric],color="0.45",linewidth=1,zorder=0)
+    gpu=json.loads((root/"config.json").read_text())["gpu"]
+    ax.set(xlabel=f"Median end-to-end latency (ms, {gpu})",
+           ylabel="Corner AUC at 3 px (%)" if hpatches else "Pose AUC at 5° (%)",
+           title=f"{bench}, {len(groups[primary])} pairs")
+    ax.legend()
+    fig.savefig(root/"pareto.png",dpi=160)
+    plt.close(fig)
 
 
 def main():
