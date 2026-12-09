@@ -1,0 +1,66 @@
+{
+  "outputs/rsvi-spatial-gate/tum/seq3": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "c0a4a8123a720b3b1296e934fadb7c0d605d01c52efb31333589874189911a5c",
+    "selection_sha": "395c1154f643874d2b850198e787d4657ec30baae73f2d9131e4f9a0454ca7b3",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/tum/seq4": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "96d5e4ea79ce80a386eb6e339517bd269ad2d663de209fe28d7b69be003ed730",
+    "selection_sha": "b3527af1418ca0c598221cb41b4f3c2fb07913048c415a688375137318386488",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/tum/seq5": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "bf2fc889abe0d488d991e41e084d6e3dab693b34a7d485cf86ad55ed11506418",
+    "selection_sha": "7a0c8123d04fa7399350e03ab0417d00252dc73f6d74d1528b0859b3d5ffc7f0",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/tum/seq6": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "2068fbf9676ed024e0a9b952c6c836c200ed7223c66e55dbf603be7b8a37c44f",
+    "selection_sha": "fbce1f6641695eabac4d47539da4d764c9091e62359e978c7d2b9a21edb11fb0",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/tum/seq7": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "16a385ec5211d09abc39701a5339113a3bcc700665f0bff66cc495f6544ac8ea",
+    "selection_sha": "d7a04f9d2328ac7d8b5260bf7434e93a4c960bd49770844c7420e04705293221",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/tum/seq8": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "15efdd58a6316e4d6681d71c184036c54727a9ffc99488b9d905bc3a73b8b0ad",
+    "selection_sha": "ba7adb836a778b7f1b2f76100b8200fb776876d8643bd94b58df33d7765d064f",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/tum/seq9": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "5307988819e2825537215d24b01a694dd58c2eaf613004d2dc1e08196b13c7df",
+    "selection_sha": "1b15b755eacd03b740ed7c50f67c847f6e6531284e41ba0fdc0b607ae40b150d",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/tum/seq10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "9e7cd1577831f05f09d1db02ca26de2439526e7c7b80b405c7bedb9b6ed6083b",
+    "selection_sha": "7e9e071882d4e81839c24f268d170336a33972f9b20b463b29069c4c2d19b1e6",
+    "workers": 4
+  }
+}
