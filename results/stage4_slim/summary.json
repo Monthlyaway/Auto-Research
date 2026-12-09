@@ -1,0 +1,166 @@
+{
+  "draws_per_subset": 100,
+  "epochs": 19,
+  "official_test": [
+    "0015",
+    "0022"
+  ],
+  "other_published_test_scenes": [
+    "0008",
+    "0019",
+    "0021",
+    "0024",
+    "0025",
+    "0032",
+    "0063",
+    "1589"
+  ],
+  "per_epoch": [
+    {
+      "directed": 36005,
+      "entries": 36800,
+      "unordered": 35698
+    },
+    {
+      "directed": 35996,
+      "entries": 36800,
+      "unordered": 35703
+    },
+    {
+      "directed": 35984,
+      "entries": 36800,
+      "unordered": 35666
+    },
+    {
+      "directed": 35961,
+      "entries": 36800,
+      "unordered": 35639
+    },
+    {
+      "directed": 35971,
+      "entries": 36800,
+      "unordered": 35655
+    },
+    {
+      "directed": 35981,
+      "entries": 36800,
+      "unordered": 35695
+    },
+    {
+      "directed": 35987,
+      "entries": 36800,
+      "unordered": 35653
+    },
+    {
+      "directed": 35974,
+      "entries": 36800,
+      "unordered": 35639
+    },
+    {
+      "directed": 35955,
+      "entries": 36800,
+      "unordered": 35624
+    },
+    {
+      "directed": 36029,
+      "entries": 36800,
+      "unordered": 35692
+    },
+    {
+      "directed": 36050,
+      "entries": 36800,
+      "unordered": 35746
+    },
+    {
+      "directed": 35979,
+      "entries": 36800,
+      "unordered": 35681
+    },
+    {
+      "directed": 35954,
+      "entries": 36800,
+      "unordered": 35640
+    },
+    {
+      "directed": 36027,
+      "entries": 36800,
+      "unordered": 35717
+    },
+    {
+      "directed": 35973,
+      "entries": 36800,
+      "unordered": 35639
+    },
+    {
+      "directed": 36001,
+      "entries": 36800,
+      "unordered": 35679
+    },
+    {
+      "directed": 35991,
+      "entries": 36800,
+      "unordered": 35675
+    },
+    {
+      "directed": 35978,
+      "entries": 36800,
+      "unordered": 35664
+    },
+    {
+      "directed": 35995,
+      "entries": 36800,
+      "unordered": 35700
+    }
+  ],
+  "plan_sha256": "f191ddf329e6d801dc85b61da58db10b0f50eb986602cb02d3c58d82bf73a702",
+  "scheduled": {
+    "directed": 512949,
+    "entries": 699200,
+    "unordered": 471827
+  },
+  "scheduled_images": 69581,
+  "seed": 66,
+  "source_archive": {
+    "bytes": 3650614060,
+    "sha256": "19f0fad831c89f952df09c5e4da94fd3d60b923215160536c293772cf68df31f",
+    "url": "https://drive.usercontent.google.com/download?id=1Oz8MT-ZvmtX4jg7baBAtDjyCfzN_GXN8&export=download&confirm=t"
+  },
+  "train_list_sha256": "6e1f2cf7924774190867e541b1693adae2869653ab41f4788ec2fccbfbccfecc",
+  "train_pool": {
+    "directed": 8858208,
+    "entries": 8862673,
+    "unordered": 6105188
+  },
+  "train_scenes": 153,
+  "train_subsets": 368,
+  "val_pool": {
+    "directed": 1448754,
+    "entries": 1450091,
+    "unordered": 994015
+  },
+  "val_scenes": [
+    "0000",
+    "0002",
+    "0011",
+    "0020",
+    "0033",
+    "0050",
+    "0103",
+    "0105",
+    "0143",
+    "0176",
+    "0177",
+    "0265",
+    "0366",
+    "0474",
+    "0860",
+    "4541"
+  ],
+  "val_subsets": 44,
+  "validation": {
+    "directed": 4400,
+    "entries": 4400,
+    "unordered": 4382
+  },
+  "validation_sha256": "e3958ec9e4f0a30ef06d86138782dde07c493940df832832bc274a0a2541cd09"
+}
