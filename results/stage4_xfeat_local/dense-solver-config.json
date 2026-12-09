@@ -1,0 +1,9 @@
+{
+  "control": "0516876c6e7769c1c0d0131313a18b334269fd1a45a611e6b464a5d5a7305e95",
+  "cpu": "Intel(R) Core(TM) Ultra 7 265K",
+  "evaluator": "78101c9c26ab75c7382dd76ba2e1b5ebbc2efd794c1ec4bb0e9c563310b9c0c6",
+  "matches": "identical archived target covariances, 500 observations, raw OpenCV start, 5 trials",
+  "solver": "4565f1eb2edfa037e355a7ac20478006f9ca5183df01554a64cca5f7d9b0edc8",
+  "source": "5f971c21b3428e58b914c405ff3e33846b3564482dcca3f0ccd5bc0b036e91eb",
+  "timing": "CPU refit only, geometry preparation for each solver; shared host, six single-threaded workers"
+}
