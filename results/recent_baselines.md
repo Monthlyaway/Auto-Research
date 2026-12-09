@@ -768,3 +768,19 @@ The frozen RoMa v2 two-image fit returned poses for all 4,800 selected pairs. Ag
 Restoring the pinned 7-AC binding defaults gave original RoMa AUC@5° of .2302 over the 1,600 cam1 confirmation pairs. The 1,000-iteration public example settings with affine LM scored .2638. The paired difference for the larger budget was −.0336 [−.0567, −.0112]. The fraction of outputs with all four readout vectors exactly zero fell from 92.9% to 82.4%. Unconditionally accepting a further call to the released 17-parameter BA on the returned inliers reduced AUC to .0359. Giving the reference solver more hypotheses and accepting its last local fit did not close the gap to the two-image angular fit (.5762). The default-budget median trial count reached 5,000. [Full-compute confirmation](rsvi_full_7ac_confirm/) · [Development](rsvi_full_7ac_dev/) · [Dai 20- and 44-point implementations on the same images](rsvi_dai_confirm/)
 
 On a separate time-distributed sample from recordings 3–10, original RoMa with physical angular fitting scored .4699 against .2013 for affine 7-AC and .2417 for the symmetric point-to-line SOFT2-RS motion equation. The respective paired gains were +.2686 [.1272, .4039] and +.2282 [.0882, .3642], seven wins in eight recordings. This is transfer across sampling on the same recordings. Adding RGB-estimated transverse motion changed .4699 to .4663, while motion-capture transverse motion reached .5000. The registered stronger shrinkage gave .4741 with its gain interval crossing zero. [Time-distributed pose and constant-motion controls](rsvi_constant_duration_confirm/) · [Translation estimated from RGB and from motion capture](rsvi_transverse_duration_confirm/)
+
+### Rolling-shutter pose on the same 1,600 cam1 pairs
+
+| Pipeline | Input frames (max) | AUC@5° | AUC@10° | AUC@20° |
+|---|---:|---:|---:|---:|
+| RoMa + Dai 20-point | 2 | .3431 | .5423 | .7210 |
+| RoMa + 7-AC affine LM | 2 | .2638 | .4435 | .6354 |
+| RoMa + DFRSC + 7-AC | 6 | .5666 | .7432 | .8528 |
+| RoMa + two-image angular fit | 2 | .5762 | .7376 | .8421 |
+| RoMa v2 + 7-AC affine LM | 2 | .2765 | .4612 | .6558 |
+| RoMa v2 + RePoseD scale and shifts | 2 | .2923 | .4796 | .6758 |
+| RoMa v2 + two-image angular fit | 2 | .5856 | .7645 | .8696 |
+
+The table weights the eight held-out recordings and the two strides equally. Each cell uses the release metric, the maximum of rotation error and unsigned translation-axis error, against the physical midpoint pose. The public 7-AC example loader selects cam0, the global-shutter sensor. The camera used for the paper's reported scores has not been independently verified. These numbers use the right rolling-shutter camera, cam1. SOFT2-RS comparisons in the full table cover its monocular motion equation. The published system also uses stereo and temporal odometry.
+
+Using original RoMa, the two-image fit beat affine 7-AC at AUC@5° by 31.25 percentage points (95% paired recording bootstrap 23.57 to 38.78). DFRSC restores each endpoint with its neighboring frames before matching. Against that temporal pipeline, the difference was +0.96 points at 5° (−7.32 to +8.31), −0.56 at 10° (−6.49 to +4.34), and −1.06 at 20° (−4.20 to +1.61). Five of eight recordings favored the two-image fit at 5°. On the 1,000 common pairs with both frontends timed on the 4090 D and solving on Edge CPU, the median sum of measured stages was 788 ms for the two-image fit and 947 ms for DFRSC + 7-AC. The intervals leave the performance ordering between the two pipelines unresolved. [Comparison table, paired intervals and figure](rolling_pose_main/) · [DFRSC pair-level evidence](rsvi_dfrsc_confirm/)
