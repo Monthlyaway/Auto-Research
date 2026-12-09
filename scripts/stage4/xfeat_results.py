@@ -100,6 +100,34 @@ def curves():
     print(rows[-1])
 
 
+def teacher():
+    run = STORE/"validation-xfeat-dense-targets-5090"
+    pairs = np.load(PLAN/"validation.npy")
+    names = json.loads((PLAN/"images.json").read_text())
+    scores = json.loads((run/"scores.json").read_text())
+    assert scores["pairs"] == len(pairs) == 4400
+    rows = []
+    for i, ids in enumerate(pairs):
+        rec = json.loads((run/f"{i:04d}.json").read_text())
+        assert rec["ids"] == ids.tolist()
+        rows.append(dict(i=i, scene=names[ids[0]][0].split("/")[0], **rec["errors"],
+                         **{k:v for k,v in rec.items() if k not in ("errors","ids")}))
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT/"target-replacement-pairs.csv.gz", index=False, compression=dict(method="gzip", mtime=0))
+    report = []
+    for scene, g in [("all",df), *df.groupby("scene")]:
+        for arm in scores["scores"]:
+            values = [100*auc(g[arm].fillna(90.), k) for k in (5,10,20)]
+            if scene == "all":
+                np.testing.assert_allclose(values, scores["scores"][arm]["auc"])
+            report.append(dict(scene=scene, method=arm, pairs=len(g), failures=g[arm].isna().sum(),
+                               **dict(zip(("auc5","auc10","auc20"), values, strict=True))))
+    table = pd.DataFrame(report)
+    table.to_csv(OUT/"target-replacement.csv", index=False)
+    freeze(OUT/"target-replacement-config.json", json.loads((run/"config.json").read_text()))
+    print(table[table.scene=="all"].to_string(index=False))
+
+
 def monitor():
     pairs = np.load(PLAN/"validation.npy")
     names = json.loads((PLAN/"images.json").read_text())
@@ -142,5 +170,5 @@ def monitor():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["native","native-scan","curves","monitor"])
-    {"native":native, "native-scan":native_scan, "curves":curves, "monitor":monitor}[parser.parse_args().mode]()
+    parser.add_argument("mode", choices=["native","native-scan","curves","monitor","teacher"])
+    {"native":native, "native-scan":native_scan, "curves":curves, "monitor":monitor, "teacher":teacher}[parser.parse_args().mode]()
