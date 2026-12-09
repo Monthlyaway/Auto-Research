@@ -24,9 +24,9 @@ def pairs():
     for name,scene in zip(data.scene_names,data.scenes,strict=True):
         for j,info in enumerate(scene["pair_infos"]):
             a,b=info[0]
-            poses=scene["poses"][[a,b]]
+            poses=np.stack([scene["poses"][v] for v in (a,b)])
             gt=compute_relative_pose(poses[0,:3,:3],poses[0,:3,3],poses[1,:3,:3],poses[1,:3,3])
-            yield i,[name,j,scene["image_paths"][a],scene["image_paths"][b]],scene["intrinsics"][[a,b]],gt
+            yield i,[name,j,scene["image_paths"][a],scene["image_paths"][b]],np.stack([scene["intrinsics"][v] for v in (a,b)]),gt
             i+=1
 
 
