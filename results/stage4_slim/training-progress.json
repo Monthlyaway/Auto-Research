@@ -1,0 +1,17 @@
+{
+  "checkpoint_sha256": "35b3c00b1248c96e058a91453a78b33b9b8ee049728266f3168fbb8446284578",
+  "consumed_directed_unique": 6,
+  "consumed_draws": 6,
+  "consumed_scenes": 1,
+  "consumed_unordered_unique": 6,
+  "epoch_cursor": 6,
+  "epoch_index": 0,
+  "labeled_pairs": 6,
+  "optimization_steps": 1,
+  "optimizer_state_tensors": 20,
+  "partial_epoch_depth_valid": 2153,
+  "partial_epoch_positive": 1934,
+  "planned_optimization_steps": 116546,
+  "tensors_with_nonzero_adam_mean": 20,
+  "train_git": "a40cba7c016203ecf2ad485fef2f6040858976d4"
+}

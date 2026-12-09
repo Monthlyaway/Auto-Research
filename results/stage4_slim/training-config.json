@@ -15,12 +15,13 @@
   },
   "chart": "SLiM grayscale long side 1024, bottom/right zero padding, native DaD and 784-square DeDoDe descriptor resize from the same grayscale canvas",
   "epochs": 19,
+  "feature_cache": "lossless per-image native tensors; training and validation only",
   "frontend_weights": {
     "affine_loma_B.pth": "ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2",
     "dad.pth": "7d827844649faf5213ba97e7adb43e16b936dd3d11ab2d0fc0d602c67fae781f",
     "dinov2_vitl14_pretrain.pth": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
   },
-  "git": "7346a58d5d999056e2b08842d57ab0611616d6a7",
+  "git": "a40cba7c016203ecf2ad485fef2f6040858976d4",
   "gpu": "NVIDIA GeForce RTX 5090",
   "hostname": "5090gpu-edge-11",
   "last_batch": 2,
@@ -35,11 +36,52 @@
   "sampling": "uniform without replacement within valid parent matches",
   "seed": 66,
   "select": "largest independent validation Pose AUC@5 after each epoch; earliest tie",
+  "startup": {
+    "actual_epoch1_sha256": "9cc36a76dd100e7eeb23f8937b6338e031cc18ea98cdc48b966e1637155adc87",
+    "all_other_epochs_unchanged": true,
+    "criterion": "first six distinct ready, already-drawn unordered pairs in original rank order before optimization; remaining ranks in original order",
+    "eligible_at_freeze": 35,
+    "first_batch_files": [
+      [
+        "0559/images/16409976015_4ec5c728c1_o.jpg",
+        "0559/images/3355457523_4511495200_o.jpg"
+      ],
+      [
+        "0559/images/6259025113_a670a4697f_b.jpg",
+        "0559/images/10037506016_3c4304139e_o.jpg"
+      ],
+      [
+        "0559/images/14843495736_4879243b01_o.jpg",
+        "0559/images/14679853459_f8d338f68e_o.jpg"
+      ],
+      [
+        "0559/images/29559877036_66db4a6fe0_o.jpg",
+        "0559/images/18459264506_cbb858b0bf_o.jpg"
+      ],
+      [
+        "0559/images/3601596476_95dd00df38_o.jpg",
+        "0559/images/3355457523_4511495200_o.jpg"
+      ],
+      [
+        "0559/images/2455261693_29db9e78b8_o.jpg",
+        "0559/images/7608177862_8e143c41d4_o.jpg"
+      ]
+    ],
+    "first_batch_original_positions": [
+      1143,
+      2559,
+      3505,
+      4675,
+      6415,
+      6668
+    ],
+    "original_epoch1_sha256": "5d6a1c8cb149a8dada996d7622f648bd0abf4264b6637c7f976b0275ffdd78ed"
+  },
   "supervision": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
   "torch": "2.7.0+cu128",
   "train_pairs_per_epoch": 36800,
   "train_target": "native Cornell depth with official warp_kpts, no target label for missing/inconsistent depth; positive if <=5 resized px",
-  "trainer": "6c2b37bae2217a2cc9a9af34786f56c19d9156966dacc5efcaac6974dd5d1f95",
+  "trainer": "db54256954d40e4bbff61567c7af60fa2a2b20f838a04449913720633837faae",
   "validation": "e3958ec9e4f0a30ef06d86138782dde07c493940df832832bc274a0a2541cd09",
   "validation_protocol": "raw 500-point OpenCV essential start, 0.5 px at 1024, identical Stage 4 covariance-aware central refit"
 }
