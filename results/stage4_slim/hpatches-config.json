@@ -1,0 +1,17 @@
+{
+  "affineloma": "same grayscale input, native 2048 keypoints, native detector/descriptor resize",
+  "cap": 1000,
+  "checkpoint": "bdddcf3e673b60a5abf143ebfbc289f3ce821c08bff3f5369b69a49aca55f132",
+  "cpu": "x86_64",
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "host": "4090gpu-edge-04",
+  "opencv": "4.12.0",
+  "order": "alternate methods at each pair; one warm-up pair per method",
+  "pairs": 540,
+  "short_side": 480,
+  "slim": "outdoor config; grayscale; fp16 autocast",
+  "solver": "OpenCV RANSAC 3px 10000 iterations confidence .999",
+  "source": "668233cca7d62af48e7ef4461a569b02288a6839a4bdb4b9af7d0efabe328ca7",
+  "stride": 8,
+  "torch": "2.7.1+cu126"
+}

@@ -1,0 +1,45 @@
+{
+  "accumulation": 6,
+  "adamw": {
+    "clip": 0.8,
+    "gamma": 0.5,
+    "lr": 0.001,
+    "milestones": [
+      6,
+      10,
+      14,
+      16
+    ],
+    "warmup_samples": 18400,
+    "weight_decay": 0.01
+  },
+  "chart": "SLiM grayscale long side 1024, bottom/right zero padding, native DaD and 784-square DeDoDe descriptor resize from the same grayscale canvas",
+  "epochs": 19,
+  "frontend_weights": {
+    "affine_loma_B.pth": "ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2",
+    "dad.pth": "7d827844649faf5213ba97e7adb43e16b936dd3d11ab2d0fc0d602c67fae781f",
+    "dinov2_vitl14_pretrain.pth": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
+  },
+  "git": "7346a58d5d999056e2b08842d57ab0611616d6a7",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "hostname": "5090gpu-edge-11",
+  "last_batch": 2,
+  "loss": "per-pair conditional Student-t df=3 plus natural-prior BCE, summed over six sampled pairs",
+  "microbatch": 1,
+  "model": "LocationScale initialized from scratch",
+  "model_source": "39b0dd054df623051b59ec9767cf554db004b260433ac5a385f7e5f9665b1084",
+  "parent": "frozen AffineLoMa-B",
+  "parent_adapter": "17e69a3d9c26b30606cbec688ab9673e22f1517d2f3967369b7c488e3ac7379b",
+  "plan": "f191ddf329e6d801dc85b61da58db10b0f50eb986602cb02d3c58d82bf73a702",
+  "proposal_budget": 500,
+  "sampling": "uniform without replacement within valid parent matches",
+  "seed": 66,
+  "select": "largest independent validation Pose AUC@5 after each epoch; earliest tie",
+  "supervision": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+  "torch": "2.7.0+cu128",
+  "train_pairs_per_epoch": 36800,
+  "train_target": "native Cornell depth with official warp_kpts, no target label for missing/inconsistent depth; positive if <=5 resized px",
+  "trainer": "6c2b37bae2217a2cc9a9af34786f56c19d9156966dacc5efcaac6974dd5d1f95",
+  "validation": "e3958ec9e4f0a30ef06d86138782dde07c493940df832832bc274a0a2541cd09",
+  "validation_protocol": "raw 500-point OpenCV essential start, 0.5 px at 1024, identical Stage 4 covariance-aware central refit"
+}

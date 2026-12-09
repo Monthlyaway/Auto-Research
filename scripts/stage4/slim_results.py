@@ -1,0 +1,85 @@
+"""Archive complete SLiM comparisons and reproduce the error integrals and latency frontier."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from rsvi_pose_report import auc as pose_auc
+from summarize import auc as corner_auc
+
+OUT=Path("results/stage4_slim")
+ZIP=dict(method="gzip",mtime=0)
+
+
+def dense():
+    rows=[]
+    manifest=pd.read_csv("results/stage3_megadepth/manifest.csv")
+    keys=manifest[["stratum","pair","image1","image2"]].values.tolist()
+    for preset in ("fast","mega1500"):
+        folder=Path("outputs/stage4-mega-dense-refit")/preset
+        assert (folder/"fit.complete").read_text().strip()=="1500"
+        for i,key in enumerate(keys):
+            record=json.loads((folder/f"{i:04d}.json").read_text())
+            assert record["i"]==i and record["key"]==key
+            assert len(record["rows"])==15
+            rows.extend(dict(preset=preset,i=i,**r) for r in record["rows"])
+    trials=pd.DataFrame(rows)
+    assert not trials.duplicated(["preset","i","method","trial"]).any()
+    trials.to_csv(OUT/"megadepth-dense-refit-trials.csv.gz",index=False,compression=ZIP)
+    table=[]
+    for (preset,method),g in trials.groupby(["preset","method"]):
+        assert len(g)==7500 and np.isfinite(g[["er","et"]]).all().all()
+        e=g[["er","et"]].max(axis=1)
+        table.append(dict(preset=preset,method=method,pairs=1500,trials=len(g),failures=int((~g.valid).sum()),
+            **{f"auc{k}":100*pose_auc(e,k) for k in (5,10,20)}))
+    pd.DataFrame(table).to_csv(OUT/"megadepth-dense-refit.csv",index=False)
+
+
+def hp():
+    folder=Path("outputs/stage4-edge04-slim-hpatches")
+    records=[r for p in sorted(folder.glob("????.json")) for r in json.loads(p.read_text())]
+    data=pd.DataFrame(records)
+    models=("slim","affineloma")
+    index=["split","scene","frame","seed"]
+    assert len(data)==1080 and not data.duplicated(["method",*index]).any()
+    first=data[data.method==models[0]].set_index(index).sort_index()
+    second=data[data.method==models[1]].set_index(index).sort_index()
+    assert first.index.equals(second.index)
+    data.to_csv(OUT/"hpatches-pairs.csv.gz",index=False,compression=ZIP)
+    table=[]
+    for r in json.loads((folder/"scores.json").read_text()):
+        g=data[data.method==r["method"]]
+        if r["split"]!="all":
+            g=g[g.split==r["split"]]
+        assert len(g)==r["pairs"]
+        scores=corner_auc(g.error.fillna(np.inf),(3,5,10))
+        np.testing.assert_allclose(scores,r["auc"])
+        table.append(dict(method=r["method"],split=r["split"],pairs=len(g),failures=int((~g.valid).sum()),
+                **dict(zip(("auc3","auc5","auc10"),scores,strict=True)),
+                **{k+"_"+p:r[k][j] for k in ("end_to_end_ms","read_ms","match_ms","solve_ms","budget_used")
+                   for j,p in enumerate(("median","p90"))}))
+    table=pd.DataFrame(table)
+    table.to_csv(OUT/"hpatches-comparison.csv",index=False)
+    shutil.copyfile(folder/"config.json",OUT/"hpatches-config.json")
+    fig,ax=plt.subplots(figsize=(6,3.8),layout="constrained")
+    g=table[table.split=="all"].sort_values("end_to_end_ms_median")
+    ax.plot(g.end_to_end_ms_median,g.auc3,color="#315e79",marker="o")
+    for row in g.itertuples():
+        ax.annotate(row.method,(row.end_to_end_ms_median,row.auc3),xytext=(0,9),textcoords="offset points",ha="center")
+    ax.set(xlim=(0,g.end_to_end_ms_median.max()*1.2),ylim=(54,65),xlabel="Median end-to-end latency (ms, RTX 4090 D)",
+           ylabel="Corner AUC at 3 px (%)",title="HPatches, 108 sequences and 540 pairs")
+    fig.savefig(OUT/"hpatches-latency.png",dpi=160)
+    plt.close(fig)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("result",choices=("hpatches","megadepth-dense"))
+    if parser.parse_args().result=="hpatches":
+        hp()
+    else:
+        dense()
