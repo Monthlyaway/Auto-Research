@@ -1,0 +1,74 @@
+{
+  "match": {
+    "derivative": "c122782474c71332874a4a1d2d10fe72a1a248177c2d3faba9e16008339efeef",
+    "device": "NVIDIA GeForce RTX 4090 D",
+    "fitter": "05101134e0cf630722b4e2b36fe7316e3ba3b70001b98c9f7ce9daf59806e0ea",
+    "matcher": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+    "modes": [
+      "symmetric_identity",
+      "target_identity",
+      "target_cov",
+      "target_trace",
+      "target_shuffle",
+      "constant_source",
+      "central_target_cov"
+    ],
+    "opencv": "4.12.0",
+    "presets": [
+      "fast",
+      "turbo"
+    ],
+    "source": "d3888632def17cc9a83e161f669adc16543e472ffb328c86365b9753894be69e",
+    "stage": "match",
+    "torch": "2.7.1+cu126",
+    "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+  },
+  "solve": {
+    "derivative": "c122782474c71332874a4a1d2d10fe72a1a248177c2d3faba9e16008339efeef",
+    "device": "cpu",
+    "fitter": "05101134e0cf630722b4e2b36fe7316e3ba3b70001b98c9f7ce9daf59806e0ea",
+    "matcher": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+    "modes": [
+      "symmetric_identity",
+      "target_identity",
+      "target_cov",
+      "target_trace",
+      "target_shuffle",
+      "constant_source",
+      "central_target_cov"
+    ],
+    "opencv": "4.12.0",
+    "presets": [
+      "fast",
+      "turbo"
+    ],
+    "source": "d3888632def17cc9a83e161f669adc16543e472ffb328c86365b9753894be69e",
+    "stage": "solve",
+    "torch": "2.7.1+cu126",
+    "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+  },
+  "timing": {
+    "derivative": "c122782474c71332874a4a1d2d10fe72a1a248177c2d3faba9e16008339efeef",
+    "device": "NVIDIA GeForce RTX 4090 D",
+    "fitter": "05101134e0cf630722b4e2b36fe7316e3ba3b70001b98c9f7ce9daf59806e0ea",
+    "matcher": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+    "modes": [
+      "symmetric_identity",
+      "target_identity",
+      "target_cov",
+      "target_trace",
+      "target_shuffle",
+      "constant_source",
+      "central_target_cov"
+    ],
+    "opencv": "4.12.0",
+    "presets": [
+      "fast",
+      "turbo"
+    ],
+    "source": "d3888632def17cc9a83e161f669adc16543e472ffb328c86365b9753894be69e",
+    "stage": "timing",
+    "torch": "2.7.1+cu126",
+    "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+  }
+}
