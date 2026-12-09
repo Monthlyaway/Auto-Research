@@ -2,6 +2,7 @@ import concurrent.futures
 import datetime
 import hashlib
 import io
+from itertools import zip_longest
 import json
 import os
 from pathlib import Path
@@ -32,6 +33,25 @@ BACKOFF_UNTIL = 0.0
 def log(event, **fields):
     print(json.dumps({"time": datetime.datetime.now().astimezone().isoformat(),
                       "event": event, **fields}), flush=True)
+
+
+def trainer_windows(schedule, first_order):
+    """Interleave each active trainer's own 64-batch window in one download queue."""
+    windows, cursors = [], {}
+    for run, label, field in ((RUN, "main", "consumed_in_epoch"),
+                              (ROOT/"refiner-xfeat-star-local-seed66", "xfeat", "cursor")):
+        state_path = run/"progress.json"
+        if (run/"complete").exists() or not state_path.exists():
+            continue
+        state = json.loads(state_path.read_text())
+        epoch, cursor = state["epoch_index"], state[field]
+        cursors[label] = [epoch+1, cursor]
+        if epoch < len(schedule):
+            ranks = slice(cursor, cursor+LOOKAHEAD)
+            rows = schedule[epoch, first_order[ranks]] if epoch == 0 else schedule[epoch, ranks]
+            windows.append(rows.ravel())
+    ids = dict.fromkeys(int(v) for row in zip_longest(*windows) for v in row if v is not None)
+    return ids, cursors
 
 
 def validation_lookahead(train, pending, workers, ready, eligible):
@@ -143,18 +163,16 @@ def run():
     log("depth prefetch started", hostname=os.uname().nodename, workers=6,
         lookahead_pairs=LOOKAHEAD, checksum_control=control)
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as executor:
-        while not (RUN / "complete").is_file():
-            state = json.loads((RUN / "progress.json").read_text())
-            epoch, cursor = state["epoch_index"], state["consumed_in_epoch"]
-            if epoch >= len(schedule):
+        while True:
+            ids, cursors = trainer_windows(schedule, first_order)
+            if not cursors:
                 return
-            current = schedule[epoch][first_order] if epoch == 0 else schedule[epoch]
-            keys = dict.fromkeys(meta[int(i)][1] for row in current[cursor:cursor + LOOKAHEAD] for i in row)
+            keys = dict.fromkeys(meta[i][1] for i in ids)
             missing = [key for key in keys if not (ROOT / "depth" / key).is_file()]
             missing, nval = validation_lookahead(missing, validation, 6,
                 lambda key: (ROOT / "depth" / key).is_file(), lambda key: True)
             if missing:
-                log("priority window", epoch=epoch + 1, cursor=cursor, missing=len(missing), validation=nval)
+                log("priority window", cursors=cursors, missing=len(missing), validation=nval)
                 list(executor.map(fetch, missing))
             time.sleep(8 if not missing else 2)
 

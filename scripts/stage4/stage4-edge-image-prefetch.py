@@ -148,13 +148,10 @@ def run():
               lookahead_pairs=LOOKAHEAD,
               control="four 1024px reference images, optical-flow displacement p99 0.043–0.068 pixels")
     with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-        while not (RUN / "complete").is_file():
-            state = json.loads((RUN / "progress.json").read_text())
-            epoch, cursor = state["epoch_index"], state["consumed_in_epoch"]
-            if epoch >= len(schedule):
+        while True:
+            image_ids, cursors = COMMON["trainer_windows"](schedule, first_order)
+            if not cursors:
                 return
-            current = schedule[epoch][first_order] if epoch == 0 else schedule[epoch]
-            image_ids = dict.fromkeys(int(i) for pair in current[cursor:cursor + LOOKAHEAD] for i in pair)
             needed = [i for i in image_ids
                      if not (ROOT / "gray1024" / meta[i][0]).with_suffix(".npz").is_file()
                      and (ROOT / "depth" / meta[i][1]).is_file()]
@@ -163,7 +160,7 @@ def run():
                 lambda i: (ROOT / "depth" / meta[i][1]).is_file())
             if needed:
                 locations = part_index()
-                LOG_EVENT("priority window", epoch=epoch + 1, cursor=cursor, pending=len(needed), validation=nval)
+                LOG_EVENT("priority window", cursors=cursors, pending=len(needed), validation=nval)
                 list(pool.map(lambda i: load_and_prepare(meta[i], locations), needed))
             time.sleep(5)
 
