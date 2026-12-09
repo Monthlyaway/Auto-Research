@@ -1,0 +1,45 @@
+{
+  "accuracy": {
+    "code": "cf5dfe1ca3607bfc57bf46c326bf3b5b00006c365770ae025003de274068a774",
+    "covariance": "05101134e0cf630722b4e2b36fe7316e3ba3b70001b98c9f7ce9daf59806e0ea",
+    "dfrsc": "bfadc5aeab50362dac4da4200be8eaf31f2911364f30862616949a3eb0c720fc",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "jacobian": "c0622af282b170e30f6aab4f0f08edba7abac6990d6b91c885e73cee832fc6ca",
+    "opencv": "4.12.0",
+    "precise": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+    "solver": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+    "timed": [
+      "raw_7ac_angular_cov",
+      "raw_5pt_angular_cov",
+      "restored_7ac_central_cov",
+      "restored_7ac_angular_cov"
+    ],
+    "torch": "2.7.1+cu126"
+  },
+  "same_device_raw": {
+    "comparison": "cf5dfe1ca3607bfc57bf46c326bf3b5b00006c365770ae025003de274068a774",
+    "compute": "5ecba450e8c483d73f6782d41a1a64219c92cf7a68757096c49e4887d87d94ad",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "opencv": "4.12.0",
+    "solver": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+    "torch": "2.7.1+cu126",
+    "weights": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7"
+  },
+  "timing": {
+    "code": "cf5dfe1ca3607bfc57bf46c326bf3b5b00006c365770ae025003de274068a774",
+    "covariance": "05101134e0cf630722b4e2b36fe7316e3ba3b70001b98c9f7ce9daf59806e0ea",
+    "dfrsc": "bfadc5aeab50362dac4da4200be8eaf31f2911364f30862616949a3eb0c720fc",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "jacobian": "c0622af282b170e30f6aab4f0f08edba7abac6990d6b91c885e73cee832fc6ca",
+    "opencv": "4.12.0",
+    "precise": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+    "solver": "b9a1978852c448685f5144b58021c6f53ec1a69477b21c539f2244d909070f4c",
+    "timed": [
+      "raw_7ac_angular_cov",
+      "raw_5pt_angular_cov",
+      "restored_7ac_central_cov",
+      "restored_7ac_angular_cov"
+    ],
+    "torch": "2.7.1+cu126"
+  }
+}

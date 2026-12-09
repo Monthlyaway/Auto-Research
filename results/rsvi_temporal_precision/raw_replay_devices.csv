@@ -1,0 +1,3 @@
+original_gpu,replay_gpu,pairs,coordinates,affines,precision
+NVIDIA GeForce RTX 4090 D,NVIDIA GeForce RTX 4090 D,600,600,600,600
+NVIDIA GeForce RTX 5090,NVIDIA GeForce RTX 4090 D,1000,0,0,0
