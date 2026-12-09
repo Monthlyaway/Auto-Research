@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from collections import Counter
 
 import matplotlib
 matplotlib.use("Agg")
@@ -26,7 +27,6 @@ def native():
     assert [r["i"] for r in rows] == list(range(1500))
     keys = [tuple(r["names"]) for r in rows]
     # The release contains a different presentation order from the RoMa lists.
-    from collections import Counter
     assert Counter(keys) == Counter(map(tuple, manifest[["image1","image2"]].values))
     table = pd.DataFrame([dict(i=r["i"], first=r["names"][0], second=r["names"][1], points=r["points"],
                                error=r["error"]) for r in rows])
@@ -41,6 +41,32 @@ def native():
         summary[f"auc{k}"] = v
     pd.DataFrame([summary]).to_csv(OUT/"native-mega.csv", index=False)
     print(summary)
+
+
+def native_scan():
+    run = Path("outputs/stage4-xfeat-native-scannet")
+    config = json.loads((run/"config.json").read_text())
+    summary = pd.DataFrame(json.loads((run/"scores.json").read_text()))
+    with np.load("data/scannet1500/test.npz") as data:
+        keys = data["name"]
+    rows = []
+    for i, key in enumerate(keys):
+        rec = json.loads((run/f"{i:04d}.json").read_text())
+        assert rec["i"] == i and rec["key"] == key.tolist()
+        for th, e in zip(config["cutoffs"], rec["errors"], strict=True):
+            rows.append(dict(i=i, scene=int(key[0]), sub=int(key[1]), frame_a=int(key[2]), frame_b=int(key[3]),
+                             cutoff=th, points=rec["points"], error=e))
+    df = pd.DataFrame(rows)
+    assert len(df) == 1500*12 and len(summary) == 12 and summary.primary.sum() == 1
+    for row in summary.itertuples():
+        subset = df[df.cutoff == row.cutoff]
+        assert len(subset) == row.pairs and int(subset.error.isna().sum()) == row.failures
+        for k in (5, 10, 20):
+            np.testing.assert_allclose(100*auc(subset.error.fillna(90.), k), getattr(row, f"auc{k}"))
+    df.to_csv(OUT/"native-scan-trials.csv.gz", index=False, compression=dict(method="gzip", mtime=0))
+    summary.to_csv(OUT/"native-scan.csv", index=False)
+    freeze(OUT/"native-scan-config.json", config)
+    print(summary[summary.primary].to_string(index=False))
 
 
 def curves():
@@ -116,5 +142,5 @@ def monitor():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["native","curves","monitor"])
-    {"native":native, "curves":curves, "monitor":monitor}[parser.parse_args().mode]()
+    parser.add_argument("mode", choices=["native","native-scan","curves","monitor"])
+    {"native":native, "native-scan":native_scan, "curves":curves, "monitor":monitor}[parser.parse_args().mode]()
