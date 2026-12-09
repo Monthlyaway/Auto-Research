@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 from time import perf_counter
+from runpy import run_path
 
 import cv2
 import numpy as np
@@ -17,8 +18,10 @@ from rsvi_loma import AffineLoMaB, LoMa
 from rsvi_patch2pix import load as load_p2p, SHA
 from rsvi_romav2 import RoMaV2
 from scannet_transfer_match import sparse_updates
-from romav2.benchmarks.mega1500 import Mega1500
+import romav2
 from romav2.geometry import compute_relative_pose, compute_pose_error, estimate_pose_cv2_ransac
+
+Mega1500 = run_path(str(Path(romav2.__file__).parent/"benchmarks/mega1500.py"))["Mega1500"]
 
 ROOT = Path("data/megadepth")
 OUTPUT = Path("outputs/stage3-mega")
