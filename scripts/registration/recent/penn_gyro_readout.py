@@ -22,7 +22,7 @@ from rsvi_two_frame import SCALES, bearings, robust_residual, tangent_basis
 
 AXES = {"row":1, "column":0}
 DURATIONS = (0,1,-1,2,-2,4,-4)  # units of 1/120 second
-CACHE = Path("outputs/penn-gyro-readout")
+CACHE = Path("outputs/penn-gyro-readout-v2")
 
 
 @lru_cache(maxsize=8)
@@ -129,7 +129,6 @@ def read_pair(sensor,seq,i,gap):
     delta=np.eye(2)*.01
     grad=np.stack([(cam.project(pixels+d)-cam.project(pixels-d))/(.02*WH) for d in delta],axis=-1)
     tile=np.floor(pixels[:,0,:]/(SIZE/4)).astype(int).clip(0,3).sum(axis=1)%2
-    assert (np.bincount(tile,minlength=2)>=8).all()
     start=np.array(far["model"]) if far["valid"] else None
     if start is not None:
         start[3]/=np.linalg.norm(start[3])
@@ -148,7 +147,7 @@ def work(job):
         row=dict(name=name,axis=axis,units=units,shuffle=shuffle)
         if stage=="calibrate":
             loss=None
-            if start is not None and available:
+            if start is not None and available and (np.bincount(tile,minlength=2)>=8).all():
                 data=geometry(obs,axis,units,shuffle)
                 error=np.empty(len(tile))
                 for hold in (0,1):
@@ -163,7 +162,7 @@ def work(job):
         rows.append(dict(row,ms=1000*(perf_counter()-tic)))
     tmp=dst.with_suffix(".partial")
     tmp.write_text(json.dumps(dict(sensor=sensor,sequence=seq,frames=[i,i+gap],stamps=stamps,valid=start is not None,
-                                   imu_covered=bool(available),rates=obs[3].tolist(),rows=rows),allow_nan=False)+"\n")
+                                   imu_covered=bool(available),tile_support=np.bincount(tile,minlength=2).tolist(),rates=obs[3].tolist(),rows=rows),allow_nan=False)+"\n")
     tmp.replace(dst)
 
 

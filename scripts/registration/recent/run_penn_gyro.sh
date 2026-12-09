@@ -8,7 +8,7 @@ for sensor in tango_bottom c2; do
     seqs=(as af)
     if [[ $stage == test ]]; then seqs+=(bs bf); fi
     for seq in "${seqs[@]}"; do
-      cell=outputs/penn-gyro-readout/$stage/$sensor/$seq
+      cell=outputs/penn-gyro-readout-v2/$stage/$sensor/$seq
       if [[ -s $cell/complete ]]; then continue; fi
       until [[ -s outputs/penn-precision/$sensor/$seq/complete ]]; do sleep 10; done
       cmd=(.venv/bin/python scripts/registration/recent/penn_gyro_readout.py "$stage" "$sensor" "$seq")
