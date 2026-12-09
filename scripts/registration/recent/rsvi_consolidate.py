@@ -25,6 +25,8 @@ CASES={
     "rsvi_romav2_confirm":("RoMa v2",{"7ac_affine_lm":"7-AC affine LM","gs_example":"GS five-point","physical":"Two-image angular fit",
                     "permuted":"Permuted rows","pose_only":"Central refit"}),
     "rsvi_constant_romav2_confirm":("RoMa v2",{"rate_symmetric":"SOFT2-RS motion equation"}),
+    "rsvi_covariance_confirm":("RoMa v2",{"angular_cov":"Covariance-weighted angular fit","central_cov":"Covariance-weighted central fit",
+        "angular_identity":"Angular fit with row derivatives","angular_trace":"Angular fit with isotropic uncertainty"}),
     "rsvi_da3_confirm":("RoMa v2",{"reposed_shift_direct":"RePoseD scale + shifts","reposed_scale_direct":"RePoseD scale",
                     "da3_physical":"Two-image angular fit, DA3 start","da3_direct":"Direct DA3","reposed_shift_physical":"Two-image angular fit, RePoseD start"}),
 }
@@ -34,11 +36,14 @@ def read_results(root):
     frames,manifest=[],[]
     for name,(matcher,names) in CASES.items():
         f=root/name/"pairs.csv.gz"
-        d=pd.read_csv(f)
+        d=pd.read_csv(f,low_memory=False)
         d=d[d.camera.eq("cam1") & d.method.isin(names)].copy()
         if "clock" in d:d=d.query("clock=='center'").copy()
         if "truth_available" in d: assert d.truth_available.all()
         assert set(d.method)==set(names)
+        if name=="rsvi_covariance_confirm":
+            d["match_gpu"]=d.gpu
+            d["pipeline_ms"]=d.match_ms+d.initial_ms+d.ms
         if "depth_gpu" not in d:d["depth_gpu"]=""
         d["depth_gpu"]=d.depth_gpu.fillna("")
         d["method"]=d.method.map(names)
@@ -91,24 +96,26 @@ def run(a):
     contrasts=[]
     for k in (5,10,20):
         w=s.groupby(["sequence","matcher","method"])[f"auc{k}"].mean().unstack(["matcher","method"])
-        for fam in ("AffineLoMa-B","RoMa","RoMa v2"):
-            main=w[fam,"Two-image angular fit"]
+        primaries=[(fam,"Two-image angular fit") for fam in ("AffineLoMa-B","RoMa","RoMa v2")]
+        primaries.append(("RoMa v2","Covariance-weighted angular fit"))
+        for fam,candidate in primaries:
+            main=w[fam,candidate]
             for family,name in w:
-                if family not in (fam,"DA3") or name=="Two-image angular fit":continue
+                if family not in (fam,"DA3") or name==candidate:continue
                 delta=(main-w[family,name]).to_numpy()
                 idx=np.random.default_rng(248).integers(len(delta),size=(5000,len(delta)))
                 ci=np.quantile(delta[idx].mean(axis=1),[.025,.975])
-                contrasts.append(dict(matcher=fam,reference_matcher=family,reference=name,threshold=k,change=delta.mean(),
+                contrasts.append(dict(matcher=fam,candidate=candidate,reference_matcher=family,reference=name,threshold=k,change=delta.mean(),
                                    lo=ci[0],hi=ci[1],wins=int((delta>0).sum()),recordings=len(delta)))
     pd.DataFrame(contrasts).to_csv(out/"paired_recordings.csv",index=False)
     fig,(one,two)=plt.subplots(1,2,figsize=(11,4.4),width_ratios=[1.12,1],layout="constrained")
     main=macro.reset_index()
-    main=main[main.method.isin(["Dai 20-point","7-AC full compute","7-AC affine LM","Central refit","Two-image angular fit","DFRSC + 7-AC","SOFT2-RS motion equation"])]
+    main=main[main.method.isin(["Dai 20-point","7-AC full compute","7-AC affine LM","Central refit","Two-image angular fit","DFRSC + 7-AC","SOFT2-RS motion equation","Covariance-weighted central fit","Covariance-weighted angular fit"])]
     main.pivot(index="method",columns="matcher",values="auc5").plot.barh(ax=one,color=["#8d9698","#527787","#bd652e"],width=.78)
     one.set(xlabel="Pose AUC@5°",ylabel="",xlim=(0,1))
-    r=s.query("matcher=='RoMa' and method in ['7-AC affine LM','Two-image angular fit','DFRSC + 7-AC']")
-    r.groupby(["sequence","method"]).auc5.mean().unstack().plot(ax=two,marker="o",color=["#777777","#2e718f","#bd652e"])
-    two.set(xlabel="TUM-RSVI cam1 recording",ylabel="Pose AUC@5°",ylim=(0,1),xticks=range(3,11))
+    r=s.query("matcher=='RoMa v2' and method in ['7-AC affine LM','Two-image angular fit','Covariance-weighted central fit','Covariance-weighted angular fit']")
+    r.groupby(["sequence","method"]).auc5.mean().unstack().plot(ax=two,marker="o",color=["#777777","#2e718f","#997aaa","#bd652e"])
+    two.set(title="RoMa v2 precise",xlabel="TUM-RSVI cam1 recording",ylabel="Pose AUC@5°",ylim=(0,1),xticks=range(3,11))
     two.legend(fontsize=8)
     fig.savefig(out/"rolling_pose.png",dpi=180)
     print(summary[["matcher","method","auc5","auc10","auc20"]].round(3).to_string(index=False))

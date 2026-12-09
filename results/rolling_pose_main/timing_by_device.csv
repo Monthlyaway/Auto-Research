@@ -33,8 +33,16 @@ RoMa,"Two-image angular fit, five-point start",NVIDIA GeForce RTX 4090 D,,1000,6
 RoMa,"Two-image angular fit, five-point start",NVIDIA GeForce RTX 5090,,600,623.2410296652233
 RoMa v2,7-AC affine LM,NVIDIA GeForce RTX 4090 D,,600,618.1116970255971
 RoMa v2,7-AC affine LM,NVIDIA GeForce RTX 5090,,1000,529.2300346773118
+RoMa v2,Angular fit with isotropic uncertainty,NVIDIA GeForce RTX 4090 D,,600,653.2996967434883
+RoMa v2,Angular fit with isotropic uncertainty,NVIDIA GeForce RTX 5090,,1000,600.5430519289803
+RoMa v2,Angular fit with row derivatives,NVIDIA GeForce RTX 4090 D,,600,660.8192091807723
+RoMa v2,Angular fit with row derivatives,NVIDIA GeForce RTX 5090,,1000,610.6837207626086
 RoMa v2,Central refit,NVIDIA GeForce RTX 4090 D,,600,629.9883145838976
 RoMa v2,Central refit,NVIDIA GeForce RTX 5090,,1000,568.8628917414462
+RoMa v2,Covariance-weighted angular fit,NVIDIA GeForce RTX 4090 D,,600,650.7889367640018
+RoMa v2,Covariance-weighted angular fit,NVIDIA GeForce RTX 5090,,1000,599.3632993631763
+RoMa v2,Covariance-weighted central fit,NVIDIA GeForce RTX 4090 D,,600,627.9909070581198
+RoMa v2,Covariance-weighted central fit,NVIDIA GeForce RTX 5090,,1000,566.9093304750277
 RoMa v2,GS five-point,NVIDIA GeForce RTX 4090 D,,600,468.1918052956462
 RoMa v2,GS five-point,NVIDIA GeForce RTX 5090,,1000,382.3406380688539
 RoMa v2,Permuted rows,NVIDIA GeForce RTX 4090 D,,600,655.2696470171213
