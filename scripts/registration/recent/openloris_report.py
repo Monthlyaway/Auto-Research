@@ -19,10 +19,20 @@ def report(a):
         cfg=json.loads((folder/"config.json").read_text())
         configs[tag]=cfg
         assert int((folder/"complete").read_text())==len(cfg["selection"]["pairs"])==256
+        if a.planar_readout:
+            extra=a.root/"openloris-planar-readout"/tag
+            extra_cfg=json.loads((extra/"config.json").read_text())
+            assert int((extra/"complete").read_text())==256 and extra_cfg["parent"]==cfg
+            configs[tag+"/planar_readout"]=extra_cfg
         targets=json.loads((a.root/"openloris-rs"/tag/"targets.json").read_text())
         for i,(pair,truth) in enumerate(zip(cfg["selection"]["pairs"],targets["relative"],strict=True)):
             pred=json.loads((folder/f"{i:03d}.json").read_text())
             assert pred["i"]==i and pred["pair"]==pair and len({v["method"] for v in pred["rows"]})==10
+            if a.planar_readout:
+                addition=json.loads((extra/f"{i:03d}.json").read_text())
+                assert all(addition[k]==pred[k] for k in ("i","pair","match_ms"))
+                assert {v["method"] for v in addition["rows"]}=={"planar_yaw","planar_repeated","planar_shuffle","planar_free_rates"}
+                pred["rows"].extend(addition["rows"])
             common=all(p is not None and np.linalg.norm(np.asarray(p)[:3,3])>1e-8 for p in truth.values())
             for label,gt in truth.items():
                 if gt is None: continue
@@ -60,6 +70,9 @@ def report(a):
     s.to_csv(out/"scores.csv",index=False)
     names=["physical_500","effective500","physical_5000","upright_planar_2pt"]
     refs=["central_500","central_5000","far_5pt","magsac_5pt","shuffle_500","upright_planar_2pt","physical_5000"]
+    if a.planar_readout:
+        names=["planar_yaw","planar_free_rates"]
+        refs=["planar_repeated","planar_shuffle","upright_planar_2pt","physical_500","effective500","magsac_5pt"]
     contrasts=[]
     for (gap,stamp,support),g in s.groupby(["gap","reference","support"]):
         for metric in ("auc5","auc10","auc20","rotation_auc5"):
@@ -78,7 +91,10 @@ def report(a):
     d.query("reference=='nominal'").groupby(["gpu","gap","method"])[["match_ms","initial_ms","fit_ms","pipeline_ms"]].median().to_csv(out/"timing.csv")
     w=s.query("reference=='nominal' and support=='all'").groupby(["gap","method"]).auc5.mean().unstack()
     fig,ax=plt.subplots(figsize=(7.5,4),layout="constrained")
-    w[["magsac_5pt","far_5pt","central_500","physical_500","effective500","upright_planar_2pt"]].plot(marker="o",ax=ax)
+    display=["magsac_5pt","far_5pt","central_500","physical_500","effective500","upright_planar_2pt"]
+    if a.planar_readout:
+        display=["upright_planar_2pt","planar_yaw","planar_shuffle","planar_free_rates","physical_500","effective500"]
+    w[display].plot(marker="o",ax=ax)
     ax.set(xlabel="D435i color frame separation",ylabel="Recording-macro pose AUC@5°",xscale="log",ylim=(0,1))
     ax.set_xticks(w.index,w.index.astype(str))
     ax.legend(fontsize=8,ncol=2)
@@ -91,4 +107,5 @@ if __name__=="__main__":
     p.add_argument("--sequences",nargs="+",type=int,required=True)
     p.add_argument("--root",type=Path,default=Path("outputs"))
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--planar-readout",action="store_true")
     report(p.parse_args())
