@@ -28,12 +28,13 @@ def digest(path):
 
 
 def fetch():
-    for key,sha in FILES.items():
+    extra={"tools/misc/tags.txt":"655fd09462b687f29774786b4ee10dd677600b4355ff1665ee7adf5a265c03da"}
+    for key,sha in (FILES|extra).items():
         path=ROOT/key
         path.parent.mkdir(parents=True,exist_ok=True)
         if not path.exists():
             tmp=path.with_suffix(".part")
-            subprocess.run(["curl","-fsSL","--retry","5","--proxy","http://127.0.0.1:7897",GIT+key,"-o",str(tmp)],check=True)
+            subprocess.run(["curl","-fsSL","--retry","5","--retry-all-errors","--proxy","http://127.0.0.1:7897",GIT+key,"-o",str(tmp)],check=True)
             assert digest(tmp)==sha
             tmp.replace(path)
         assert digest(path)==sha
