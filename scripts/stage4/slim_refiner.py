@@ -20,8 +20,8 @@ from train_uncertainty import LocationScale, objective, predict_covariance
 from mega_uncertainty import central
 from mega_pose import compute_pose_error, estimate_pose_cv2_ransac
 from rsvi_pose_report import auc
-from loma import AffineLoMaB
 from loma_gray import GrayLoMa
+from slim_feature_cache import CachedGrayLoMa
 
 OUT = STORE / "refiner-affineloma-seed66"
 SOURCE = Path("artifacts/recent/SLiM/source")
@@ -64,13 +64,13 @@ class Examples:
     def __init__(self):
         self.images = json.loads((PLAN/"images.json").read_text())
         torch.hub.set_dir(str(Path("checkpoints/modern/hub").resolve()))
-        self.parent = GrayLoMa(AffineLoMaB()).eval().requires_grad_(False)
+        self.parent = CachedGrayLoMa().eval().requires_grad_(False)
 
     @torch.no_grad()
     def pair(self, ids, seed, training):
         a,b = (read_view(self.images[int(i)], training) for i in ids)
         torch.manual_seed(seed)
-        p,q,jac = self.parent.match(a[0],b[0],return_affine=True)
+        p,q,jac = self.parent.match_cached((a[0],b[0]),[self.images[int(i)][0] for i in ids])
         valid = np.isfinite(jac).all((1,2))
         for points,view in zip((p,q),(a,b),strict=True):
             valid &= ((points>=0)&(points<view[1])).all(1)
@@ -167,6 +167,7 @@ def train():
              parent_adapter=digest(Path(GrayLoMa.detect_and_describe.__wrapped__.__code__.co_filename)),model_source=digest(Path(LocationScale.forward.__code__.co_filename)),trainer=digest(Path(__file__)),
              supervision=digest(Path(WARP.__code__.co_filename)),frontend_weights={name:digest(Path("checkpoints/modern/hub/checkpoints")/name)
                         for name in ("affine_loma_B.pth","dad.pth","dinov2_vitl14_pretrain.pth")},torch=str(torch.__version__),gpu=torch.cuda.get_device_name(),
+             feature_cache="lossless per-image native tensors; training and validation only",
              hostname=socket.gethostname(),git=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip())
     if (OUT/"config.json").exists():
         stored=json.loads((OUT/"config.json").read_text())

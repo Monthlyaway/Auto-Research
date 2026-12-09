@@ -11,7 +11,6 @@ import torch
 from loma_gray import GrayLoMa
 from loma import AffineLoMaB
 from openloris_office import digest,freeze
-from slim_images import output_path
 from slim_plan import STORE,save_json
 
 
@@ -81,12 +80,14 @@ def build():
     model=CachedGrayLoMa().eval()
     required=set((STORE/"required-images.txt").read_text().splitlines())
     root=STORE/"gray1024"
+    lookup={Path(key).with_suffix(".npz").as_posix():key for key in required}
+    assert len(lookup)==len(required)
     seen=set()
     while len(seen)<len(required):
         # Scandir on the DSM mount is much cheaper than 70k remote stat calls per poll.
         for path in root.glob("*/images/*.npz"):
-            name=path.relative_to(root).with_suffix(".jpg").as_posix()
-            if name in seen or name not in required:
+            name=lookup.get(path.relative_to(root).as_posix())
+            if name is None or name in seen:
                 continue
             if not model.cache_path(name).exists():
                 with np.load(path) as z:
