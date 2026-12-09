@@ -1,0 +1,386 @@
+{
+  "outputs/rsvi-spatial-gate/bonn/balloon/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "9fea6800b4dadaf08e5d59f039f4a9a9e54fc54fe6570f320660a5fc70dc4580",
+    "selection_sha": "6e5b206c99cd2433847985e2c93d1f9da1100596e397abfe6fbfb070ec814162",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/balloon/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "16842dd13629af2c411f83706f62767412a4603416611804c67c28b25941b36e",
+    "selection_sha": "f6f15a78a204dd7a99e4507aa3c1235df879fd2db241be27fae781b674f5049c",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/balloon2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "d2aee7e450c1d2cb95080220eeb9043b3ae0e515dd7f7e33a05809e2eb5d36df",
+    "selection_sha": "7855ba4fe115f4cc3dc3d724d479501b9162618c17f35bcad4f794054ff0c2c5",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/balloon2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "278a818b8a4601927f5a7effd6f73794afc78e949dadeae9fd7400dc7accb249",
+    "selection_sha": "014ea1888601aab707717ee07db054242e7c1b85c0fe0659de71dc9959896e7f",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/balloon_tracking/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "9b1939aacd80c4edbfbb89133ccd631a8a5a972682b7bc5a17b8fbe5c4502034",
+    "selection_sha": "352062d5d9830d8f52cd315044ffe7c3105e8d1e7c0dcdb2194f94ce2dfe2454",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/balloon_tracking/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "d1980c1688648c03718b2843cd388aa4f275d734fa6ab63e87fa8cb7e4999298",
+    "selection_sha": "43f03430c74cebc853123af2f0e8450807c59c596c6834097c1839e8599d628e",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/balloon_tracking2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "be0e5632bce81496d7fa840cf1d61b6c43e633cd49271d4d690e8d5eba9c8339",
+    "selection_sha": "7683a624e622774a1c4fee327f2510d2327cde3ec6c35959b4d35770f7eb2cf9",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/balloon_tracking2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "daa4b02da34a957f590459874637d071eaea8bb45043022a22d1e4a6ad2b6f93",
+    "selection_sha": "e2e8dfd1cb0514b6ca1cdc6526286fd9815621e3ce2ad25ee0478b777cb48139",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/crowd/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "7217c2d8f61c2155e79b13369b8cf948856346ef08513c5ac36aac4d6a5ee308",
+    "selection_sha": "e155ad407617b21d37e4e45c0a1beeaa446225e3b31d7f1f7da5097374cb51d5",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/crowd/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "0dfe609f01c573faacaa8c0a28778091cc0c2695779a26eccb2b11413219bda7",
+    "selection_sha": "653acade04605f5c75ce896025424d31f058dcae6c6295393786a4b265641335",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/crowd2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "9b6403786bf6d135c4e232ea2e3bd814131933611806d043d6c3f9c241592a4f",
+    "selection_sha": "75bddd885e4947d2a40e72a24f2e6b916921a8d68ae74a5303b8db351b24cc46",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/crowd2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "31fae5d9fcf5d9a67e65fc0dcabb61ca796ab8491fbcb48d49486665d8b93b6b",
+    "selection_sha": "b89cadab9e892d6bfde69c76e8bed5784cad691a3256714372f9277ffd03679d",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/crowd3/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "6a5092f5f64ee597c6796250ed1060c89db6eb6ea815391da1ccff20df3b5163",
+    "selection_sha": "a73b46a9f642a2a3a013269ac6dc13d2fadc58e5451a0d75723795357336b8b3",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/crowd3/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "ec60122f7db978c61d54aeba15619881ff37fc5c836e33ccc138d6337fad44b8",
+    "selection_sha": "45030decf7eb0e7274d3d5b13c0c726fd4ff8c99cb132c9e7807c3a1b7d118b6",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/kidnapping_box/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "ecc2c08fd7b55dd2dc41880335266d3087a9afe48272706d05ffbeb923ea0c57",
+    "selection_sha": "898170e367c1f7873264e1470d84a85083203289eca551a222b3c42360620cd0",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/kidnapping_box/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "a53c299df573fcc003f9f7d27dd8c1d4ca90c047264a049f4439d938ab69155b",
+    "selection_sha": "e1bc672b767cbad694053f787dc2965accb0d67e78ba3b726378b66ab88418da",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/kidnapping_box2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "e811f5acf5c7b020e15f5334360eee68ccdc0c88a0bedd3e48ae3f5ffb6ba559",
+    "selection_sha": "77a5d20706d5616e42c1f78f5a873aea141af2d8e79d493c1ae0eeec99843713",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/kidnapping_box2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "b936825d75b8302a21ac66b976c008e3b4c7c02c4a3d0292203eb2d83689b63a",
+    "selection_sha": "8a75c5ca6fe6526c0c9fb8da59f8fcaddf38c62e40ac558d37a8b7152e343157",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/moving_nonobstructing_box/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "eeeab957980ca6deac90df1b10efc87688052b24c500d66ac88897ac0fd34680",
+    "selection_sha": "f329f90617fb63d004acdeb78930ddebfe65701443194bd0076ab31b004a4854",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/moving_nonobstructing_box/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "f56f4dc3341f5d8f9ef3ba79c0463904dafbf7db6e83acb0135ef0facaf11369",
+    "selection_sha": "71a353fec825ed7c9b85cecafd25f74c524ed4ace3d9bf6825aab1a3c09251d8",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/moving_nonobstructing_box2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "903f3c5fc95264a25445971a7307993881d499e180cce11e4842d1efa5f1e685",
+    "selection_sha": "449cb2246450bda35eafd578bcd37c5149acff67d8c8e33d91490f256101bb00",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/moving_nonobstructing_box2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "45596a6bddf868b561873fa948b005892c1e677f8c36c2465760c1eb3bf23ab5",
+    "selection_sha": "61fa604debd493d1350c962ae627b84dd8045f00ed69aa819bc819d5ffccea9a",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/moving_obstructing_box/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "c76a3213bf0ecf22096ed33e8deb34affd0be1d39b2ce8d72ac1fa10da90e2c5",
+    "selection_sha": "7036fae973272859eb9451f69f561704bb677e836644ca25a669eb2e470133f9",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/moving_obstructing_box/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "8fd72f5a764987fc400fdca2918ad74cca378392cbf9cbd3ffc63cd0b5dfc5a1",
+    "selection_sha": "b12a5092969b29f3d74688e9b921483950e56d78ea92f474067a4e0bfb86f7d7",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/moving_obstructing_box2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "44fbb25d5ce3ff962f51d5f480b6adc3d833fa6c295c043a85d50cf1396e1353",
+    "selection_sha": "dab7cfd4d70062df9fc93ce0af7b5e62a71bc8ce8d8f41c46da3ea6d37745d32",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/moving_obstructing_box2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "11582962ed6ada37739c7f8857995c0e43c7b71d6d88b1247d7ae0ed2c8e78ac",
+    "selection_sha": "c7a87c757f513ede60e6c197c7645e1e2bfe32cced38a64b2872edf885252fd4",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/person_tracking/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "b84c73980f2dd0911eb3774e6e1d252038905b1e396646d02c13a886a63e9d45",
+    "selection_sha": "4adb45cda4788a07cc6ccb52509030ecd287788aefee52f48c5ec7390db02469",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/person_tracking/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "524b91387d37e7df8cdfc9292df5463bdd70323e483e03346ce3295dc6febcd4",
+    "selection_sha": "2bad02d5085322ea24d4280db568ad8e4da467548df900a9729caae1f35816e7",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/person_tracking2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "9b9c7dc6b30755e4a4c03529aafbc6c7a031f4ad701fc1984021ddb8704a778c",
+    "selection_sha": "b80edb28ca302a99cc8a26de5fbbf00c9914dc37b71442c90540f572a0ae9217",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/person_tracking2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "3c6a967a87494bbe16fb4797efb2a073dc6ab7df24aa404a43d695b003398c78",
+    "selection_sha": "b69b8bf1847930cdd7a19bd3d7c16d5fd6db59d1d99159d9d425bfe29400529e",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/placing_nonobstructing_box/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "ae578887d481af7730aa3020df49aca78dea394425e7b0471f2789ab1abbb1f5",
+    "selection_sha": "13be7c95f1caa60da9a8c11806ada56f31116e6651b8507652658c13a79162f2",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/placing_nonobstructing_box/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "ad99248746e1d0922159b555f85c59cb89a467f648255510c247c9e093cc086c",
+    "selection_sha": "412c8bd3c275ef198b1eca93fbb211922058d96f95dc509c37d396bb45703f6d",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/placing_nonobstructing_box2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "b54e427275897161d9a8a460f40ed6eb817f30acd63a992a8acb5d86fd2ec5b7",
+    "selection_sha": "dbdb0aa49aef94d237e01d30aa31370b3005da8454d8e5badf6cd00a267e7c65",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/placing_nonobstructing_box2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "0d9373fc9e6f1d02061e8060f58b1629fc18f4bf9f81822893b390a1c6b3b7e2",
+    "selection_sha": "bd36e194226db38597d61a95e188a9a7ec9192617a9c07ed44b72367801397b0",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/placing_nonobstructing_box3/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "f3e72ad9edc75f021cb757b3e6d68d5d13e0142b1f6cb677bf50fdf3ee65af5d",
+    "selection_sha": "58b5fe720964d32d60b6c89626e80f15535fd07952116e6be13f634328653005",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/placing_nonobstructing_box3/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "ab8ce8be98a95b9f92380673ab50dbe5c885b3001d39bf2b20e6fa55f05e9437",
+    "selection_sha": "abe224edda87a51a95eadda87eed415028e96447275a92640d656280281d8772",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/placing_obstructing_box/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "639c20e098931f8bdfd134d40635549775e76607c2dddd77546b2b3f83d06fc3",
+    "selection_sha": "e431784401db2d007292d9b225283d10ac45c4f221d2c5c38e67312d98c089ff",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/placing_obstructing_box/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "7dae8f76c7068aa4074888c64f80ad4fcfb37adfd90cc2d1a70373363ba4ba0b",
+    "selection_sha": "3e0ed59e0497372c3d413ee4e77fbf9e7e79d8bad9ca8a80d37cff786b78f757",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/removing_nonobstructing_box/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "1f34bd343c5382e2dbda3832a620d9d6de2e14690672fca935ee5ff462ac974e",
+    "selection_sha": "32ba764d5f197c935a929c927f179b2a522f54cb6b2110acc2fbe83fb5a046bd",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/removing_nonobstructing_box/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "9675865cb57200deec2eb14eb9cd24b84cf6d02a29ac9ad1c8ac62f0c91dcc3a",
+    "selection_sha": "2ba25d96cf67b50dd3b84c69e25f987eddabf0ed46e014535ae48582177e9fdb",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/removing_nonobstructing_box2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "71f3a3b8fd35451c5c7030a6090b1f5ee5df7103bc34cddbcc803df8fb9351b5",
+    "selection_sha": "34948790cf1eef49978ae67f3fbd0f191daa3965e905d33bc1c3f5d09f9e1167",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/removing_nonobstructing_box2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "7a6173b384850a35040f64f5693b8aff38bb2bc3d13e5b04b244e728656baf3c",
+    "selection_sha": "1b762b5c7a7f2c168c1e4d808519a3229ba1b7af8a8f1a9e678e4624280d6f1f",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/removing_obstructing_box/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "37503d6971ed8baa71ff60269014bdcd26497c39ea9e7c488b55402503afce9c",
+    "selection_sha": "a7feeebb187039f0edf494014268a542ec071c2fff32acc166df762fe41424d0",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/removing_obstructing_box/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "2e230a2e8a9fa76ef637a8ef78763c63f8ce5c57d4d286a9168d80dce29f73c7",
+    "selection_sha": "7bfdc41ba260814277f9b503e9cfc2f6cd3838bfa9a1d44a535e49c1a7907386",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/synchronous/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "a4105d4e6ebc7ec69cf0c3bd2588b26d66d8241d54e59a356a8d66e6e654920d",
+    "selection_sha": "c1c8a1cb7dd16db412fde03e21c3f073922bc416d33ae83378bc03a6596eadf0",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/synchronous/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "bef5423c386e3083ccc614172ad768eb5934414b6ded97c0015d3dae25368045",
+    "selection_sha": "11fcd7a103945a6ae8d348372980be2b8148860103f692e075eff44e673a56de",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/synchronous2/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "53eeff9b3b9df1170ba6fee410c48030bfb21d036573b9aa071b55d051ca7005",
+    "selection_sha": "4353cca34accb257f1a20f901147295b5753ccee8124389d974959da306a214b",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/synchronous2/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "773eb65e04acb453506e3ae54e7cd1b8f4eef3c5f49591bc66dfa28d6a8c62da",
+    "selection_sha": "adf30b6394d252ecfcce6ecffcc65811a94495534eace0b27ad32d7b05d63937",
+    "workers": 4
+  }
+}

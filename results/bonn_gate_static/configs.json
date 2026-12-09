@@ -1,0 +1,34 @@
+{
+  "outputs/rsvi-spatial-gate/bonn/static/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "047ddd132aa88460a15ee7393eac8a4b27bd548af93db38e22babda8ea11aa1a",
+    "selection_sha": "f9b0c7821561c55c6c5a620dee66ab3d9ea66360e2a9d2db22d50591df394b91",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/static/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "56f300933963d8ed2fb5d8cac90a2feb0314a9cec525c019658f4681241fe603",
+    "selection_sha": "94b66634d4cac0bebbff9f99c772645cc2074d99611362b7d7d00b21a2cbe092",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/static_close_far/stride10": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "d5ddbbcf7cad45a97d312e52dc7c59455db10249b4d7b187c0e6c7e09a3854c2",
+    "selection_sha": "329d5f14eb73f7588a753b5eda19e3425fc9954494e8ec8e47072c935935736e",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/bonn/static_close_far/stride20": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "7e332db05df4badd04739e6e7c0404f6d595abefbc4498da118a7f5da764a76b",
+    "selection_sha": "417b9b0606d100cce12ca41dfa0d2d51afa8f6930f840dd398c1ae54b36ec1bd",
+    "workers": 4
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "outputs/rsvi-spatial-gate/office/office1-1": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "86b21929db37f7aef60baee54a19c1bc6e90e5a32401c620d0c44f32818dc8ab",
+    "selection_sha": "6aae6d11e22b669f3e568d363764607d4e9ec6507d21a0db92fd5986bc8b1550",
+    "workers": 4
+  }
+}

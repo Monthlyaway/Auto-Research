@@ -1,0 +1,18 @@
+{
+  "outputs/rsvi-spatial-gate/tum/seq1": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "b29b311d52fd114c7c0d44231812c552d909fd686b905fec63338736a54c2cb7",
+    "selection_sha": "60ff1b96c885e45870e348a4fd5de9271c3a22076f9d7c308ee53dff73dc8c49",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/tum/seq2": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "94cc27a11d636a1ed7b3689280d6e37b99531a9622884fa5c87a7dedd01d99d3",
+    "selection_sha": "c33d164965f65051c8bcfdb78b9483f136d280b7b4c533bda75d702bb29afe78",
+    "workers": 4
+  }
+}
