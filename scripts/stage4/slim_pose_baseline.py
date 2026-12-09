@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+from runpy import run_path
 from time import perf_counter
 
 import cv2
@@ -15,7 +16,7 @@ from configs.cfg_outdoor_test import get_cfg_defaults as outdoor
 from openloris_office import digest, freeze
 
 sys.path.insert(0,str(Path("artifacts/recent/romav2/source/src").resolve()))
-from romav2.benchmarks.mega1500 import Mega1500
+Mega1500=run_path("artifacts/recent/romav2/source/src/romav2/benchmarks/mega1500.py")["Mega1500"]
 from romav2.geometry import compute_pose_error,compute_relative_pose,estimate_pose_cv2_ransac,pose_auc
 
 
@@ -54,7 +55,7 @@ def run(benchmark):
         inputs="outdoor long edge 1184, indoor 640x480, valid canvas mask; indexed coordinates mapped to RoMa evaluation chart",
         solver="released RoMa v2 five-point 0.5 px confidence .99999; five shuffles, failures 90deg",
         budgets=["all released valid matches",500],torch=str(torch.__version__),gpu=torch.cuda.get_device_name(),
-        source=digest(Path(__file__)),matcher=digest(Path(match_slim.__code__.co_filename)),opencv=cv2.__version__,
+        source=digest(Path(__file__)),matcher=digest(Path(match_slim.__wrapped__.__code__.co_filename)),opencv=cv2.__version__,
         release_solver=digest(Path(estimate_pose_cv2_ransac.__code__.co_filename)))
     freeze(out/"config.json",report)
     for i,(key,files,ks,truth) in enumerate(pairs(benchmark)):
