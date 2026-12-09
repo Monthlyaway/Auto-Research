@@ -1,0 +1,121 @@
+{
+  "romav2": {
+    "matcher": {
+      "archive": {
+        "files": 2696,
+        "pairs": 1500,
+        "scannet_test_1500.tar": {
+          "bytes": 1097185280,
+          "sha256": "d29494a1cdbb0f51b4a4687c34d8693fc86c8d2022cb860515b9ecf8cf08a12c",
+          "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/scannet_test_1500.tar"
+        },
+        "scenes": 100,
+        "test.npz": {
+          "bytes": 71687,
+          "sha256": "b982b9c1f762e7d31af552ecc1ccf1a6add013197f74ec69c84a6deaa6f580ad",
+          "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/test.npz"
+        }
+      },
+      "budget": 5000,
+      "code": "0fddcdec4681550063c526454ce729bbe2e7434a925257f35e06bf9e59d6d0f9",
+      "family": "romav2",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "hash": "1557dec0d21b62366465f7ff4d5fdf228cc695d0582e196ad2b80e05230828b7",
+      "revision": "95c9968145c8906b7b59383258e9f73b02853d89",
+      "setting": "scannet1500",
+      "torch": "2.7.0+cu128"
+    },
+    "opencv": "4.12.0",
+    "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "shuffles": 5,
+    "solver": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "source": "aacf80816169f5062a729f7111c92d0885fce707012a7c6e9f2f70c1253c6fef",
+    "worker_count": 6
+  },
+  "affineloma": {
+    "matcher": {
+      "archive": {
+        "files": 2696,
+        "pairs": 1500,
+        "scannet_test_1500.tar": {
+          "bytes": 1097185280,
+          "sha256": "d29494a1cdbb0f51b4a4687c34d8693fc86c8d2022cb860515b9ecf8cf08a12c",
+          "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/scannet_test_1500.tar"
+        },
+        "scenes": 100,
+        "test.npz": {
+          "bytes": 71687,
+          "sha256": "b982b9c1f762e7d31af552ecc1ccf1a6add013197f74ec69c84a6deaa6f580ad",
+          "url": "https://github.com/Parskatt/storage/releases/download/scannet1500/test.npz"
+        }
+      },
+      "code": "0fddcdec4681550063c526454ce729bbe2e7434a925257f35e06bf9e59d6d0f9",
+      "detector": 2048,
+      "family": "affineloma",
+      "gpu": "NVIDIA GeForce RTX 5090",
+      "patch2pix": "1147668415bf343a2d7c9a52eea3fa22aee7c6fbb5bd6ae0839caded51f45ffd",
+      "revision": "ecc947d44ddc9d50387e887bbedc743d65ffac00",
+      "selection": {
+        "auc5": {
+          "131": {
+            "10": 0.7123127755305985,
+            "15": 0.700191483478646,
+            "20": 0.6954299694109216,
+            "25": 0.6906013857222905,
+            "30": 0.6905853310657456,
+            "5": 0.7336706894023429
+          },
+          "47": {
+            "10": 0.7014724546643705,
+            "15": 0.693241687179436,
+            "20": 0.6884612666779775,
+            "25": 0.6807891801207544,
+            "30": 0.6798532845076052,
+            "5": 0.7097811073060643
+          },
+          "89": {
+            "10": 0.7135017609490991,
+            "15": 0.7184997266535661,
+            "20": 0.702013533000958,
+            "25": 0.6869445524120787,
+            "30": 0.6833818527290376,
+            "5": 0.7106214444261012
+          }
+        },
+        "epochs": {
+          "131": 5,
+          "47": 5,
+          "89": 15
+        },
+        "test": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "training": [
+          1,
+          2,
+          3
+        ],
+        "validation": [
+          4,
+          5
+        ]
+      },
+      "students": {
+        "seed131-epoch05": "45391907465d0fd913e1e0a619629fda945e3f1030e7c4d82399538546068748",
+        "seed47-epoch05": "da7810043843bedd1849471125614bcf7c69f4cab282e8d1474ce93f0e8e6daa",
+        "seed89-epoch15": "36af4b047e925552eb37f431aaa2c48a9949a71187b736e909ed310239598ca9"
+      },
+      "torch": "2.7.0+cu128"
+    },
+    "opencv": "4.12.0",
+    "refine": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "shuffles": 5,
+    "solver": "319fa8df75bed1f3f9c2d5ed0a99a393d6c18f4fbdb71e206c705b88248e77fd",
+    "source": "aacf80816169f5062a729f7111c92d0885fce707012a7c6e9f2f70c1253c6fef",
+    "worker_count": 6
+  }
+}
