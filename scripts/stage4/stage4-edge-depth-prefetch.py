@@ -34,6 +34,24 @@ def log(event, **fields):
                       "event": event, **fields}), flush=True)
 
 
+def validation_lookahead(train, pending, workers, ready, eligible):
+    """Use the existing workers for one validation view per eight missing train views."""
+    limit = (len(train) + 7) // 8 if train else workers
+    val = []
+    for key in list(pending):
+        if ready(key):
+            del pending[key]
+        elif eligible(key):
+            val.append(key)
+            if len(val) == limit:
+                break
+    ordered = []
+    for i in range(0, len(train), 8):
+        ordered.extend(train[i:i + 8])
+        ordered.extend(val[i // 8:i // 8 + 1])
+    return ordered if train else val, len(val)
+
+
 def mirror(part, key):
     try:
         return member(part, key, DEPTH_LIMIT)
@@ -133,18 +151,10 @@ def run():
             current = schedule[epoch][first_order] if epoch == 0 else schedule[epoch]
             keys = dict.fromkeys(meta[int(i)][1] for row in current[cursor:cursor + LOOKAHEAD] for i in row)
             missing = [key for key in keys if not (ROOT / "depth" / key).is_file()]
-            if not missing and validation:
-                # Use spare time for the disjoint checkpoint-selection scenes. Recheck
-                # the training cursor after a worker batch, including at epoch boundaries.
-                for key in list(validation):
-                    if (ROOT / "depth" / key).is_file():
-                        del validation[key]
-                    else:
-                        missing.append(key)
-                        if len(missing) == 6:
-                            break
+            missing, nval = validation_lookahead(missing, validation, 6,
+                lambda key: (ROOT / "depth" / key).is_file(), lambda key: True)
             if missing:
-                log("priority window", epoch=epoch + 1, cursor=cursor, missing=len(missing))
+                log("priority window", epoch=epoch + 1, cursor=cursor, missing=len(missing), validation=nval)
                 list(executor.map(fetch, missing))
             time.sleep(8 if not missing else 2)
 

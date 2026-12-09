@@ -15,6 +15,48 @@ OUT=Path("results/stage4_slim")
 ZIP=dict(method="gzip",mtime=0)
 
 
+def pose(protocol):
+    """Reconstruct both pose tables and verify every trial against the public pair IDs."""
+    manifest = pd.read_csv("results/stage3_megadepth/manifest.csv")
+    keys = {"megadepth": manifest[["stratum", "pair", "image1", "image2"]].values.tolist()}
+    with np.load("data/scannet1500/test.npz") as scan:
+        keys["scannet"] = scan["name"].tolist()
+    root = Path("outputs/stage4-slim-pose-edge04")
+    prefix = "stage4-slim-release-" if protocol == "native" else "stage4-slim-"
+    frames, table, configs = [], [], {}
+    for benchmark, expected in keys.items():
+        folder = root / (prefix + benchmark)
+        assert len(expected) == len(list(folder.glob("????.json"))) == 1500
+        configs[benchmark] = json.loads((folder / "config.json").read_text())
+        scores = json.loads((folder / "scores.json").read_text())
+        rows = []
+        for i, key in enumerate(expected):
+            rec = json.loads((folder / f"{i:04d}.json").read_text())
+            assert rec["index"] == i and rec["key"] == key
+            for trial in rec["trials"]:
+                rows.append(dict(benchmark=benchmark, i=i, pair=json.dumps(key, separators=(",", ":")), **trial))
+        trials = pd.DataFrame(rows)
+        assert np.isfinite(trials[["er", "et"]]).all().all()
+        for budget in ("all", "500"):
+            group = trials[trials.budget == budget]
+            assert set(group.trial) == set(range(5)) and len(group) == 7500
+            assert not group.duplicated(["i", "trial"]).any()
+            sizes = group.groupby("i").n
+            assert sizes.nunique().eq(1).all()
+            errors = group[["er", "et"]].max(axis=1)
+            aucs = [100 * float(pose_auc(errors, k)) for k in (5, 10, 20)]
+            failures = int((~group.valid).sum())
+            np.testing.assert_allclose(aucs, scores[budget]["auc"], rtol=1e-11)
+            assert failures == scores[budget]["failures"]
+            table.append(dict(benchmark=benchmark, budget=budget, pairs=1500, trials=len(group),
+                              failed_trials=failures, median_points=sizes.first().median(),
+                              **dict(zip(("auc5", "auc10", "auc20"), aucs, strict=True))))
+        frames.append(trials)
+    pd.concat(frames).to_csv(OUT / f"pose-{protocol}-trials.csv.gz", index=False, compression=ZIP)
+    pd.DataFrame(table).to_csv(OUT / f"pose-{protocol}.csv", index=False)
+    (OUT / f"pose-{protocol}-configs.json").write_text(json.dumps(configs, indent=2, sort_keys=True) + "\n")
+
+
 def dense():
     rows=[]
     manifest=pd.read_csv("results/stage3_megadepth/manifest.csv")
@@ -78,8 +120,11 @@ def hp():
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("result",choices=("hpatches","megadepth-dense"))
-    if parser.parse_args().result=="hpatches":
+    parser.add_argument("result",choices=("hpatches","megadepth-dense","pose-common","pose-native"))
+    result = parser.parse_args().result
+    if result.startswith("pose-"):
+        pose(result.removeprefix("pose-"))
+    elif result == "hpatches":
         hp()
     else:
         dense()

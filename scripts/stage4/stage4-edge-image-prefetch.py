@@ -155,22 +155,16 @@ def run():
                 return
             current = schedule[epoch][first_order] if epoch == 0 else schedule[epoch]
             image_ids = dict.fromkeys(int(i) for pair in current[cursor:cursor + LOOKAHEAD] for i in pair)
-            items = [meta[i] for i in image_ids
+            needed = [i for i in image_ids
                      if not (ROOT / "gray1024" / meta[i][0]).with_suffix(".npz").is_file()
                      and (ROOT / "depth" / meta[i][1]).is_file()]
-            if not items and validation:
-                for i in list(validation):
-                    image, depth = meta[i][:2]
-                    if (ROOT / "gray1024" / image).with_suffix(".npz").is_file():
-                        del validation[i]
-                    elif (ROOT / "depth" / depth).is_file():
-                        items.append(meta[i])
-                        if len(items) == 5:
-                            break
-            if items:
+            needed, nval = COMMON["validation_lookahead"](needed, validation, 5,
+                lambda i: (ROOT / "gray1024" / meta[i][0]).with_suffix(".npz").is_file(),
+                lambda i: (ROOT / "depth" / meta[i][1]).is_file())
+            if needed:
                 locations = part_index()
-                LOG_EVENT("priority window", epoch=epoch + 1, cursor=cursor, pending=len(items))
-                list(pool.map(lambda item: load_and_prepare(item, locations), items))
+                LOG_EVENT("priority window", epoch=epoch + 1, cursor=cursor, pending=len(needed), validation=nval)
+                list(pool.map(lambda i: load_and_prepare(meta[i], locations), needed))
             time.sleep(5)
 
 

@@ -28,6 +28,31 @@ The six draws at epoch-1 cursor positions 6 through 11 include one pair each fro
 
 At step 200 the per-file API began returning sustained HTTP 429 responses. The two existing Edge services now use HTTP byte ranges against the same four version-1 Kaggle bundles, with member names, uncompressed sizes and CRC32 checked against their ZIP64 directories. The indices contain all 69,581 required depth members and all corresponding image members. The 5090 service `autoresearch-stage4-slim-mirror-index-v2` uses the system Python to index the bundles and refresh their temporary read URLs. The URLs stay outside Git. An existing HDF5 from 0086 and an original JPEG from 0036 matched the range reader byte-for-byte. The previously missing 0086 image reached the shared cache through this path. Idle prefetch capacity covers validation assets from the frozen disjoint validation list. The original trainer owns feature production on cache misses and the Edge depth worker owns new HDF5 files. Earlier bulk depth and GPU feature workers have been retired.
 
+The two existing Edge workers also prepare the frozen validation list while training is active. Each worker interleaves one missing validation asset after eight missing train assets when possible. This changes fetch priority only. The 64-batch training window, training process, checkpoint cadence and sampling plan remain as recorded above.
+
+## Independent validation controls
+
+The Edge-04 user service `autoresearch-stage4-validation-control-v1` evaluates all 4,400 validation pairs from 16 independent scenes. It runs `scripts/stage4/slim_validation_control.py` in the Edge experiment workspace. Its log is `outputs/stage4-validation-control.log`. Pair-indexed results, code and weight hashes and a final aggregate are written under `slim-megadepth/validation-control-edge04`. Each pair can run when both images and depths are available. The 4090 D produces its own feature cache. The 5090 trainer continues selecting epochs using its own validation run.
+
+All control arms share the same at-most-500 raw correspondences, seed, OpenCV essential-matrix initialization and calibration. The parent is scored both before and after the equal-weight refit. The three oracle arms use the released depth warp to replace recoverable targets, retain only recoverable targets, or do both. A target is recoverable when it passes the depth-consistency check and lies within 5 resized pixels of the original target. This uses reference pose and depths. It measures how much of the validation pose error could be recovered by accurate coordinates or rejection. Only the full set contributes an aggregate, including failures.
+
+## SLiM pose baselines
+
+We checked every image pair against the public test indices on MegaDepth-1500 and ScanNet-1500 and reconstructed AUC from all 7,500 trial errors per row. Both runs use the released MegaDepth-trained checkpoint. The ScanNet numbers measure outdoor-to-indoor transfer. For native preprocessing and solving we used the authors' resize, mask, camera scale and 0.275 px RANSAC path in FP32. For the common protocol we used the Stage 4 coordinate frame, FP16 matching and RoMa v2's five-point estimator at 0.5 px. These rows differ in both matching and solving. Within each protocol, the 500-point arm subsamples the same matches as its all-points arm.
+
+| Data | Protocol | Budget | Pose AUC at 5° / 10° / 20° (%) | Failed trials / 7,500 |
+|---|---|---:|---|---:|
+| MegaDepth | SLiM native preprocessing and solver | All | 54.28 / 69.82 / 81.36 | 39 |
+| MegaDepth | SLiM native preprocessing and solver | 500 | 52.21 / 68.08 / 80.03 | 52 |
+| MegaDepth | Common | All | 46.48 / 62.76 / 75.36 | 40 |
+| MegaDepth | Common | 500 | 45.36 / 61.48 / 74.33 | 65 |
+| ScanNet | SLiM native preprocessing and solver | All | 13.40 / 27.43 / 41.83 | 2 |
+| ScanNet | SLiM native preprocessing and solver | 500 | 12.02 / 25.30 / 39.45 | 8 |
+| ScanNet | Common | All | 13.58 / 28.16 / 43.03 | 3 |
+| ScanNet | Common | 500 | 12.64 / 26.27 / 40.96 | 6 |
+
+The native-preprocessing rows use the local five-trial aggregation with every pair and shuffle retained. The released Lightning module constructs one identifier per image pair while its pose evaluator emits five errors per image pair. Our archive preserves all five trials explicitly. The `pose-{native,common}` CSV files and configurations allow recomputation with `scripts/stage4/slim_results.py`.
+
 ## HPatches
 
 RTX 4090 D, Core i9-14900K, driver 575.57.08, Torch 2.7.1+cu126, OpenCV 4.12.0. Both methods read both original images for each measured pair, use the same short-side-480 grayscale input, subsample at most 1,000 valid correspondences with a fixed pair seed, and solve with OpenCV RANSAC at 3 px. One pair warmed each method and subsequent method order alternated. Elapsed time includes read/resize, matcher-specific preprocessing, correspondence extraction, subsampling and homography solution. Both methods succeeded on every pair.

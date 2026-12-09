@@ -1,0 +1,36 @@
+{
+  "megadepth": {
+    "benchmark": "megadepth",
+    "budgets": [
+      "all",
+      500
+    ],
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "matching": "recommended default test.py, fp32, native read/resize/pad/scale; four refinement iterations",
+    "opencv": "4.12.0",
+    "precision": "CLI --amp is store_true, defaults to false; paper times reported with AMP",
+    "scoring": "all five random shuffles per pair, failures in denominator",
+    "solver": "703b78ca9784bef44bccfc11bbff09453c249f610c8cbf7acfaf31cd6475a165",
+    "source": "b961a680d292d4275da2bfd036f0841c7ac7419794e30344e3fc62d3016cdfb1",
+    "threshold": 0.275,
+    "torch": "2.7.1+cu126",
+    "weight": "bdddcf3e673b60a5abf143ebfbc289f3ce821c08bff3f5369b69a49aca55f132"
+  },
+  "scannet": {
+    "benchmark": "scannet",
+    "budgets": [
+      "all",
+      500
+    ],
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "matching": "recommended default test.py, fp32, native read/resize/pad/scale; four refinement iterations",
+    "opencv": "4.12.0",
+    "precision": "CLI --amp is store_true, defaults to false; paper times reported with AMP",
+    "scoring": "all five random shuffles per pair, failures in denominator",
+    "solver": "703b78ca9784bef44bccfc11bbff09453c249f610c8cbf7acfaf31cd6475a165",
+    "source": "b961a680d292d4275da2bfd036f0841c7ac7419794e30344e3fc62d3016cdfb1",
+    "threshold": 0.275,
+    "torch": "2.7.1+cu126",
+    "weight": "bdddcf3e673b60a5abf143ebfbc289f3ce821c08bff3f5369b69a49aca55f132"
+  }
+}

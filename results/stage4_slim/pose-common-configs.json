@@ -1,0 +1,36 @@
+{
+  "megadepth": {
+    "benchmark": "megadepth",
+    "budgets": [
+      "all released valid matches",
+      500
+    ],
+    "checkpoint": "bdddcf3e673b60a5abf143ebfbc289f3ce821c08bff3f5369b69a49aca55f132",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "inputs": "outdoor long edge 1184, indoor 640x480, valid canvas mask; indexed coordinates mapped to RoMa evaluation chart",
+    "matcher": "668233cca7d62af48e7ef4461a569b02288a6839a4bdb4b9af7d0efabe328ca7",
+    "model": "released SLiM, outdoor training checkpoint",
+    "opencv": "4.12.0",
+    "release_solver": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "solver": "released RoMa v2 five-point 0.5 px confidence .99999; five shuffles, failures 90deg",
+    "source": "0c253fd9f3ce98ace717c36e803ae2b429c47c4c21670e3e6b7bda1e0fb9e210",
+    "torch": "2.7.1+cu126"
+  },
+  "scannet": {
+    "benchmark": "scannet",
+    "budgets": [
+      "all released valid matches",
+      500
+    ],
+    "checkpoint": "bdddcf3e673b60a5abf143ebfbc289f3ce821c08bff3f5369b69a49aca55f132",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "inputs": "outdoor long edge 1184, indoor 640x480, valid canvas mask; indexed coordinates mapped to RoMa evaluation chart",
+    "matcher": "668233cca7d62af48e7ef4461a569b02288a6839a4bdb4b9af7d0efabe328ca7",
+    "model": "released SLiM, outdoor training checkpoint",
+    "opencv": "4.12.0",
+    "release_solver": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+    "solver": "released RoMa v2 five-point 0.5 px confidence .99999; five shuffles, failures 90deg",
+    "source": "0c253fd9f3ce98ace717c36e803ae2b429c47c4c21670e3e6b7bda1e0fb9e210",
+    "torch": "2.7.1+cu126"
+  }
+}

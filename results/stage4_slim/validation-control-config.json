@@ -1,0 +1,39 @@
+{
+  "budget": 500,
+  "frontend": {
+    "adapter": "17e69a3d9c26b30606cbec688ab9673e22f1517d2f3967369b7c488e3ac7379b",
+    "gpu": "NVIDIA GeForce RTX 4090 D",
+    "implementation": {
+      "artifacts/recent/LoMa/source/src/loma/descriptor/dedode.py": "009605ad3d0f8c3aa5c22c96b4fcd051e2f8b2f35cb6e42ff5a9d886a1ac5be4",
+      "artifacts/recent/LoMa/source/src/loma/detector/dad.py": "50d106529edc672125335263a6face9c47c201d072115d1b629171b29112a7c1",
+      "artifacts/recent/LoMa/source/src/loma/detector/utils.py": "acdfb9caeb691040630f51ea916ebad3cd763b0f3ecb1215d89af42ee7eb3e19",
+      "artifacts/recent/LoMa/source/src/loma/loma.py": "381a83997a2ece88ab4c7b60af392610578ca443b12a4345452e438891c182c3"
+    },
+    "input": "D2Net CV2 grayscale resized to 1024, padded bottom and right; same native detector and descriptor",
+    "num_keypoints": 2048,
+    "storage": "lossless native output dtypes",
+    "torch": "2.7.1+cu126",
+    "weights": {
+      "affine_loma_B.pth": "ebdc34a2eaeb9514d254b25e491724411d9afb1fb9f5a22e2e2bac7cef97a2c2",
+      "dad.pth": "7d827844649faf5213ba97e7adb43e16b936dd3d11ab2d0fc0d602c67fae781f",
+      "dinov2_vitl14_pretrain.pth": "d5383ea8f4877b2472eb973e0fd72d557c7da5d3611bd527ceeb1d7162cbf428"
+    }
+  },
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "hostname": "4090gpu-edge-04",
+  "images": "1d596fe5baf8e335d8e4466e17d7bb1bdb0937a536023c3ae153f84b9243c10d",
+  "init": "ab0f9bcd374ea272f8e9da13948bba8917f86fdfe7d4ca6ce76c6d040b1db105",
+  "invalid": "unavailable initialization or fewer than seven retained matches count at 90 degrees",
+  "opencv": "4.12.0",
+  "oracle": "recoverable targets pass the released two-depth warp and have initial residual <=5 resized pixels; location replaces those targets with the depth projection, mask keeps only those matches",
+  "pairs": 4400,
+  "protocol": "same raw five-point initialization, 0.5 px threshold and identity target covariance in every refit",
+  "sample_source": "db54256954d40e4bbff61567c7af60fa2a2b20f838a04449913720633837faae",
+  "seed": "76701 + pair index",
+  "solver": "0516876c6e7769c1c0d0131313a18b334269fd1a45a611e6b464a5d5a7305e95",
+  "source": "61d67880abbb1c8f7f8877ad3e3307375e1c6f87f54f992064f4aac3c5104c85",
+  "torch": "2.7.1+cu126",
+  "usage": "validation diagnostics with reference geometry, excluded from training and checkpoint selection",
+  "validation_sha256": "e3958ec9e4f0a30ef06d86138782dde07c493940df832832bc274a0a2541cd09",
+  "warp": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5"
+}
