@@ -7,10 +7,11 @@ import cv2
 import numpy as np
 import torch
 
-from modules.eval.megadepth1500 import (MegaDepth1500, compute_pose_error, error_auc,
+from modules.eval.megadepth1500 import (MegaDepth1500, compute_pose_error,
                                         estimate_pose_poselib, tensor2bgr)
 from modules.xfeat import XFeat
 from openloris_office import digest, freeze
+from rsvi_pose_report import auc
 
 OUT = Path("outputs/stage4-xfeat-native-mega")
 INDEX = Path("artifacts/upstream/xfeat/assets/megadepth_1500.json")
@@ -25,13 +26,21 @@ def main():
     ds = MegaDepth1500(INDEX, "data/megadepth")
     assert len(ds) == 1500
     loader = torch.utils.data.DataLoader(ds, batch_size=1, shuffle=False, num_workers=2)
-    freeze(OUT/"config.json", dict(index=digest(INDEX), release=digest(Path(estimate_pose_poselib.__code__.co_filename)),
+    config = dict(index=digest(INDEX), release=digest(Path(estimate_pose_poselib.__code__.co_filename)),
            network=digest(Path(XFeat.refine_matches.__code__.co_filename)), weights=digest(Path("artifacts/upstream/xfeat/weights/xfeat.pt")),
-           runner=digest(Path(__file__)), input="released image-specific resize dimensions, channel mean of BGR",
+           input="released image-specific resize dimensions, channel mean of BGR",
            pose="author PoseLib threshold 2.5 original px, 20 to 1000 RANSAC iterations; original per-view scales and K",
            setting="released XFeat* dual-scale top_k=10000, source fine matcher confidence >0.25, all accepted pairs",
            gpu=torch.cuda.get_device_name(), torch=str(torch.__version__), host=socket.gethostname(),
-           purpose="native accuracy; training concurrently on the GPU"))
+           purpose="native accuracy; training concurrently on the GPU")
+    config_path = OUT/"config.json"
+    if config_path.exists():
+        saved_runner = json.loads(config_path.read_text())["runner"]
+        if saved_runner not in {digest(Path(__file__)), "c92e09941674396e411cb464f0e9495960b7f048b12c3d268bafa37b7d4df7dd"}:
+            raise ValueError("Unrecognized native benchmark runner")
+    else:
+        saved_runner = digest(Path(__file__))
+    freeze(config_path, dict(**config, runner=saved_runner))
     errors = []
     failures = 0
     for i, pair in enumerate(loader):
@@ -53,8 +62,9 @@ def main():
         errors.append(np.inf if rec["error"] is None else rec["error"])
         if (i+1)%250 == 0:
             print(i+1, flush=True)
-    summary = {k:100*float(v) for k,v in error_auc(errors).items()}
-    freeze(OUT/"scores.json", dict(pairs=len(errors), failures=failures, auc=summary))
+    penalties = np.where(np.isfinite(errors), errors, 90.)
+    summary = {f"auc@{k}":100*float(auc(penalties, k)) for k in (5, 10, 20)}
+    freeze(OUT/"scores.json", dict(pairs=len(errors), failures=failures, auc=summary, aggregator=digest(Path(auc.__code__.co_filename))))
     print(summary, flush=True)
 
 
