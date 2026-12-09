@@ -26,7 +26,7 @@ def point_variance(gx,gy,cov):
     return np.maximum(np.einsum("ni,nij,nj->n",gx,cov[:,0],gx)+np.einsum("ni,nij,nj->n",gy,cov[:,1],gy),1e-24)
 
 
-def fit(start,x,y,tau,grad,focal,cov,mode):
+def fit(start,x,y,tau,grad,focal,cov,mode,rate_scale=RATE_SCALE):
     r0=start[:3]
     t0=start[3]/np.linalg.norm(start[3])
     basis=tangent_basis(t0)
@@ -47,7 +47,7 @@ def fit(start,x,y,tau,grad,focal,cov,mode):
             value,dx,dy=gradients(r,t,v[5:].reshape(2,3),x,y,tau,grad,focal)
         e=value/np.sqrt(point_variance(dx,dy,scaled))
         data=robust_residual(e[:,None],cut)
-        return data if central else np.r_[data,v[5:]/RATE_SCALE]
+        return data if central else np.r_[data,v[5:]/rate_scale]
     p=np.zeros(5 if central else 11)
     bounds=np.r_[np.full(5,np.inf),np.full(len(p)-5,.3)]
     for cut in SCALES:
