@@ -106,7 +106,7 @@ def fit_fixed(start,data):
     return np.vstack((r,t))
 
 
-def read_pair(sensor,seq,i,gap):
+def read_pair(sensor,seq,i,gap,*,with_gyro=True):
     tag=Path(sensor)/seq
     stem=f"{i:06d}_{gap:02d}"
     src=Path("outputs/penn-matches")/tag/(stem+".npz")
@@ -122,9 +122,13 @@ def read_pair(sensor,seq,i,gap):
         pixels=np.stack([p[k][idx] for k in ("p","q")],axis=1).astype(float)
         cov=np.linalg.inv(a["precision"].astype(float))
         axes=p["rows"][idx]
-    time,omega=gyro(seq,sensor)
-    available=np.min(base["stamps"])>=time[0] and np.max(base["stamps"])<=time[-1]
-    rates=np.column_stack([np.interp(base["stamps"],time,w) for w in omega.T]) if available else np.zeros((2,3))
+    available=False
+    rates=np.zeros((2,3))
+    if with_gyro:
+        time,omega=gyro(seq,sensor)
+        available=np.min(base["stamps"])>=time[0] and np.max(base["stamps"])<=time[-1]
+        if available:
+            rates=np.column_stack([np.interp(base["stamps"],time,w) for w in omega.T])
     xyz=np.stack([bearings((v-CENTER)/cam.focal) for v in pixels.transpose(1,0,2)],axis=1)
     delta=np.eye(2)*.01
     grad=np.stack([(cam.project(pixels+d)-cam.project(pixels-d))/(.02*WH) for d in delta],axis=-1)
