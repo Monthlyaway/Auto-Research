@@ -69,7 +69,7 @@ def run(sensor,seq,smoke):
             images.pop(j-2,None)
     assert not neighbors
     if not smoke:
-        assert len(list(out.glob("??????.json")))==len(sel["times"])
+        assert {int(p.stem) for p in out.glob("[0-9]*.json")}==set(map(int,sel["times"]))
         (out/"complete").write_text(f"{len(sel['times'])}\n")
     print(sensor,seq,"smoke" if smoke else len(sel["times"]),flush=True)
 
