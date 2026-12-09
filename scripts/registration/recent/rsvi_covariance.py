@@ -26,13 +26,15 @@ def point_variance(gx,gy,cov):
     return np.maximum(np.einsum("ni,nij,nj->n",gx,cov[:,0],gx)+np.einsum("ni,nij,nj->n",gy,cov[:,1],gy),1e-24)
 
 
-def fit(start,x,y,tau,grad,focal,cov,mode,rate_scale=RATE_SCALE):
+def fit(start,x,y,tau,grad,focal,cov,mode,rate_scale=RATE_SCALE,rate_mean=None):
     r0=start[:3]
     t0=start[3]/np.linalg.norm(start[3])
     basis=tangent_basis(t0)
     central=mode=="central"
     grad=np.zeros_like(grad) if mode!="angular" else grad
     zero=np.zeros((2,3))
+    mean=zero if rate_mean is None else np.asarray(rate_mean).reshape(2,3)
+    fixed=not central and rate_scale==0
     _,gx,gy=gradients(r0,t0,zero,x,y,tau,grad,focal)
     ratio=np.median(point_variance(gx,gy,cov)/np.maximum(np.sum(gx**2+gy**2,axis=1),1e-24))
     scaled=cov/ratio
@@ -44,17 +46,20 @@ def fit(start,x,y,tau,grad,focal,cov,mode,rate_scale=RATE_SCALE):
             value=np.einsum("ij,ij->i",y,right)
             dx,dy=left[:,:2]/focal,right[:,:2]/focal
         else:
-            value,dx,dy=gradients(r,t,v[5:].reshape(2,3),x,y,tau,grad,focal)
+            motion=mean if fixed else v[5:].reshape(2,3)
+            value,dx,dy=gradients(r,t,motion,x,y,tau,grad,focal)
         e=value/np.sqrt(point_variance(dx,dy,scaled))
         data=robust_residual(e[:,None],cut)
-        return data if central else np.r_[data,v[5:]/rate_scale]
-    p=np.zeros(5 if central else 11)
+        return data if central or fixed else np.r_[data,(v[5:]-mean.ravel())/rate_scale]
+    p=np.zeros(5 if central or fixed else 11)
+    if len(p)>5:p[5:]=mean.ravel().clip(-.3,.3)
     bounds=np.r_[np.full(5,np.inf),np.full(len(p)-5,.3)]
     for cut in SCALES:
         solved=least_squares(fun,p,args=(cut,),bounds=(-bounds,bounds),max_nfev=30,xtol=1e-6,ftol=1e-6,gtol=1e-6)
         p=solved.x
     r,t=pose_at(p,r0,t0,basis)
-    return np.vstack((r,t)),float(ratio),p[5:].tolist()
+    motion=mean.ravel() if fixed else p[5:]
+    return np.vstack((r,t)),float(ratio),motion.tolist()
 
 
 def solve(job):
