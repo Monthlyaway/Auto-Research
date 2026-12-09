@@ -26,7 +26,7 @@ class LocalCorrelation(nn.Module):
         self.encoder=nn.Sequential(nn.Conv2d(1,16,5,stride=2,padding=2),nn.GroupNorm(4,16),nn.SiLU(),
                                    nn.Conv2d(16,24,3,padding=1),nn.GroupNorm(4,24),nn.SiLU())
         self.context=nn.Sequential(nn.Conv2d(48,24,3,stride=2,padding=1),nn.GroupNorm(4,24),nn.SiLU(),
-                                   nn.AdaptiveAvgPool2d((2,2)),nn.Flatten())
+                                   nn.AvgPool2d(3,stride=3),nn.Flatten())
         grid=torch.arange(-2,3)
         y,x=torch.meshgrid(grid,grid,indexing="ij")
         self.register_buffer("offsets",2*torch.stack((x,y),-1).reshape(25,2).float())
