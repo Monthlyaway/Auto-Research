@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+import av
 import cv2
 import numpy as np
 import pandas as pd
@@ -38,9 +39,6 @@ def run(a):
         size=SIZE,focal=cam.focal,calibration=manifest["calibration_and_labels"],video=manifest["files"][str(video.relative_to(ROOT))],
         timestamps=digest(timestamps),nominal_count=len(times),roundtrip_px=test,body_to_camera=cam.extrinsic.tolist(),
         source=digest(Path(__file__)),projection=digest(Path(Camera.raw.__code__.co_filename))))
-    cap=cv2.VideoCapture(str(video))
-    assert cap.isOpened()
-    cap.set(cv2.CAP_PROP_ORIENTATION_AUTO,0)
     # Test-frame labels are used only by the separate scorer.
     audit=seq in ("as","af")
     if audit:
@@ -50,11 +48,16 @@ def run(a):
         poses=camera_poses(seq,times[anchors],cam)
         audit_poses=dict(zip(anchors,poses,strict=True))
         detector=cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_APRILTAG_36h11))
-    rows=[]; selected=set(all_frames); i=0
-    while cap.grab():
-        if i in selected:
-            ok,raw=cap.retrieve()
-            assert ok and tuple(raw.shape[1::-1])==tuple(WH)
+    rows=[]; selected=set(all_frames); pts=[]
+    with av.open(str(video),options={"ignore_editlist":"1"}) as container:
+        stream=container.streams.video[0]
+        stream.thread_type="AUTO"
+        stream.thread_count=3
+        for i,frame in enumerate(container.decode(stream)):
+            pts.append(float(frame.pts*frame.time_base))
+            if i not in selected:continue
+            raw=frame.to_ndarray(format="bgr24")
+            assert tuple(raw.shape[1::-1])==tuple(WH)
             dst=out/f"{i:06d}.png"
             if not dst.exists():
                 im=cv2.remap(raw,cam.map,None,cv2.INTER_LINEAR)
@@ -71,16 +74,21 @@ def run(a):
                     proj=cam.raw(v[:2]/v[2])
                     rows.append(dict(frame=i,timestamp=times[i],tag=int(label),depth=v[2],obs_x=obs[0],obs_y=obs[1],
                                      proj_x=proj[0],proj_y=proj[1],error_px=float(np.linalg.norm(obs-proj))))
-        i+=1
-    cap.release()
-    assert i==len(times),(sensor,seq,"decoded frames/timestamps",i,len(times))
+    assert len(pts)==len(times),(sensor,seq,"decoded frames/timestamps",len(pts),len(times))
+    assert np.all(np.diff(pts)>0)
+    slope,offset=np.polyfit(pts,times,1)
+    residual=times-(np.array(pts)*slope+offset)
+    freeze(out/"clock.json",dict(decoder="PyAV",version=av.__version__,ignore_editlist=True,frames=len(pts),
+           pts_first=pts[0],pts_last=pts[-1],slope=slope,intercept=offset,max_abs_seconds=float(np.max(abs(residual))),
+           rms_seconds=float(np.sqrt(np.mean(residual**2)))))
+    assert np.max(abs(residual))<.012,(sensor,seq,"nonuniform PTS mismatch",np.max(abs(residual)))
     if audit:
         d=pd.DataFrame(rows)
         d.to_csv(out/"tag_audit.csv",index=False)
         print("tag checks",sensor,seq,len(d),dict(d.error_px.quantile([.5,.9])) if len(d) else {},flush=True)
     assert len(list(out.glob("??????.png")))==len(all_frames)
     (out/"complete").write_text(str(len(all_frames))+"\n")
-    print(sensor,seq,i,len(all_frames),cam.focal,test,flush=True)
+    print(sensor,seq,len(pts),len(all_frames),cam.focal,test,flush=True)
 
 
 if __name__=="__main__":
