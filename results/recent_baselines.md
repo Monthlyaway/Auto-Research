@@ -743,3 +743,18 @@ Across the two development recordings (400 cam1 pairs), direct DA3-Large-1.1 rea
 | 7-AC | .2765 (paper-style affine LM) | .2824 | .5856 |
 
 All 1,600 pairs on cam1 recordings 3–10 have central-time ground truth. For the RePoseD scale-and-shifts start, exposure-aware refinement improved on direct estimation by +.2947 [.2056, .3780] and on central refitting by +.3046 [.2114, .3884]. Every recording improved in both comparisons. Six RePoseD scale-and-shifts estimates failed and counted at 180°. Changing the exposure-aware fit's start from example 7-AC to direct DA3 changed AUC by +.0040 [−.0009, .0122]. DA3 costs a median 64 ms/pair on the 5090. In the subset with 5090 matches, replacing 7-AC initialization with DA3 changed summed median pipeline cost from 616 to 456 ms. For 4090 D matches and DA3 on the 5090 the corresponding costs were 658 and 537 ms. Solving was on Edge CPU, and these are sums of measured components per pair. [All poses, split scores, timing and configurations](rsvi_da3_confirm/)
+
+### Match density and short exposures
+
+On the two development recordings, native RoMa v2 five-point followed by a physical fit on 5,000 matches scored .205/.325/.429/.296/.234 at frame gaps 1/2/5/10/20 (first shuffle). Giving those same matches total weight 500 raised scores to .354/.461/.556/.485/.351, with a gain at every gap in each recording. A nested 500-point fit scored .349/.450/.550/.486/.339. At gap 5 its median fit cost was 32 ms versus 161 ms for the normalized full field on Edge CPU. In the public five-trial baseline, explicit far-point cheirality recovered all 33 failed adjacent-pair trials out of 640, changing adjacent AUC from .100 to .103. The eight other recordings are reserved for confirmation. [Density mechanism](rsvi_density_dev/) · [Exact public five-point call](rsvi_native_gap_dev/) · [Explicit cheirality distance](rsvi_far_gap_dev/)
+
+### OpenLORIS office development traversal
+
+| Color frame gap | Median baseline | MAGSAC five-point | Central fit, 5,000 | Exposure-aware, 5,000 at weight 500 | Calibrated upright planar solver |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 7 mm | .111 | .112 | .076 | .226 |
+| 5 | 37 mm | .349 | .385 | .438 | .401 |
+| 15 | 112 mm | .474 | .469 | .592 | .425 |
+| 30 | 223 mm | .558 | .567 | .629 | .431 |
+
+These are nominal-timestamp AUC@5° values on 64 common time anchors per gap from office1-1, a slow wheeled trajectory with independent OptiTrack poses. The 500-point exposure-aware fit scored .085/.413/.576/.625; permuting its time rows gave .102/.366/.464/.564. The calibrated planar baseline uses the known platform vertical and PoseLib's two-point solver. At gap 1 no selected pair moved 2 cm. At gap 15 the full normalized fit took 133 ms on Edge CPU after the median 329 ms 5090 matching pass and 23 ms far-five-point initializer. The six remaining traversals have a frozen confirmation protocol. Published color timestamps do not identify a calibrated center-row time in the archive. [All predictions, shifted timestamps and baseline strata](openloris_office_dev/) · [Frozen sensor protocol](../scripts/registration/recent/rsvi_protocol.md)
