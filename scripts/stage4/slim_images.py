@@ -1,8 +1,11 @@
 """Encode sampled D2-Net images using SLiM's OpenCV grayscale reader and native resize."""
 from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
 import io
+import os
 from pathlib import Path
 import tarfile
+from tempfile import NamedTemporaryFile
 
 import cv2
 import numpy as np
@@ -28,10 +31,17 @@ def encode(key, raw):
     ok, png = cv2.imencode(".png", resized, [cv2.IMWRITE_PNG_COMPRESSION, 1])
     assert ok and max(resized.shape)==1024
     dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dst.with_suffix(".partial")
-    with tmp.open("wb") as f:
-        np.savez(f, png=png, hw=np.array([h,w],np.int32))
-    tmp.replace(dst)
+    with NamedTemporaryFile(dir=dst.parent, prefix=".d2-image-", delete=False) as f:
+        tmp = Path(f.name)
+        np.savez(f, png=png, hw=np.array([h,w],np.int32),
+                 source=f"D2-Net Undistorted_SfM/{key}", source_sha256=sha256(raw).hexdigest())
+    try:
+        os.link(tmp, dst)
+    except FileExistsError:
+        # Edge-04 may have published this view while the D2-Net JPEG was decoding.
+        pass
+    finally:
+        tmp.unlink()
 
 
 def extract():
