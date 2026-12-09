@@ -29,10 +29,10 @@ def run():
         if src!=dst:
             src.replace(dst)
         if name.endswith(".npz"):
-            with np.load(dst,allow_pickle=True) as z:
-                for pair in z["pair_infos"]:
-                    paths.update(z["image_paths"][j] for j in pair[0])
-                    pairs+=1
+            scene=np.load(dst,allow_pickle=True)
+            for pair in scene["pair_infos"]:
+                paths.update(scene["image_paths"][j] for j in pair[0])
+                pairs+=1
         print(name,"verified",flush=True)
     assert pairs==1500
     seen=set()
