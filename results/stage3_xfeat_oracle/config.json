@@ -1,0 +1,11 @@
+{
+  "data_code": "aa6e3d567dce4a1420546434d991679f26d82746f0167f178061527aa452c6e3",
+  "fit": "angular, zero source and identity target covariance",
+  "recordings": [
+    4,
+    5
+  ],
+  "source": "8199b256f4a428e9f16cff2caf0c778a1b45729c1a8b95be0ab849365cf95c5e",
+  "start": "five point, same unmodified XFeat sample",
+  "teacher": "RoMa v2 precise, conditional gate overlap >= .5 and displacement <= 5 px"
+}

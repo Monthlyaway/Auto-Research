@@ -6,7 +6,7 @@ The validation-selected three-seed location and covariance ensemble uses AffineL
 |---|---|---:|---:|---:|---:|---:|---:|
 | Live deployment, 100 pairs | Student | 60.90 | 76.19 | 85.87 | 284.03 | 383.21 | 0 |
 | Live deployment, 100 pairs | RoMa v2 Fast | 62.12 | 78.58 | 87.70 | 121.29 | 195.28 | 0 |
-| Held-out evaluation, 1,000 pairs | Student | 57.96 | 74.51 | 84.73 | | | 0 |
+| Held-out evaluation, 1,000 pairs | Student | 57.96 | 74.52 | 84.73 | | | 0 |
 | Held-out evaluation, 1,000 pairs | RoMa v2 Fast | 58.45 | 76.67 | 86.92 | | | 0 |
 
 Each AUC is a percentage averaged over the ten recording–stride cells, following the existing TUM protocol. The live pairs are a predetermined subset of the 1,000. The summary CSV also gives the pooled AUC, which uses one recall curve across the whole population. The complete holdout compares the same five independent recordings. The Student minus Fast AUC@5° difference is −0.50 percentage points with a paired recording bootstrap percentile interval of [−2.53, +1.48]. The sparse parent with identity target covariance reaches 42.01% under the identical geometry. Coordinate revision alone reaches 46.28%, learned weighting alone 52.82%, and shuffling the weights across corrected points 47.88%.
