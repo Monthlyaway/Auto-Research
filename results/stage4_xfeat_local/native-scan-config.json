@@ -1,0 +1,27 @@
+{
+  "cutoffs": [
+    0.5,
+    1.0,
+    1.5,
+    2.0,
+    2.5,
+    3.0,
+    3.5,
+    4.0,
+    4.5,
+    5.0,
+    5.5,
+    6.0
+  ],
+  "gpu": "NVIDIA GeForce RTX 4090 D",
+  "ground_truth": "relative transforms in the RoMa v2 public index",
+  "host": "4090gpu-edge-04",
+  "pairs": "b982b9c1f762e7d31af552ecc1ccf1a6add013197f74ec69c84a6deaa6f580ad",
+  "primary": 2.5,
+  "primary_rule": "fixed before running, same original-pixel threshold as the outdoor native reference",
+  "runner": "62fc5bfa73f8150f19375d4b2e17cd564c78da17d6f3706a026c00e2182846af",
+  "solver": "6a1dd55fdc59a1c202120e48d158f26557eb475bb43a1f7c8546cfd692502375",
+  "torch": "2.7.1+cu126",
+  "trainer": "released XFeat* frozen checkpoint, native color, 10k two-scale proposals, all fine matches",
+  "weights": "0f5187fd7bedd26c7fe6acc9685444493a165a35ecc087b33c2db3627f3ea10b"
+}
