@@ -1,5 +1,6 @@
 """Archive complete SLiM comparisons and reproduce the error integrals and latency frontier."""
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import shutil
@@ -55,6 +56,62 @@ def pose(protocol):
     pd.concat(frames).to_csv(OUT / f"pose-{protocol}-trials.csv.gz", index=False, compression=ZIP)
     pd.DataFrame(table).to_csv(OUT / f"pose-{protocol}.csv", index=False)
     (OUT / f"pose-{protocol}-configs.json").write_text(json.dumps(configs, indent=2, sort_keys=True) + "\n")
+
+
+def validation_controls():
+    from slim_plan import PLAN, STORE
+    folder=STORE/"validation-control-edge04"
+    config=json.loads((folder/"config.json").read_text())
+    scores=json.loads((folder/"scores.json").read_text())
+    pairs=np.load(PLAN/"validation.npy")
+    metadata=json.loads((PLAN/"images.json").read_text())
+    assert len(pairs)==scores["pairs"]==4400 and sha256(pairs.tobytes()).hexdigest()==config["validation_sha256"]
+    rows=[]
+    for i,(a,b) in enumerate(pairs):
+        r=json.loads((folder/f"{i:04d}.json").read_text())
+        assert r["i"]==i and r["ids"]==[a,b] and set(r["errors"])==set(scores["scores"])
+        scene=metadata[a][0].split("/")[0]
+        assert metadata[b][0].split("/")[0]==scene and 0<=r["recoverable"]<=r["depth_valid"]<=r["n"]<=500
+        rows.append(dict(i=i,scene=scene,source_image=metadata[a][0],target_image=metadata[b][0],
+                  n=r["n"],depth_valid=r["depth_valid"],recoverable=r["recoverable"],
+                  coords_sha256=r["coords_sha256"],**r["errors"]))
+    table=pd.DataFrame(rows)
+    assert set(table.scene)==set(json.loads((PLAN/"summary.json").read_text())["val_scenes"])
+    table.to_csv(OUT/"validation-control-pairs.csv.gz",index=False,compression=ZIP)
+    scene_ids=list(table.groupby("scene",sort=True).indices.values())
+    reports=[]
+    arms=list(scores["scores"])
+    thresholds=(5,10,20)
+    for label,subset in [("all",table),*table.groupby("scene",sort=True)]:
+        for arm in arms:
+            errors=subset[arm].fillna(90).to_numpy()
+            values=[float(100*pose_auc(errors,t)) for t in thresholds]
+            failures=int(subset[arm].isna().sum())
+            if label=="all":
+                np.testing.assert_allclose(values,scores["scores"][arm]["auc"])
+                assert failures==scores["scores"][arm]["failed"]
+            reports.append(dict(scene=label,method=arm,pairs=len(subset),failures=failures,
+                         **{f"auc{t}":v for t,v in zip(thresholds,values,strict=True)}))
+    summary=pd.DataFrame(reports)
+    summary.to_csv(OUT/"validation-control.csv",index=False)
+
+    # Each draw samples whole scenes and preserves all rows and arms for each sampled scene.
+    rng=np.random.default_rng(20261209)
+    draws=2000
+    boot=np.empty((draws,len(arms)))
+    errors=table[arms].fillna(90).to_numpy().T
+    for draw in range(draws):
+        idx=np.concatenate([scene_ids[j] for j in rng.integers(len(scene_ids),size=len(scene_ids))])
+        boot[draw]=100*pose_auc(errors[:,idx],5)
+    full=summary[summary.scene=="all"].set_index("method")
+    differences=[]
+    for a,b in (("parent","initial"),("oracle_location","parent"),("oracle_mask","parent"),
+                ("oracle_mask_location","parent"),("oracle_mask_location","oracle_mask")):
+        lo,hi=np.percentile(boot[:,arms.index(a)]-boot[:,arms.index(b)],(2.5,97.5))
+        differences.append(dict(method=a,reference=b,pairs=len(pairs),scenes=len(scene_ids),
+                           delta_auc5_pp=full.at[a,"auc5"]-full.at[b,"auc5"],ci95_lower_pp=lo,ci95_upper_pp=hi,
+                           resampling="paired scene bootstrap, percentile",draws=draws,seed=20261209))
+    pd.DataFrame(differences).to_csv(OUT/"validation-control-deltas.csv",index=False)
 
 
 def dense():
@@ -120,9 +177,11 @@ def hp():
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
-    parser.add_argument("result",choices=("hpatches","megadepth-dense","pose-common","pose-native"))
+    parser.add_argument("result",choices=("hpatches","megadepth-dense","pose-common","pose-native","validation-controls"))
     result = parser.parse_args().result
-    if result.startswith("pose-"):
+    if result=="validation-controls":
+        validation_controls()
+    elif result.startswith("pose-"):
         pose(result.removeprefix("pose-"))
     elif result == "hpatches":
         hp()
