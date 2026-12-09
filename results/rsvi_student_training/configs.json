@@ -1,0 +1,107 @@
+{
+  "47": {
+    "seed": 47,
+    "epochs": 30,
+    "batch": 512,
+    "input_sha": "63a86f4c4577e5246ffeb1129ee380d80780efe5ca01511452ebfb0ea8cd954d",
+    "examples": 299110,
+    "positives": 277551,
+    "train_recordings": [
+      1,
+      2,
+      3
+    ],
+    "validation_recordings": [
+      4,
+      5
+    ],
+    "test_recordings": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "smoke": false,
+    "source_sha": "b5487581208e270c506d7a20d269e007e1cce8a9f5bcc9b44c02e1972e064e2e",
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "weights": 159195,
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "lr": 0.001,
+    "lr_schedule": "cosine",
+    "precision": "bf16 convolutions, fp32 loss",
+    "deterministic": true
+  },
+  "89": {
+    "seed": 89,
+    "epochs": 30,
+    "batch": 512,
+    "input_sha": "63a86f4c4577e5246ffeb1129ee380d80780efe5ca01511452ebfb0ea8cd954d",
+    "examples": 299110,
+    "positives": 277551,
+    "train_recordings": [
+      1,
+      2,
+      3
+    ],
+    "validation_recordings": [
+      4,
+      5
+    ],
+    "test_recordings": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "smoke": false,
+    "source_sha": "b5487581208e270c506d7a20d269e007e1cce8a9f5bcc9b44c02e1972e064e2e",
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "weights": 159195,
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "lr": 0.001,
+    "lr_schedule": "cosine",
+    "precision": "bf16 convolutions, fp32 loss",
+    "deterministic": true
+  },
+  "131": {
+    "seed": 131,
+    "epochs": 30,
+    "batch": 512,
+    "input_sha": "63a86f4c4577e5246ffeb1129ee380d80780efe5ca01511452ebfb0ea8cd954d",
+    "examples": 299110,
+    "positives": 277551,
+    "train_recordings": [
+      1,
+      2,
+      3
+    ],
+    "validation_recordings": [
+      4,
+      5
+    ],
+    "test_recordings": [
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "smoke": false,
+    "source_sha": "b5487581208e270c506d7a20d269e007e1cce8a9f5bcc9b44c02e1972e064e2e",
+    "torch": "2.7.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "weights": 159195,
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "lr": 0.001,
+    "lr_schedule": "cosine",
+    "precision": "bf16 convolutions, fp32 loss",
+    "deterministic": true
+  }
+}
