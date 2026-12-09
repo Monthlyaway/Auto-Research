@@ -1,0 +1,28 @@
+method,pairs,trials,failures,auc5,auc10,auc20,protocol
+both,1500,7500,0,32.67370610808203,54.62564677663728,71.5287523450814,"AffineLoMa, same 500 proposals and fixed raw initial pose, central refit"
+corrected,1500,7500,0,31.86120840240018,54.0774371476772,71.2411165487569,"AffineLoMa, same 500 proposals and fixed raw initial pose, central refit"
+raw,1500,7500,0,31.685962093821278,53.94978113623714,71.06608685991642,"AffineLoMa, same 500 proposals and fixed raw initial pose, central refit"
+shuffled,1500,7500,0,31.773014221156316,53.67943156562338,70.77007766268275,"AffineLoMa, same 500 proposals and fixed raw initial pose, central refit"
+weight,1500,7500,0,32.201175937044546,54.27591674606778,71.33018277244075,"AffineLoMa, same 500 proposals and fixed raw initial pose, central refit"
+affineloma/all_native,1500,7500,2,26.26517963441869,47.919158554373595,66.34163992753545,"archived native or respective refit, five permutations"
+affineloma/patch2pix_central,1500,7500,0,28.284334631938435,49.79401457426488,67.77530874760097,"archived native or respective refit, five permutations"
+affineloma/patch2pix_native,1500,7500,7,21.008635649781112,39.86819546504897,57.508001306632096,"archived native or respective refit, five permutations"
+affineloma/patch2pix_rows,1500,7500,0,10.981633594647018,28.20875758175011,49.39112255354075,"archived native or respective refit, five permutations"
+affineloma/raw_central,1500,7500,0,31.67952246832988,53.881630735271415,70.98108741423542,"archived native or respective refit, five permutations"
+affineloma/raw_native,1500,7500,0,25.999581841327,47.41439052542085,66.00389746099508,"archived native or respective refit, five permutations"
+affineloma/raw_rows,1500,7500,0,2.7536774877799255,13.29154231061761,36.401107527973814,"archived native or respective refit, five permutations"
+affineloma/raw_shuffled,1500,7500,0,31.163551022132218,53.44084457265475,70.75944825173954,"archived native or respective refit, five permutations"
+affineloma/student_central,1500,7500,0,29.223333097503545,50.94135508809917,68.48208237313649,"archived native or respective refit, five permutations"
+affineloma/student_native,1500,7500,18,21.710595750019618,40.59544392094191,57.94321739386995,"archived native or respective refit, five permutations"
+affineloma/student_rows,1500,7500,0,15.697771328710436,34.964304402465274,55.22357252319343,"archived native or respective refit, five permutations"
+romav2/all_native,1500,7500,3,33.64033057647476,56.29189754477155,73.7085415738279,"archived native or respective refit, five permutations"
+romav2/raw_central,1500,7500,3,35.27061908314371,57.643270215825524,74.94967495820404,"archived native or respective refit, five permutations"
+romav2/raw_native,1500,7500,7,33.62088751597594,56.20713534864623,73.88047352511397,"archived native or respective refit, five permutations"
+romav2/raw_rows,1500,7500,3,13.404358363980645,33.759748436985646,57.49717619512169,"archived native or respective refit, five permutations"
+romav2/raw_shuffled,1500,7500,3,35.246433164257034,57.645247065629704,74.95037896500295,"archived native or respective refit, five permutations"
+fast/cov,1500,7500,12,34.76388851258609,57.377321778842635,74.40524963620699,5000-point native start; cov fits 500 sampled observations
+fast/native,1500,7500,12,33.18813332165929,55.762185172657865,73.17187742892008,5000-point native start; cov fits 500 sampled observations
+scannet1500/cov,1500,7500,3,35.69328932512274,57.9515170894212,75.09250016239643,5000-point native start; cov fits 500 sampled observations
+scannet1500/native,1500,7500,3,33.64033057647476,56.29189754477155,73.7085415738279,5000-point native start; cov fits 500 sampled observations
+turbo/cov,1500,7500,2,31.93179203497679,54.63004301448693,72.52478570688501,5000-point native start; cov fits 500 sampled observations
+turbo/native,1500,7500,2,29.565795706555775,52.051077385862676,70.56834464983541,5000-point native start; cov fits 500 sampled observations

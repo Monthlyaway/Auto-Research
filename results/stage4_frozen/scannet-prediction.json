@@ -1,0 +1,13 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "matcher": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+  "parent": "400c40ee934438e9937057f97cd0aab94a3e54ff202a4edd9744ffb8cd3ae5df",
+  "predictor": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5",
+  "source": "2615eb614a3898fc3c07f207931e27255ec56844f12c9eba16b65fdc7dcbced6",
+  "torch": "2.7.0+cu128",
+  "weights": {
+    "seed131-epoch30": "a38dab3cd2f3fefaa1d341431444ab3c811e00ec1a5275a4a740dcbf14ecf059",
+    "seed47-epoch30": "b7069995651179ae4b142f86dd2be7b2b2f5c773c3da14727bc95ad82fe8eee8",
+    "seed89-epoch30": "1f2b442865e757ceed10c8bc0ee36c4841f7e89438308016045d2323339cbc2f"
+  }
+}

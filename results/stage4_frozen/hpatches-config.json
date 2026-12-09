@@ -1,0 +1,16 @@
+{
+  "checkpoints": {
+    "seed131-epoch30": "a38dab3cd2f3fefaa1d341431444ab3c811e00ec1a5275a4a740dcbf14ecf059",
+    "seed47-epoch30": "b7069995651179ae4b142f86dd2be7b2b2f5c773c3da14727bc95ad82fe8eee8",
+    "seed89-epoch30": "1f2b442865e757ceed10c8bc0ee36c4841f7e89438308016045d2323339cbc2f"
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "inliers": "distance to fixed start at variant target <= 3px",
+  "matcher": "df4cf1986e103e28e835dc26e4772a28ba1fd96b819897ccba23b94fdf275bc8",
+  "optimizer": "416f184477b3e2862f9f6e1796fad00ebb8c191960f0712f0f824342604ee877",
+  "robust_loss": "Cauchy 1.5, six updates",
+  "source": "69edc9e6760718fab70636ca4c103885579dd43fd6ae08ef0006bcca621e9e76",
+  "start": "raw PoseLib, fixed across variants",
+  "threshold": 3.0,
+  "transfer": "cf7aa5b08f44974ba8c1d08cd71ef70ffd13d1c48a4931576eb235306bfa46b5"
+}

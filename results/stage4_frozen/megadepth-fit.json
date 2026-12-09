@@ -1,0 +1,16 @@
+{
+  "cases": [
+    "raw",
+    "corrected",
+    "weight",
+    "both",
+    "shuffled"
+  ],
+  "infer": "3c138363b750c2c81a9da649731c0db687982d3f4df10f042239594b763898da",
+  "loss": "target conditional Sampson, median-to-symmetric normalization, Cauchy scales 3,1, same raw 5pt",
+  "opencv": "4.12.0",
+  "parent": "76a791197a5ab1d975cb6339fd4fbf512b6544717226c74fe3746e8977275217",
+  "scale": "1200 per view",
+  "solver": "0516876c6e7769c1c0d0131313a18b334269fd1a45a611e6b464a5d5a7305e95",
+  "trials": 5
+}

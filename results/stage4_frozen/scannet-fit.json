@@ -1,0 +1,13 @@
+{
+  "cases": [
+    "raw",
+    "corrected",
+    "weight",
+    "both",
+    "shuffled"
+  ],
+  "optimizer": "0516876c6e7769c1c0d0131313a18b334269fd1a45a611e6b464a5d5a7305e95",
+  "predictor": "278649f699f4e41b390cc41c5d615646f095f87a9a1b9caeb7c52f2295a6e02f",
+  "previous": "38aa9c6210e23a050147853bb233d968461b14b2d054e6c4dd577ed0eeab089f",
+  "seed": "archived raw_native for each trial"
+}
