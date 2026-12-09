@@ -806,3 +806,16 @@ The released C++ benchmark produced all four official methods on all 31 settings
 ### Independent homography transfer of the trained sparse model
 
 Using TUM pose-validation checkpoints 5/15/5 for seeds 47/89/131, the three-model ensemble scored 42.28% corner AUC@1 px on the 420 held-out HPatches pairs. The same 500 raw proposals scored 43.78% (change −1.49 points, 95% scene interval −3.12 to +0.09), all AffineLoMa correspondences scored 46.09%, and native RoMa v2 scored 48.65%. On the fixed 500 with displacement alone, the median of pair-median point errors dropped from .802 to .634 px while corner AUC fell to 42.09%. Adding the learned gate reduced median point error to .496 px on the retained points but gave no downstream gain. The ensemble gained 4.14 points [1.71, 6.69] over joint Patch2Pix on the same proposals and cost a median extra 22 ms on the 5090 including patch extraction/transfer. Independent point accuracy and global registration accuracy diverged on this benchmark. [Held-out homographies](rsvi_hp_student_test/) · [Development scenes](rsvi_hp_student_dev/)
+
+### Independent OpenLORIS office traversals
+
+Office1-2 through office1-7 contributed 64 fixed pairs per traversal at each gap, 1,536 pairs total. Each traversal has equal weight. Primary poses use the nominal OptiTrack timestamp. The six traversals share a building, rig and wheeled platform. The first traversal supplied development evidence.
+
+| AUC@5° | 1 frame | 5 frames | 15 frames | 30 frames |
+|---|---:|---:|---:|---:|
+| Central fit, 5,000 RoMa v2 matches | .061 | .279 | .401 | .449 |
+| Generic angular fit, same matches | .047 | .249 | .379 | .419 |
+| Upright planar fit, nested 500 | .086 | .290 | .330 | .338 |
+| Upright planar with two readout yaws, same 500 | .077 | .318 | .420 | .396 |
+
+At five frames the generic fit lost 2.92 points against its central parent (95% paired traversal bootstrap −5.15 to −0.23). The calibrated planar readout model gained 2.86 points over its planar parent at that gap (+0.25 to +5.66) and 3.94 points over the dense central fit (+0.2 to +7.5). At 15 frames it gained 9.00 points over its planar parent (+4.52 to +15.79) and 9.13 over the same solver with shuffled row times (+4.57 to +16.0). Against the dense central fit the 15-frame gain was 1.96 points (−2.5 to +7.4). At 30 frames the dense central fit scored highest of the four. Spatial cross-validation on the nested 500 changed the central fit by −0.67, −1.91, +0.63 and +2.18 points across the four gaps. Those results retain the nominal motion reference and each pair failure. [Cross-dataset table and figure](rolling_pose_external/) · [Generic fits and sensitivity to reference time](openloris_office_confirm/) · [Planar fits and shuffled rows](openloris_planar_confirm/) · [Spatial cross-validation](openloris_gate_confirm/)

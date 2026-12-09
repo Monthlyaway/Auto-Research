@@ -1,0 +1,50 @@
+{
+  "outputs/rsvi-spatial-gate/office/office1-2": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "22bde2f59b3fb4fcf6ac434e35f37c2be952610150deb90e3df7e84ae1e8c3b6",
+    "selection_sha": "195e82de7e36d1725a436711090c3185e9318069d4dff787d3369ecaa10d3c1f",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/office/office1-3": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "db909ca318b79b539edd9b21faef38370289cb6b58ee4c9ad693fbfbd637d24c",
+    "selection_sha": "2910326c41810e49ef641729357a9e8057faefa2fdfa50fa37ee308eb21447f7",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/office/office1-4": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "9ee2bad0f31997aa6a0a6db7ffa77285baf5cb9c420d24da5ed3e35c4e6fd1a1",
+    "selection_sha": "efbdf5e702d2dc982724be711718e80f89c754824cb7104cff30444f0cd269c9",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/office/office1-5": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "f04d3a5d4c4f8579bd8fad098a6ee8f4612438a7e91e0ab7a1501c2c026eba7d",
+    "selection_sha": "6bf8c35723919722cccbe2f0720facf429eae6510c7eb807f8799632e155c9c5",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/office/office1-6": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "5fbfcbcc48f119bbe25423e56c953e07fa8a561a6546fb43f668c5812f7e6361",
+    "selection_sha": "6e805029dd64c00610fbb47eb86bfb46e02b031cfa51e03c0684debfd40d2ec3",
+    "workers": 4
+  },
+  "outputs/rsvi-spatial-gate/office/office1-7": {
+    "angular_fit": "b7c6bad18bb3d079df526ad70d9773851283ac014c00b3e38628f7e577eaee6d",
+    "central_fit": "1479be3b4a13376b06639bc6dbe9a5bdf643d5239dcac3ab015f003d72ca0ef2",
+    "implementation": "5bcefab2baceca20524a3cd844ddbd1ff44f76ee01bf3adfb94d288b21de2116",
+    "matcher_sha": "4a9324d8194d1f6c9edde0ba4b08470e0ff25a2dc2fc0ffa5dfd19d473b9469a",
+    "selection_sha": "fba3381f670f0496ecc12d7ee1fb41c0b3f035347af1d5ad0d7ece4869c4a274",
+    "workers": 4
+  }
+}
