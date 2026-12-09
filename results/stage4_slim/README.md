@@ -14,6 +14,8 @@ The first optimizer batch used six distinct pre-drawn pairs from scene 0559 that
 
 ## Training input provenance and resumed progress
 
+The CPU-only 5090 service `autoresearch-stage4-slim-training-curve-v1` reads each observed `last.pt` and retains its SHA-256, cumulative losses, supervision counts and optimizer step in `refiner-affineloma-seed66/checkpoint-metrics` on the shared volume. The first recorded loss interval covers updates 1–250. Subsequent interval means come from differences of saved epoch totals. Run `scripts/stage4/slim_training_curve.py plot` to regenerate the loss figure and interval table. Completed epoch validations add pose AUC to the figure.
+
 The original 5090 trainer crossed steps 50, 100, 150 and 200 in epoch 1. Step 200 contains 1,200 supervised draws from 152 training scenes, 421,225 depth-consistent parent matches and 374,129 positives. These counts come from the optimizer checkpoint. The frozen draw array, the recorded first-batch permutation, the per-pair seeds, six-pair updates and 19-epoch schedule govern the run. Asset availability controls the order in which files are fetched. The trainer consumes their original scheduled ranks.
 
 On Edge-04, the two user services `autoresearch-stage4-edge-depth-priority-v1` and `autoresearch-stage4-edge-image-priority-v1` read the shared persisted cursor and look ahead 384 draws (64 batches). Scripts and JSONL logs are under `~/.local/state/auto-research/stage4-edge-{depth,image}-prefetch.*`. The identically named scripts in `scripts/stage4` are copies of the deployed versions. They run on CPU. The frozen feature tensors come from the 5090. The dataset index, camera matrices, poses, depth warp, grayscale decoding, long-edge resize and padding use the training configuration above.
