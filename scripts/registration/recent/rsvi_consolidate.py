@@ -13,6 +13,8 @@ from rsvi_two_frame_report import IDS
 # Match frame identities across pipelines. Restoring RGB or changing the
 # matcher can change the correspondences on those same frames.
 CASES={
+    "rsvi_affineloma_confirm":("AffineLoMa-B",{"7ac_affine_lm":"7-AC affine LM","gs_example":"GS five-point",
+        "physical":"Two-image angular fit","permuted":"Permuted rows","pose_only":"Central refit"}),
     "rsvi_two_frame_confirm":("RoMa",{"7ac_affine_lm":"7-AC affine LM","gs_example":"GS five-point",
         "physical":"Two-image angular fit","permuted":"Permuted rows","pose_only":"Central refit","7ac_physical_times":"7-AC physical rows"}),
     "rsvi_gs_init_confirm":("RoMa",{"gs_physical":"Two-image angular fit, five-point start"}),
@@ -89,7 +91,7 @@ def run(a):
     contrasts=[]
     for k in (5,10,20):
         w=s.groupby(["sequence","matcher","method"])[f"auc{k}"].mean().unstack(["matcher","method"])
-        for fam in ("RoMa","RoMa v2"):
+        for fam in ("AffineLoMa-B","RoMa","RoMa v2"):
             main=w[fam,"Two-image angular fit"]
             for family,name in w:
                 if family not in (fam,"DA3") or name=="Two-image angular fit":continue
@@ -102,7 +104,7 @@ def run(a):
     fig,(one,two)=plt.subplots(1,2,figsize=(11,4.4),width_ratios=[1.12,1],layout="constrained")
     main=macro.reset_index()
     main=main[main.method.isin(["Dai 20-point","7-AC full compute","7-AC affine LM","Central refit","Two-image angular fit","DFRSC + 7-AC","SOFT2-RS motion equation"])]
-    main.pivot(index="method",columns="matcher",values="auc5").plot.barh(ax=one,color=["#527787","#bd652e"],width=.75)
+    main.pivot(index="method",columns="matcher",values="auc5").plot.barh(ax=one,color=["#8d9698","#527787","#bd652e"],width=.78)
     one.set(xlabel="Pose AUC@5°",ylabel="",xlim=(0,1))
     r=s.query("matcher=='RoMa' and method in ['7-AC affine LM','Two-image angular fit','DFRSC + 7-AC']")
     r.groupby(["sequence","method"]).auc5.mean().unstack().plot(ax=two,marker="o",color=["#777777","#2e718f","#bd652e"])
