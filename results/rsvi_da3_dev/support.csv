@@ -1,0 +1,13 @@
+method,pairs,failed,depth_valid_median,depth_valid_min,inliers,shift_scale
+7ac_affine_lm,400,0,,,,
+7ac_physical,400,0,,,,
+7ac_pose_only,400,0,,,,
+da3_direct,400,0,500.0,500.0,,
+da3_physical,400,0,500.0,500.0,,
+da3_pose_only,400,0,500.0,500.0,,
+reposed_scale_direct,400,0,500.0,500.0,500.0,1.0025102064887152
+reposed_scale_physical,400,0,500.0,500.0,500.0,1.0025102064887152
+reposed_scale_pose_only,400,0,500.0,500.0,500.0,1.0025102064887152
+reposed_shift_direct,400,0,500.0,500.0,500.0,0.9967619943252751
+reposed_shift_physical,400,0,500.0,500.0,500.0,0.9967619943252751
+reposed_shift_pose_only,400,0,500.0,500.0,500.0,0.9967619943252751

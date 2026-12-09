@@ -728,3 +728,7 @@ On 1,400 cam1 pairs across the seven prespecified recordings for the gradient te
 ### Sparse patch student training
 
 All three seeds completed 30 epochs on 299,110 examples drawn from 600 image pairs on recordings 1–3. The 159,195-parameter model's teacher-accepted training EPE moved from .567 to .242 px (seed 47), .592 to .244 (89), and .591 to .244 (131). The RTX 5090 took 46.3–46.6 s of summed optimizer time per run after loading the data. All 90 checkpoints contain optimizer and scheduler state. The registered selection metric is physical pose AUC on recordings 4–5. [Training curves, data fingerprint and checkpoint hashes](rsvi_student_training/)
+
+### Two-view foundation pose and depth-based baselines on TUM-RSVI
+
+Across the two development recordings (400 cam1 pairs), direct DA3-Large-1.1 reached .2152 AUC@5°. The released RePoseD scale-only and scale-plus-shift solvers reached .4548 and .4579 using DA3's two depths and RoMa v2 matches. Paper-style 7-AC scored .4706. Starting the frozen physical fit from direct DA3, either RePoseD pose or 7-AC gave .6931 to four decimal places. Central pose-only refinement gave .4608–.4609. All 500 matched locations per image pair had valid depths and all solvers returned a pose. DA3 alone took 64 ms median on the 5090. The median sum of components was 441 ms for the DA3-start physical fit and 534 ms for the 7-AC-start fit, with Edge-04 CPU optimization. These comparisons use the RePoseD author wheel with a different depth frontend from the public MoGe demo. [Paired results, controls and costs](rsvi_da3_dev/)
